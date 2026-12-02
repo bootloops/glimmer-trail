@@ -1,0 +1,12 @@
+{
+  "name": "Glimmer Trail",
+  "short_name": "Glimmer",
+  "description": "A free, private, gentle game for ages 3 to 11 that builds heart, mind, and body skills.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff7e8",
+  "theme_color": "#fff7e8",
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+}
