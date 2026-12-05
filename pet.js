@@ -88,7 +88,7 @@ function view(root,a,sub){
   p.seen=now();a.save();
   const tab=sub==="store"?"store":"home";
   function shell(inner){
-    root.innerHTML=`<div class="ph-head2"><h1 style="margin:0;flex:1">${tab==="store"?"Pet Store 🛍️":"Pet House 🐾"}</h1><span class="pill" title="Stars to spend">⭐ ${spendable()}</span></div><div class="row ph-tabs"><button class="chip ${tab==="home"?"on":""}" id="ph-t-home">🏠 Home</button><button class="chip ${tab==="store"?"on":""}" id="ph-t-store">🛍️ Store</button></div>${inner}`;
+    root.innerHTML=`<div class="ph-head2"><h1 style="margin:0;flex:1">${tab==="store"?"Pet Store 🛍️":"Pet House 🐾"}</h1></div><div class="row ph-tabs"><button class="chip ${tab==="home"?"on":""}" id="ph-t-home">🏠 Home</button><button class="chip ${tab==="store"?"on":""}" id="ph-t-store">🛍️ Store</button></div>${inner}`;
     a.$("#ph-t-home").onclick=()=>a.go("pet");a.$("#ph-t-store").onclick=()=>a.go("pet","store");
   }
   const worn=k=>p.worn[k]&&BY[p.worn[k]]?BY[p.worn[k]].e:"";

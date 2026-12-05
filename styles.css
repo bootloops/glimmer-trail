@@ -369,3 +369,5 @@ body.reduce .ph-pet,body.reduce .ph-fx{animation:none}
 @keyframes mpHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
 body.reduce .map-pet .mp-in{animation:none}
 @media (prefers-reduced-motion:reduce){.map-pet .mp-in{animation:none}}
+/* ---------- Pet House fit fix ---------- */
+.ph-room{height:auto;aspect-ratio:4/3;max-width:560px;margin-left:auto;margin-right:auto}
