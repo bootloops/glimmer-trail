@@ -140,7 +140,7 @@ function viewMap(){
   $$(".island,.dslot").forEach(b=>b.onclick=()=>go("quest",b.dataset.q));
   $("#mspk").onclick=()=>speak(hi.replace(/&[a-z#0-9]+;/g,""));
   if(readOn())speak(hi);
-  requestAnimationFrame(drawPath);
+  requestAnimationFrame(()=>{drawPath();if(window.GTPet&&window.GTPet.mapPet)window.GTPet.mapPet(window.GT_API)});
   if(all&&!d.festival){d.festival=true;save();later(festival,500)}
 }
 function drawPath(){
@@ -187,6 +187,7 @@ function stage(say,html){
 function next(){Q.i++;Q.steps[Q.i]()}
 function startQuest(id){
   const q=QUEST(id);if(!q)return go("map");
+  if(window.GTPet&&window.GTPet.visit)window.GTPet.visit(id);
   Q={q,i:0,steps:[],say:""};
   $("#view").innerHTML=`<div class="qwrap" style="--c:${q.color}"><div class="qbar"><button class="qbtn" id="qback" aria-label="Back to map">←</button><div class="dots" id="qdots" style="--c:${q.color}"></div><button class="qbtn" id="qread" aria-label="Read aloud">🔊</button></div><div class="glimrow">${GLIM()}<div class="bubble" id="bub"></div></div><div class="qbody" id="qbody"></div></div>`;
   $("#qback").onclick=()=>{if(Q.i===0)return go("map");modal(`<div class="em">🌙</div><h2>Leave for now?</h2><p>Glim will wait for you.</p><button class="big teal" id="stay">Keep playing</button><button class="ghost" id="leave" style="margin-top:10px">Back to map</button>`);$("#stay").onclick=closeModal;$("#leave").onclick=()=>{closeModal();go("map")}};
