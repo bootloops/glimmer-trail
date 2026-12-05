@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Changed
+- Map: tapping a quest now sends your pet walking to it first, then the quest starts. Coming back to the map, your pet is already there
+
+### Changed
 - World map: quest lanterns now sit at fixed spots on the map picture, which scrolls with them. Added region jump buttons, drifting fireflies, a glow on finished lanterns and a pop when a quest is completed
 ### Added
 - Grown-ups > Map layout: drag each lantern into place and copy the layout into mapdata.js
