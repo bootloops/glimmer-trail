@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Pet House music box: play your saved songs and built-in tunes while your pet dances, and keep the music box in the room
+
 ### Fixed
 - Glow Snake: tapping the board now steers the snake toward the tapped spot
 
