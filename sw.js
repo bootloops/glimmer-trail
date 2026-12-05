@@ -1,4 +1,4 @@
-const CACHE="glimmer-trail-v2.2";
+const CACHE="glimmer-trail-v2.3";
 const CORE=["./","./index.html","./styles.css","./data.js","./app.js","./icon.svg","./manifest.json"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(async c=>{await c.addAll(CORE);try{await c.add("./map_bg.png")}catch(err){}}));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});
