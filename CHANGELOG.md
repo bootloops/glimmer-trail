@@ -2,6 +2,10 @@
 
 ## Unreleased
 ### Added
+- Pet House backdrops: Cozy room, Meadow, Beach, Underwater, Treehouse and Space, drawn in SVG (new Home items in the Pet Store)
+- Your pet now lives on the map and walks the trail to the island you play
+
+### Added
 - Pet House: your buddy is now a pet named after your nickname. Feed, play, wash, nap and cuddle; it never gets sick or dies
 - Pet Store: spend earned stars on food, toys, dress-up and room decor (stars earned still count toward progress)
 - Garden and Treasures now live inside the Pet House (the Garden tab became Pet House)
