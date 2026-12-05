@@ -114,7 +114,35 @@ function injectGU(){
   document.querySelectorAll("#au-vol .chip").forEach(b=>b.onclick=()=>{setVol(+b.dataset.vol);document.querySelectorAll("#au-vol .chip").forEach(x=>x.classList.toggle("on",x===b));if(isOn())test()});
   document.getElementById("au-test").onclick=()=>{if(!isOn()){a.toast("Turn sounds on first");return}test()};
 }
-function start(){const v=document.getElementById("view");if(v){new MutationObserver(injectGU).observe(v,{childList:true});injectGU()}}
+/* ----- always-visible sound button in the top bar ----- */
+function paintBtn(b){
+  const on=isOn();
+  b.textContent=on?"🔊":"🔇";
+  b.setAttribute("aria-pressed",String(on));
+  b.setAttribute("aria-label",on?"Sounds are on. Tap to turn off":"Sounds are off. Tap to turn on");
+  b.title=on?"Sounds on":"Sounds off";
+  b.classList.toggle("nudge-snd",!on&&!cfg().sndSeen);
+}
+function injectTop(){
+  const top=document.getElementById("top"),a=A();
+  if(!top||!a||!a.S)return;
+  const host=top.querySelector(".pills");if(!host)return;
+  let b=top.querySelector("#snd-btn");
+  if(!b){
+    b=document.createElement("button");b.type="button";b.id="snd-btn";b.className="pill snd";
+    host.appendChild(b);
+    b.onclick=()=>{
+      const on=!isOn();setOn(on);cfg().sndSeen=true;a.save();paintBtn(b);
+      if(on){test();a.toast("Sounds on 🔊")}else a.toast("Sounds off")
+    };
+  }
+  paintBtn(b);
+}
+function start(){
+  const v=document.getElementById("view");if(v){new MutationObserver(injectGU).observe(v,{childList:true});injectGU()}
+  const t=document.getElementById("top");if(t){new MutationObserver(injectTop).observe(t,{childList:true});injectTop()}
+  document.addEventListener("click",()=>{const b=document.getElementById("snd-btn");if(b)paintBtn(b)},true);
+}
 window.GTAudio={cue,play,seq,ctx:ensure,isOn,setOn,setVol,test,hash,motif,SOL};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

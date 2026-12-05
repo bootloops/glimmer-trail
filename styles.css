@@ -552,3 +552,11 @@ body.reduce .mbar b{transition:none}
 @keyframes sgHop{0%{transform:translateY(0)}50%{transform:translateY(-8px) scale(1.08)}100%{transform:translateY(0)}}
 body.reduce .sg-pet.hop{animation:none}
 @media (prefers-reduced-motion:reduce){.sg-pet.hop{animation:none}}
+
+/* ---------- Top-bar sound button ---------- */
+.pills{align-items:center}
+.pill.snd{min-width:46px;min-height:46px;padding:4px 10px;font-size:1.2rem;line-height:1;cursor:pointer}
+.pill.snd.nudge-snd{animation:sndPulse 2s ease-in-out infinite}
+@keyframes sndPulse{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 5px rgba(139,92,246,.3),var(--shadow)}}
+body.reduce .pill.snd.nudge-snd{animation:none;border-color:var(--purple)}
+@media (prefers-reduced-motion:reduce){.pill.snd.nudge-snd{animation:none;border-color:var(--purple)}}
