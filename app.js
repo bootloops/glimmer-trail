@@ -137,7 +137,7 @@ function viewMap(){
   <div class="card dailyc"><b>🌟 Today's Trail</b>${dl.got.length===3?` <span class="ok">All done! 🎉</span>`:""}<div class="dslots">${dl.ids.map(id=>{const q=QUEST(id),g=dl.got.includes(id);return `<button class="dslot ${g?"got":""}" data-q="${id}" style="--c:${q.color}"><span>${q.emoji}</span><small>${q.title}</small>${g?"<i>✓</i>":""}</button>`}).join("")}</div><small class="muted">One for your heart, one for your mind, one for your body. Finish all three for a bonus.</small></div>
   ${GT.REGIONS.map(r=>{const qs=r.quests.map(QUEST),n=qs.filter(q=>d.done[q.id]).length;return `<section class="region" style="--rc:${r.color}"><div class="rhead"><span class="re">${r.emoji}</span><div><b>${r.title}</b><small>${r.desc}</small></div><i>${n}/${qs.length}</i></div><div class="trail" data-r="${r.id}"><svg class="path" aria-hidden="true"></svg>${qs.map(q=>islandHTML(q,nx)).join("")}</div></section>`}).join("")}
   <p class="center"><b class="mapb">🏮 ${lit()} of ${TOTAL} lanterns lit</b></p>`;
-  $$(".island,.dslot").forEach(b=>b.onclick=()=>go("quest",b.dataset.q));
+  $$(".island,.dslot").forEach(b=>b.onclick=()=>{const id=b.dataset.q;if(window.GTPet&&window.GTPet.goQuest)window.GTPet.goQuest(window.GT_API,id,()=>go("quest",id));else go("quest",id)});
   $("#mspk").onclick=()=>speak(hi.replace(/&[a-z#0-9]+;/g,""));
   if(readOn())speak(hi);
   requestAnimationFrame(()=>{if(window.GTWorld)window.GTWorld.build();drawPath();if(window.GTPet&&window.GTPet.mapPet)window.GTPet.mapPet(window.GT_API)});
