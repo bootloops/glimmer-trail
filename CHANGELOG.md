@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Make story button in Grown-ups now sends its request to Ollama
+  (binding moved inside bindWorkshop so it attaches after the screen renders)
+
 ### Added
 - Established GitHub repository and GitHub Pages deployment
 - Created project changelog and roadmap
