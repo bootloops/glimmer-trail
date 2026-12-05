@@ -305,3 +305,47 @@ body.reduce .gm-fly,body.reduce .gm-slot.pop,body.reduce .gm-tile.shake,body.red
 body.reduce .lb-piece.fly{transition:none}
 body.reduce .lb-piece.shake,body.reduce .sq-card.shake,body.reduce .gmath-choices button.shake{animation:none}
 @media (prefers-reduced-motion:reduce){.lb-piece.fly{transition:none}.lb-piece.shake,.sq-card.shake,.gmath-choices button.shake{animation:none}}
+
+/* ---------- Pet House ---------- */
+.ph-head2{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ph-tabs{margin-bottom:12px}
+.ph-room{position:relative;height:300px;border-radius:var(--r);border:3px solid var(--line);overflow:hidden;box-shadow:var(--shadow);background:linear-gradient(180deg,#bfe6ff 0 68%,#c8956a 68% 100%)}
+.ph-room.pw-sky{background-color:#bfe6ff}.ph-room.pw-sun{background-color:#ffe9a8}.ph-room.pw-pink{background-color:#ffd1e6}.ph-room.pw-meadow{background-color:#c9efc0}.ph-room.pw-night{background-color:#2b2559}
+.ph-room{background-image:linear-gradient(180deg,transparent 0 68%,var(--fl,#c8956a) 68% 100%)}
+.ph-room.pf-wood{--fl:#c8956a}.ph-room.pf-grass{--fl:#7ccf6a}.ph-room.pf-rug{--fl:#e8798a}.ph-room.pf-cloud{--fl:#f4f8ff}
+.ph-room.pw-night::before{content:"✨ ⭐ ✨ 🌙 ⭐";position:absolute;top:8px;left:12px;right:12px;letter-spacing:.6em;opacity:.8}
+.ph-top{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:3rem}
+.ph-left{position:absolute;left:10px;bottom:20px;font-size:3.6rem}
+.ph-right{position:absolute;right:10px;bottom:20px;font-size:3.6rem}
+.ph-stage{position:absolute;left:50%;bottom:34px;transform:translateX(-50%) scale(var(--ps,1));transform-origin:50% 100%}
+.ph-pet{position:relative;display:block;background:transparent;border:0;padding:0;font-size:6.2rem;line-height:1;animation:phIdle 2.6s ease-in-out infinite}
+.ph-hat{position:absolute;top:-.3em;left:50%;transform:translateX(-50%) rotate(-6deg);font-size:.5em;line-height:1}
+.ph-face{position:absolute;top:.24em;left:50%;transform:translateX(-50%);font-size:.46em;line-height:1}
+.ph-name{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-weight:900;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.ph-pet.ph-eat,.ph-pet.ph-play{animation:phJump .5s ease-in-out 3}
+.ph-pet.ph-wash{animation:phWiggle .25s ease-in-out 6}
+.ph-pet.ph-love{animation:phJump .45s ease-in-out 2}
+.ph-pet.ph-sleep{animation:none;transform:rotate(-12deg) translateY(8px);filter:brightness(.9)}
+.ph-fx{position:absolute;bottom:30%;font-size:1.8rem;pointer-events:none;animation:phFloat 1.6s ease-out forwards}
+.ph-bubble{margin:12px 0;padding:12px 16px;border:2px solid var(--line);border-radius:18px;background:#fff;font-weight:800;text-align:center}
+.ph-meters{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.ph-m{display:flex;justify-content:space-between;gap:6px;font-weight:800}
+.ph-m b{letter-spacing:.1em;color:var(--purple)}
+.ph-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.ph-actions .big{margin-top:0}
+.ph-items{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ph-it{min-width:84px;border:3px solid var(--line);border-radius:18px;background:var(--card);padding:8px;font-weight:800;box-shadow:var(--shadow)}
+.ph-it span{display:block;font-size:2.4rem}
+.ph-shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.ph-item{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:12px;border:3px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow)}
+.ph-item.own{background:#f4fff7;border-color:#bfe8cb}
+.ph-ie{font-size:2.8rem;line-height:1}
+.ph-item .big{margin-top:4px;min-height:48px;font-size:1.05rem;padding:6px 10px}
+.ph-item .big:disabled{opacity:.45;box-shadow:none}
+.ph-owned{font-weight:900;color:#15803d}
+@keyframes phIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes phJump{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+@keyframes phWiggle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes phFloat{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-120px);opacity:0}}
+body.reduce .ph-pet,body.reduce .ph-fx{animation:none}
+@media (prefers-reduced-motion:reduce){.ph-pet,.ph-fx{animation:none}}

@@ -2,6 +2,11 @@
 
 ## Unreleased
 ### Added
+- Pet House: your buddy is now a pet named after your nickname. Feed, play, wash, nap and cuddle; it never gets sick or dies
+- Pet Store: spend earned stars on food, toys, dress-up and room decor (stars earned still count toward progress)
+- Garden and Treasures now live inside the Pet House (the Garden tab became Pet House)
+
+### Added
 - Game Room: Letter Blast (drag the exploded letters back), Story Order (sequence picture cards) and Garden Math (age-adapted number puzzles)
 
 ### Added

@@ -68,9 +68,9 @@ function chrome(){
   document.body.classList.toggle("no-nav",bare);document.body.classList.toggle("no-top",bare);
   document.body.classList.toggle("view-map",view==="map");
   const p=prof(),top=$("#top");
-  if(p&&!bare){const d=D();top.innerHTML=`<button class="who" id="whochip" aria-label="Switch explorer"><span class="av">${p.avatar}</span>${esc(p.name)}</button><div class="pills"><span class="pill" title="Stars">⭐ ${d.stars}</span><span class="pill" title="Glow days">✨ ${d.visits.length}</span></div>`;$("#whochip").onclick=()=>go("who")}else top.innerHTML="";
-  const items=[["map","🗺️","Map"],["play","🎈","Play"],["nook","📚","Story Nook"],["journal","📖","Journal"],["garden","🌻","Garden"],["grown","🔒","Grown-ups"]];
-  $("#nav").innerHTML=items.map(([id,e,l])=>`<button class="nbtn ${view===id?"on":""}" data-v="${id}" aria-label="${l}"><span>${e}</span>${l}</button>`).join("");
+  if(p&&!bare){const d=D();top.innerHTML=`<button class="who" id="whochip" aria-label="Switch explorer"><span class="av">${p.avatar}</span>${esc(p.name)}</button><div class="pills"><span class="pill" title="Stars">⭐ ${d.stars-(d.spent||0)}</span><span class="pill" title="Glow days">✨ ${d.visits.length}</span></div>`;$("#whochip").onclick=()=>go("who")}else top.innerHTML="";
+  const items=[["map","🗺️","Map"],["play","🎈","Play"],["nook","📚","Story Nook"],["journal","📖","Journal"],["pet","🐾","Pet House"],["grown","🔒","Grown-ups"]];
+  $("#nav").innerHTML=items.map(([id,e,l])=>`<button class="nbtn ${(view===id||(id==="pet"&&view==="garden"))?"on":""}" data-v="${id}" aria-label="${l}"><span>${e}</span>${l}</button>`).join("");
   $$("#nav .nbtn").forEach(b=>b.onclick=()=>{b.dataset.v==="grown"?gate():go(b.dataset.v)});
 }
 function clearQ(){clearTimers();try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}}
@@ -79,7 +79,7 @@ function go(v,p){
   if(!prof()&&v!=="who")v="who";
   view=v;window.scrollTo(0,0);
   chrome();
-  const fn={who:viewWho,map:viewMap,play:viewPlay,nook:viewNook,journal:viewJournal,garden:viewGarden,grown:viewGrown,quest:startQuest}[v]||viewMap;
+  const fn={who:viewWho,map:viewMap,play:viewPlay,nook:viewNook,journal:viewJournal,garden:viewGarden,pet:viewPet,grown:viewGrown,quest:startQuest}[v]||viewMap;
   fn(p);
   const m=$("#view");if(m)m.focus({preventScroll:true});
 }
@@ -829,12 +829,13 @@ function makeAIStory(topic){
 }
 
 /* ---------- garden ---------- */
+function viewPet(sub){const P=window.GTPet;if(!P){go("map");return}P.view($("#view"),window.GT_API,sub)}
 function viewGarden(){
   const v=$("#view"),d=D();
   const reg=GT.REGIONS.map(r=>`<h2 style="margin-top:18px">${r.emoji} ${r.title}</h2><div class="garden">${r.quests.map(id=>{const q=QUEST(id),c=(d.done[id]||{}).count||0,g=c===0?"🟫":c===1?"🌱":c===2?"🌿":q.flower,sk=d.skill[id];return `<div class="plot"><div class="pl" aria-hidden="true">${g}</div><small>${q.title}${sk&&sk.plays&&ADAPT.includes(id)?` · Lv ${sk.lvl}`:""}</small></div>`}).join("")}</div>`).join("");
-  v.innerHTML=`<h1>My Garden 🌻</h1><p class="muted">Each time you practice a skill, its plant grows.</p>${reg}
+  v.innerHTML=`<div class="qbar"><button class="qbtn" onclick="GT_API.go('pet')" aria-label="Back to Pet House">←</button><h1 style="margin:0;flex:1">My Garden 🌻</h1></div><p class="muted">Each time you practice a skill, its plant grows.</p>${reg}
   <h2 style="margin-top:22px">My Treasures</h2><div class="grid">${TREAS.map(t=>{const on=d.treasures.includes(t.id);return `<div class="tre ${on?"":"off"}"><span>${t.e}</span><div><b>${t.t}</b><br><small class="muted">${t.d}</small></div></div>`}).join("")}</div>
-  <h2 style="margin-top:22px">My Numbers</h2><div class="row"><span class="pill">⭐ ${d.stars} stars</span><span class="pill">🫧 ${d.breaths} breaths</span><span class="pill">💪 ${d.brave} brave tries</span><span class="pill">💭 ${d.wonders.length} wonders</span><span class="pill">💞 ${d.kind.count||0} kind acts</span></div>`;
+  <h2 style="margin-top:22px">My Numbers</h2><div class="row"><span class="pill">⭐ ${d.stars} stars earned</span><span class="pill">🫧 ${d.breaths} breaths</span><span class="pill">💪 ${d.brave} brave tries</span><span class="pill">💭 ${d.wonders.length} wonders</span><span class="pill">💞 ${d.kind.count||0} kind acts</span></div>`;
 }
 
 /* ---------- grown-ups ---------- */
@@ -988,7 +989,7 @@ setInterval(()=>{
     const iv=setInterval(()=>{left--;const b=$("#rest");if(!b){clearInterval(iv);return}if(left<=0){clearInterval(iv);b.disabled=false;b.textContent="I'm ready!";b.onclick=closeModal}else b.textContent="Wait "+left+"…"},1000);}
 },1000);
 
-window.GT_API={$,$$,shuf,pick,band,readOn,D,SK,save,toast,speak,tone,confetti,later,go,chrome};
+window.GT_API={prof,esc,$,$$,shuf,pick,band,readOn,D,SK,save,toast,speak,tone,confetti,later,go,chrome};
 /* ---------- start ---------- */
 applySettings();
 if(S.current&&prof()){recordVisit();go("map")}else go("who");
