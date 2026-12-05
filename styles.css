@@ -560,3 +560,7 @@ body.reduce .sg-pet.hop{animation:none}
 @keyframes sndPulse{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 5px rgba(139,92,246,.3),var(--shadow)}}
 body.reduce .pill.snd.nudge-snd{animation:none;border-color:var(--purple)}
 @media (prefers-reduced-motion:reduce){.pill.snd.nudge-snd{animation:none;border-color:var(--purple)}}
+
+/* ---------- Soft glow on the answer being read aloud ---------- */
+.reading{background:#f3ecff!important;border-color:var(--purple)!important;box-shadow:0 0 0 4px rgba(139,92,246,.22)!important;transition:box-shadow .2s,background .2s,border-color .2s}
+.q-card>p.reading,.pzseq.reading,.answer.reading{border-radius:14px;background:#f7f2ff!important;box-shadow:0 0 0 6px rgba(139,92,246,.16)!important}
