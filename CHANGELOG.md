@@ -2,6 +2,10 @@
 
 ## Unreleased
 ### Added
+- Keep this story button: generated stories can be saved to a shared library, filtered by age group
+- Grown-ups area lists kept stories with a Remove option; backups include them
+
+### Added
 - Story Nook pages now show an emoji scene (largest for Seedlings); built-in stories have hand-picked scenes
 - Make a Story asks the model for 1-3 emoji per page, sanitised, with a keyword fallback
 - Story Nook reader styles (card, word highlight, scene) added to styles.css

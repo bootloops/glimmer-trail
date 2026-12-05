@@ -720,11 +720,43 @@ function sceneFor(book,i){
   return (book.art&&book.art[i])||(NOOKART[book.id]&&NOOKART[book.id][i])||sceneWords(book.pages[i]||"");
 }
 let nookBook=null,nookSpeak=null;
+
+/* ---------- kept stories (shared library, filtered by age band in viewNook) ---------- */
+const MAX_KEPT=30;
+function syncStories(){
+  for(let i=NOOKBOOKS.length-1;i>=0;i--)if(NOOKBOOKS[i].made)NOOKBOOKS.splice(i,1);
+  (Array.isArray(S.stories)?S.stories:[]).slice().reverse().forEach(b=>{if(b&&Array.isArray(b.pages)&&b.pages.length)NOOKBOOKS.unshift(Object.assign({},b,{made:true}))});
+}
+function keepStory(book){
+  if(book.kept)return;
+  const before=Array.isArray(S.stories)?S.stories.slice():[];
+  const saved={id:book.id,band:book.band,emoji:book.emoji||"✨",title:book.title,pages:book.pages.slice(),art:(book.art||[]).slice(),made:true};
+  S.stories=[saved].concat(before).slice(0,MAX_KEPT);
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){S.stories=before;toast("Storage is full. Ask a grown-up to export and reset.");return}
+  book.kept=true;syncStories();
+  const k=$("#keep");if(k){k.textContent="Kept ✓";k.disabled=true}
+  toast("Story kept in your library ⭐");
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+}
+function leaveNook(){
+  stopNook();
+  if(nookBook&&nookBook.draft&&!nookBook.kept)confirmBox("Leave without keeping this story? It will be lost.",()=>go("nook"));
+  else go("nook");
+}
+function storiesHTML(){
+  const L=Array.isArray(S.stories)?S.stories:[];
+  return `<h3>Kept stories</h3><div class="card">${L.length?L.map(b=>`<div class="item"><b>${esc(b.emoji||"✨")} ${esc(b.title)}</b> (${GT.BANDS[b.band||"p"].label}, ${b.pages.length} pages)<br><button class="ghost danger" data-ks="${esc(b.id)}" style="margin-top:6px">Remove</button></div>`).join(""):'<p class="muted">No kept stories yet. After Glim makes a story, tap "Keep this story" to save it here and in Story Nook.</p>'}</div>`;
+}
+function bindStories(){
+  $$("[data-ks]").forEach(b=>b.onclick=()=>confirmBox("Remove this story from the library?",()=>{
+    S.stories=(S.stories||[]).filter(x=>x.id!==b.dataset.ks);save();syncStories();viewGrown()}));
+}
+syncStories();
 function viewNook(){
   const v=$("#view"),b=band();
   const books=NOOKBOOKS.filter(x=>x.band===b);
   v.innerHTML=`<h1>Story Nook 📚</h1><p class="muted">Short stories to read together. Tap a book to begin.</p>
-  <div class="tiles">${books.map(x=>`<button class="tile" data-id="${x.id}"><span>${x.emoji}</span>${esc(x.title)}<small class="muted">${x.pages.length} pages</small></button>`).join("")}</div>
+  <div class="tiles">${books.map(x=>`<button class="tile" data-id="${x.id}"><span>${x.emoji}</span>${esc(x.title)}<small class="muted">${x.pages.length} pages${x.made?" · ✨ made by Glim":""}</small></button>`).join("")}</div>
   <div class="card center" style="margin-top:16px"><div style="font-size:3rem">✨</div><h2>Make a Story</h2><p class="muted">With a grown-up, make a brand-new story on this device.</p><button class="big" id="mk">Make a story</button></div>`;
   $$(".tile").forEach(t=>t.onclick=()=>openNookBook(NOOKBOOKS.find(x=>x.id===t.dataset.id)));
   $("#mk").onclick=()=>gate();
@@ -736,11 +768,12 @@ function openNookBook(book){
   <div class="reader" id="reader"></div>
   <div class="row" style="justify-content:center;margin-top:12px"><button class="big teal" id="read">Read aloud</button><button class="ghost" id="stop">Stop</button><button class="ghost" id="next">Next page</button></div>
   <p class="center muted" style="margin-top:10px">Tap any word to hear it.</p>`;
-  $("#pb").onclick=()=>{stopNook();go("nook")};
+  $("#pb").onclick=leaveNook;
   $("#read").onclick=()=>readNookPage();
   $("#stop").onclick=stopNook;
   $("#next").onclick=()=>{stopNook();nookPage=Math.min(nookPage+1,book.pages.length-1);showNookPage()};
   nookPage=0;showNookPage();
+  if(book.draft){const kr=document.createElement("div");kr.className="row";kr.style.cssText="justify-content:center;margin-top:12px";kr.innerHTML='<button class="big" id="keep">Keep this story ⭐</button>';v.appendChild(kr);$("#keep").onclick=()=>keepStory(book)}
   if(readOn())later(readNookPage,400);
 }
 let nookPage=0;
@@ -751,7 +784,7 @@ function showNookPage(){
   $("#reader").innerHTML=`<div class="page"><div class="scene" aria-hidden="true" style="--sz:${SCENE_SIZE[band()]||"4.5rem"};--sc:hsl(${(nookPage*47)%360} 85% 92%)">${sceneFor(book,nookPage)}</div><p id="ptext">${words.map(w=>/^\s+$/.test(w)?w:`<span class="w" data-w="${esc(w)}">${esc(w)}</span>`).join("")}</p></div><small class="muted center" style="display:block;margin-top:8px">Page ${nookPage+1} of ${book.pages.length}</small>`;
   $$("#reader .w").forEach(s=>s.onclick=()=>{stopNook();speak(s.dataset.w)});
   $("#next").textContent=nookPage>=book.pages.length-1?"Back to books":"Next page";
-  if(nookPage>=book.pages.length-1)$("#next").onclick=()=>{stopNook();go("nook")};
+  if(nookPage>=book.pages.length-1)$("#next").onclick=leaveNook;
 }
 function readNookPage(){
   const book=nookBook;if(!book)return;stopNook();
@@ -779,7 +812,7 @@ function makeAIStory(topic){
     const pages=items.map(x=>x.t),art=items.map(x=>x.a||sceneWords(x.t));
     if(pages.length<3)throw new Error("The story was too short.");
     const book={id:"ai"+Date.now(),band:p.band,emoji:"✨",title,pages,art};
-    NOOKBOOKS.unshift(book);openNookBook(book);
+    book.draft=true;openNookBook(book);
   }).catch(e=>{toast("Could not make the story. "+e.message);go("nook")});
 }
 
@@ -916,7 +949,7 @@ function viewGrown(){
    <div class="switch"><span>Reduce motion</span><button id="sreduce" class="${st.reduce?"on":""}">${st.reduce?"On":"Off"}</button></div>
    <div class="switch"><span>Text size</span><span class="row"><button class="ghost" data-ts="1">A</button><button class="ghost" data-ts="1.15" style="font-size:1.1rem">A</button><button class="ghost" data-ts="1.3" style="font-size:1.3rem">A</button></span></div>
    <div class="switch"><span>Rest-your-eyes reminder</span><select id="sbreak" style="width:auto"><option value="0">Off</option><option value="10">Every 10 min</option><option value="20">Every 20 min</option><option value="30">Every 30 min</option></select></div></div>
-  <h3>Your data</h3><div class="card"><p class="muted">Progress is saved only in this browser. Export a backup before clearing browser data or switching devices.</p>
+  ${storiesHTML()}<h3>Your data</h3><div class="card"><p class="muted">Progress is saved only in this browser. Export a backup before clearing browser data or switching devices.</p>
    <div class="row"><button class="ghost" id="exp">⬇ Export backup</button><button class="ghost" id="imp">⬆ Import backup</button><input type="file" id="impf" accept="application/json" hidden></div>
    <div class="row" style="margin-top:12px">${S.profiles.map(p=>`<button class="ghost danger" data-del="${p.id}">Delete ${p.avatar} ${esc(p.name)}</button>`).join("")}<button class="ghost danger" id="reset">Reset everything</button></div><div id="gmsg2" class="muted" style="margin-top:8px"></div></div>
   <h3>Privacy</h3><div class="card"><p>Glimmer Trail collects nothing. It uses no cookies, trackers, or analytics, and has no user accounts. Nicknames are optional and never leave this device. The optional Idea Workshop talks only to an Ollama server you run yourself. Read-aloud uses your device's built-in voice.</p></div></div>`;
@@ -927,10 +960,10 @@ function viewGrown(){
   $("#sbreak").value=String(st.breakMin);$("#sbreak").onchange=e=>{st.breakMin=+e.target.value;save()};
   $("#exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"glimmer-trail",exported:new Date().toISOString(),state:S},null,2)],{type:"application/json"}));a.download="glimmer-trail-backup-"+today()+".json";a.click();URL.revokeObjectURL(a.href)};
   $("#imp").onclick=()=>$("#impf").click();
-  $("#impf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=="glimmer-trail"||!j.state||!Array.isArray(j.state.profiles))throw new Error("not a Glimmer Trail backup");localStorage.setItem(KEY,JSON.stringify(j.state));S=load();save();applySettings();toast("Backup restored");go(S.current&&prof()?"map":"who")}catch(err){$("#gmsg2").textContent="Import failed: "+err.message}};
+  $("#impf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=="glimmer-trail"||!j.state||!Array.isArray(j.state.profiles))throw new Error("not a Glimmer Trail backup");localStorage.setItem(KEY,JSON.stringify(j.state));S=load();save();syncStories();applySettings();toast("Backup restored");go(S.current&&prof()?"map":"who")}catch(err){$("#gmsg2").textContent="Import failed: "+err.message}};
   $$("[data-del]").forEach(b=>b.onclick=()=>confirmBox("Delete this explorer and all their progress?",()=>{const id=b.dataset.del;S.profiles=S.profiles.filter(p=>p.id!==id);delete S.data[id];if(S.current===id)S.current=null;save();go(S.current?"grown":"who")}));
-  $("#reset").onclick=()=>confirmBox("Erase everything on this device?",()=>{localStorage.removeItem(KEY);S=blank();applySettings();go("who")});
-  bindWorkshop();
+  $("#reset").onclick=()=>confirmBox("Erase everything on this device?",()=>{localStorage.removeItem(KEY);S=blank();syncStories();applySettings();go("who")});
+  bindStories();bindWorkshop();
 }
 
 /* ---------- gentle break reminder ---------- */
