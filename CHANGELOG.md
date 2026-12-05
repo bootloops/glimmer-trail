@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- A speaker button in the top bar turns sounds on or off from any screen. It pulses gently until first used
+
+### Added
 - Audio: every button has its own gentle sound pattern built from solfeggio tones, the pet has its own voices, and Grown-ups has a volume control and a test melody
 - Song Studio (Pet House > Music): a step sequencer to make and save songs for your pet
 ### Changed
