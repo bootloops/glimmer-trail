@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Game Room in Play: Word Builder, Freeze Fireflies and Glim's Trail, with levels that adapt on this device
+
+### Added
 - Keep this story button: generated stories can be saved to a shared library, filtered by age group
 - Grown-ups area lists kept stories with a Remove option; backups include them
 

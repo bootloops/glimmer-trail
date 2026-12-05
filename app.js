@@ -606,6 +606,17 @@ function complete(){
 }
 
 /* ---------- play ---------- */
+function gameRoom(){
+  const L=window.GTGames||[];if(!L.length)return"";
+  return `<h2 style="margin-top:22px">🎮 Game Room</h2><p class="muted">Short games that grow with you.</p><div class="tiles">${L.map(g=>`<button class="tile" data-s="g:${g.id}"><span>${g.emoji}</span>${esc(g.title)}<small class="muted">${esc(g.skill)}</small></button>`).join("")}</div>`;
+}
+function runGame(id){
+  const g=(window.GTGames||[]).find(x=>x.id===id);if(!g)return go("play");
+  const v=$("#view");
+  v.innerHTML=`<div class="qbar"><button class="qbtn" id="pb" aria-label="Back">←</button><h2 style="margin:0;flex:1">${g.emoji} ${esc(g.title)}</h2></div><div id="gbox"></div>`;
+  $("#pb").onclick=()=>go("play");
+  g.run($("#gbox"),window.GT_API);
+}
 function viewPlay(sub){
   const v=$("#view");
   if(sub==="bubble"){
@@ -619,9 +630,10 @@ function viewPlay(sub){
     $("#pb").onclick=()=>go("play");
     puzzleBind(pz,()=>{$("#go").textContent="Another one!";$("#go").onclick=()=>go("play","pattern")});return;
   }
+  if(sub&&sub.indexOf("g:")===0)return runGame(sub.slice(2));
   if(sub==="calm")return viewCalm();
   if(sub==="doodle")return viewDoodle();
-  v.innerHTML=`<h1>Play 🎈</h1><p class="muted">Free play. No stars, no rush.</p><div class="tiles"><button class="tile" data-s="calm"><span>🧰</span>Calm Corner</button><button class="tile" data-s="bubble"><span>🫧</span>Calm Bubble</button><button class="tile" data-s="pattern"><span>🧩</span>Pattern Play</button><button class="tile" data-s="doodle"><span>🎨</span>Doodle Pad</button></div>`;
+  v.innerHTML=`<h1>Play 🎈</h1><p class="muted">Free play. No stars, no rush.</p><div class="tiles"><button class="tile" data-s="calm"><span>🧰</span>Calm Corner</button><button class="tile" data-s="bubble"><span>🫧</span>Calm Bubble</button><button class="tile" data-s="pattern"><span>🧩</span>Pattern Play</button><button class="tile" data-s="doodle"><span>🎨</span>Doodle Pad</button></div>${gameRoom()}`;
   $$(".tile").forEach(t=>t.onclick=()=>go("play",t.dataset.s));
 }
 function viewCalm(){
@@ -976,6 +988,7 @@ setInterval(()=>{
     const iv=setInterval(()=>{left--;const b=$("#rest");if(!b){clearInterval(iv);return}if(left<=0){clearInterval(iv);b.disabled=false;b.textContent="I'm ready!";b.onclick=closeModal}else b.textContent="Wait "+left+"…"},1000);}
 },1000);
 
+window.GT_API={$,$$,shuf,pick,band,readOn,D,SK,save,toast,speak,tone,confetti,later,go,chrome};
 /* ---------- start ---------- */
 applySettings();
 if(S.current&&prof()){recordVisit();go("map")}else go("who");
