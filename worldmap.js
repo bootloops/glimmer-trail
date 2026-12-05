@@ -53,7 +53,6 @@ function fireflies(){
 function place(){
   const w=document.querySelector(".world");if(!w)return;
   w.querySelectorAll(".island").forEach(b=>{const p=nodes[b.dataset.q];if(p){b.style.left=p[0]+"%";b.style.top=p[1]+"%"}});
-  w.querySelectorAll(".w-region").forEach(l=>{const p=nodes[l.dataset.first];if(p){l.style.left=p[0]+"%";l.style.top=`calc(${p[1]}% - var(--dr,36px) - 34px)`}});
 }
 function draw(){
   const w=document.querySelector(".world");if(!w)return;
@@ -80,22 +79,18 @@ function build(){
   });
   order=info.reduce((o,r)=>o.concat(r.ids),[]);
   nodes=load(order);
+  document.body.classList.add("has-world");
   const world=document.createElement("section");
   world.className="trail world";world.dataset.r="world";world.setAttribute("aria-label","Quest map");
   world.style.setProperty("--wr",String(ratio));
   world.innerHTML=`<div class="w-art" aria-hidden="true"><img src="map_bg.png" alt="" decoding="async"></div><svg class="path" aria-hidden="true"></svg><div class="w-fx" aria-hidden="true">${fireflies()}</div>`;
   const img=world.querySelector("img");img.onerror=()=>img.remove();
   regs.forEach(r=>r.querySelectorAll(".island").forEach(b=>{b.style.setProperty("--i",String(order.indexOf(b.dataset.q)));world.appendChild(b)}));
-  info.forEach(r=>{
-    if(!r.ids.length)return;
-    const l=document.createElement("div");l.className="w-region";l.dataset.r=r.id;l.dataset.first=r.ids[0];l.style.setProperty("--rc",r.color);
-    l.innerHTML=`${r.emoji} ${r.title} <i>${r.count}</i>`;world.appendChild(l);
-  });
-  const nav=document.createElement("div");nav.className="w-nav";
-  nav.innerHTML=info.map(r=>`<button type="button" data-go="${r.id}" style="--rc:${r.color}">${r.emoji} ${r.title}</button>`).join("")+`<button type="button" data-go="pet">🐾 My pet</button>`;
+  const nav=document.createElement("div");nav.className="w-nav";nav.setAttribute("aria-label","Jump to a part of the map");
+  nav.innerHTML=info.map(r=>`<button type="button" data-first="${r.ids[0]||""}" title="${r.title}" aria-label="${r.title}, ${r.count} lanterns lit" style="--rc:${r.color}">${r.emoji} ${(r.title.split(" ")[0]||"")} <i>${r.count}</i></button>`).join("")+`<button type="button" data-go="pet" title="Find my pet" aria-label="Find my pet">🐾 Pet</button>`;
   regs[0].before(nav);regs[0].before(world);regs.forEach(r=>r.remove());
   nav.querySelectorAll("button").forEach(b=>b.onclick=()=>{
-    const k=b.dataset.go,t=k==="pet"?document.querySelector(".map-pet"):world.querySelector(`.w-region[data-r="${k}"]`);
+    const t=b.dataset.go==="pet"?document.querySelector(".map-pet"):world.querySelector(`.island[data-q="${b.dataset.first}"]`);
     if(t)t.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"center"});else a.toast("Your pet is on the way!");
   });
   place();draw();
