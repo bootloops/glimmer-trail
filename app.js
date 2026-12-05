@@ -808,7 +808,7 @@ async function ollamaFetch(path,body){
   const r=await fetch(base+path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:undefined);
   if(!r.ok)throw new Error("HTTP "+r.status);return r.json();
 }
-const mkg=$("#mkg");if(mkg)mkg.onclick=()=>{const t=($("#mktopic").value||"").trim();if(t.length<3){$("#mkmsg").textContent="Type a topic first.";return}$("#mkmsg").textContent="Making the story…";makeAIStory(t)};
+
 function bindWorkshop(){
   const ai=S.settings.ai;let found=null;
   const status=m=>{$("#aist").textContent=m};
@@ -845,6 +845,9 @@ function bindWorkshop(){
   };
   $$("[data-pk]").forEach(b=>b.onclick=()=>{const [t,i]=b.dataset.pk.split(":");S.packs[t].splice(+i,1);save();viewGrown()});
 }
+
+const mkg=$("#mkg");if(mkg)mkg.onclick=()=>{const t=($("#mktopic").value||"").trim();if(t.length<3){$("#mkmsg").textContent="Type a topic first.";return}$("#mkmsg").textContent="Making the story…";makeAIStory(t)};
+  
 function previewText(type,it){
   if(type==="chains")return `${esc(it.e)} <b>${esc(it.title)}</b><br><small>${esc(it.start)}</small><br>${it.steps.map(s=>s.opts.map(o=>esc(o.q)).join(" / ")).join("<br>")}`;
   if(type==="scenarios")return `${esc(it.e)} ${esc(it.t)}<br><small>Fits: ${esc(it.ok.join(", "))}</small>`;
