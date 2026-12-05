@@ -473,3 +473,38 @@ body.reduce .ph-toy,body.reduce .ph-room .ph-stage{animation:none;transition:non
 @keyframes gmShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 body.reduce .gm-opt.oops{animation:none}
 @media (prefers-reduced-motion:reduce){.gm-opt.oops{animation:none}}
+
+/* ---------- World map ---------- */
+.w-nav{position:sticky;top:6px;z-index:6;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.w-nav button{min-height:44px;border:2px solid var(--rc,var(--line));border-radius:999px;background:rgba(255,255,255,.95);padding:4px 12px;font-weight:800;box-shadow:var(--shadow)}
+.trail.world{--dr:36px;display:block;position:relative;width:100%;aspect-ratio:var(--wr,.6667);padding:0;margin:6px 0 12px}
+.w-art{position:absolute;inset:0;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);background:linear-gradient(180deg,#bfeaf5 0,#d9f4ee 22%,#cfeab8 52%,#b9dc9c 78%,#d9c79a 100%)}
+.w-art img{display:block;width:100%;height:100%;object-fit:cover}
+.world svg.path{overflow:visible;z-index:1}
+.world .island{position:absolute;width:auto;min-width:96px;margin:0!important;align-self:auto!important;transform:translate(-50%,calc(var(--dr)*-1));z-index:3}
+.world .disc{width:calc(var(--dr)*2);height:calc(var(--dr)*2);font-size:2.1rem;margin:0 auto 2px}
+.world .island .lbl{font-size:.82rem;padding:0 10px}
+.world .island .st{min-height:1.1em;font-size:.7rem}
+.world .island:not(.done) .disc{animation:wBob 3.2s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.37s)}
+.world .island.done .disc{box-shadow:0 0 0 5px rgba(255,213,74,.55),0 0 22px 6px rgba(255,213,74,.55),0 8px 0 rgba(59,47,85,.12)}
+.world .island.pop .disc{animation:wPop 1s ease-out}
+.world .island.pop .disc::before{content:"";position:absolute;inset:-10px;border-radius:50%;border:4px solid #ffd54a;animation:wRing 1.2s ease-out forwards;pointer-events:none}
+.w-region{position:absolute;transform:translate(-50%,-100%);z-index:2;background:rgba(255,255,255,.95);border:3px solid var(--rc,var(--line));border-radius:999px;padding:3px 12px;font-weight:900;font-size:.85rem;box-shadow:var(--shadow);white-space:nowrap;pointer-events:none}
+.w-region i{font-style:normal;background:var(--rc);border-radius:999px;padding:0 8px;margin-left:4px}
+.w-fx{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden;border-radius:var(--r)}
+.w-fx i{position:absolute;left:var(--x);top:var(--y);width:7px;height:7px;border-radius:50%;background:#fff6b0;box-shadow:0 0 10px 4px rgba(255,230,120,.85);animation:wDrift var(--t,9s) ease-in-out infinite;animation-delay:var(--d,0s)}
+.world.editing .island{cursor:grab;touch-action:none;outline:3px dashed var(--purple);outline-offset:4px;border-radius:18px}
+.world.editing .island .disc{animation:none}
+.w-edit{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh) + var(--safe-b) + 12px);z-index:40;width:min(94vw,520px);background:#fff;border:3px solid var(--purple);border-radius:20px;padding:10px 12px;box-shadow:var(--shadow);text-align:center}
+.w-edit .row{justify-content:center;margin-top:6px}
+.w-edit .big{width:auto;margin:0;min-height:48px;font-size:1rem;padding:6px 18px}
+.w-edit textarea{margin-top:8px;font-size:.75rem}
+@keyframes wBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes wPop{0%{transform:scale(.6)}55%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes wRing{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.7);opacity:0}}
+@keyframes wDrift{0%,100%{transform:translate(0,0);opacity:.15}50%{transform:translate(var(--dx,20px),var(--dy,-30px));opacity:1}}
+@media (max-width:480px){.trail.world{--dr:30px}.world .disc{font-size:1.8rem}.world .island{min-width:80px}.world .island .lbl{font-size:.75rem;padding:0 8px}}
+@media (min-width:700px){.trail.world{--dr:46px}.world .disc{font-size:2.6rem}}
+body.reduce .w-fx,body.reduce .world .island .disc,body.reduce .world .island.pop .disc::before{animation:none}
+body.reduce .w-fx{display:none}
+@media (prefers-reduced-motion:reduce){.w-fx{display:none}.world .island .disc,.world .island.pop .disc::before{animation:none}}
