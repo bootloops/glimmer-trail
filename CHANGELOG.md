@@ -2,6 +2,12 @@
 
 ## Unreleased
 ### Added
+- Game Room: Letter Blast (drag the exploded letters back), Story Order (sequence picture cards) and Garden Math (age-adapted number puzzles)
+
+### Added
+- Game Room in Play: Word Builder, Freeze Fireflies and Glim's Trail, with levels that adapt on this device
+
+### Added
 - Keep this story button: generated stories can be saved to a shared library, filtered by age group
 - Grown-ups area lists kept stories with a Remove option; backups include them
 
