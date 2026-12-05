@@ -223,3 +223,15 @@ body.reduce *,body.reduce *:before,body.reduce *:after{animation:none!important;
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 @media (min-width:700px){.disc{width:124px;height:124px;font-size:3.5rem}.island{width:40%}}
 @media (max-width:420px){.bands{grid-template-columns:1fr}.band{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 14px}.band span{font-size:1.8rem}.disc{width:96px;height:96px;font-size:2.7rem}.bin{font-size:.95rem}}
+
+/* ---------- Story Nook reader ---------- */
+.reader{background:var(--card);border:3px solid var(--line);border-radius:var(--r);padding:20px 16px;box-shadow:var(--shadow);min-height:280px;display:grid;place-items:center;text-align:center}
+.reader .page{width:100%}
+.reader .scene{--sz:4.5rem;font-size:var(--sz);line-height:1.15;margin:0 auto 14px;padding:10px 18px;width:fit-content;max-width:100%;border-radius:32px;background:radial-gradient(circle at 50% 40%,#fff 0,var(--sc,#f1eaff) 100%);display:flex;gap:.12em;justify-content:center;animation:sceneFloat 3.2s ease-in-out infinite}
+.reader .page p{font-size:1.5rem;line-height:1.7;font-weight:800;margin:0}
+.reader .w{cursor:pointer;border-radius:8px;padding:1px 3px;transition:background .12s}
+.reader .w:hover{background:#f1eaff}
+.reader .w.now{background:var(--gold);box-shadow:0 0 0 3px rgba(255,213,74,.35)}
+@keyframes sceneFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+body.reduce .reader .scene{animation:none}
+@media (prefers-reduced-motion:reduce){.reader .scene{animation:none}.reader .w{transition:none}}

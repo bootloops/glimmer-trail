@@ -682,6 +682,43 @@ const NOOKBOOKS=[
  {id:"n5",band:"e",emoji:"🔭",title:"The Map to Nowhere",pages:["Leo found an old map in the attic.","It showed a path, a river, and a big X.","\"Let's follow it,\" said Leo.","His sister Ava grabbed a flashlight.","They walked past the garden gate.","The path led to the creek.","A wooden sign said, \"Turn where the willow bends.\"","They turned at the old willow tree.","There was no treasure chest.","There was a small box instead.","Inside were seeds and a note.","\"Plant these. The real treasure grows,\" it said.","Leo and Ava planted the seeds.","Weeks later, bright flowers opened.","\"The treasure was the garden,\" said Ava.","Leo smiled. \"And the adventure.\""]},
  {id:"n6",band:"e",emoji:"🐢",title:"The Slowest Racer",pages:["Everyone laughed when Tobi the turtle joined the race.","\"You are too slow!\" said Rabbit.","Tobi looked at the long hill.","He did not quit.","He took one steady step.","Then another.","Rabbit raced ahead, but stopped to rest.","Tobi kept going.","The sun climbed higher.","Tobi reached the top of the hill.","At the finish line, everyone cheered.","\"You finished!\" said Rabbit.","\"Slow can still finish,\" said Tobi.","From that day, Tobi was called The Steady Turtle."]}
 ];
+
+/* ---------- Story Nook illustrations (emoji scenes) ---------- */
+const SCENE_SIZE={s:"6rem",p:"4.5rem",e:"3.5rem"};
+const NOOKART={
+ n1:["🌟😴","🌙💬","🌟👀","🌟✨","🌙🌟💤","🌙😊","🌌🤫","🌟💤","🌅🌟","☀️👋"],
+ n2:["🐸🌿","🐸😢","🐞🌼","🐸👋","🐞👋","🐸🐞🌱","🐸🐞☁️","🐸❓🐞","🐞💚","🐸😊"],
+ n3:["👧🧁","🧁🧁🧁","🍽️🤔","❓🧁","🐶🐾","🔍🪑","🔍🛋️","🐶🍰","😂👉🐶","🐶🙏","🧁💛","🧁🤝🐶"],
+ n4:["🌧️🏠","👦🪟","👨💡","🏰🛏️","📄⛵","🥣⛵","📖⛵","🌧️🪟","😊🌧️","☀️🌈💦"],
+ n5:["🗺️🏚️","🗺️🛤️❌","🧭👦","👧🔦","🚪🌳","🌊🛤️","🪧🌳","🌳🔄","📦❓","📦","🌱📝","🌱📝","🧑‍🌾🌱","🌸🌼","🌻🌷","😊🗺️"],
+ n6:["🐢🏁","😂🐰","🐢⛰️","💪🐢","🐢👣","🐢🐢","🐰💤","🐢🚶","☀️⬆️","🐢⛰️🎉","🎊🏁","🐰👏","🐢💛","🏅🐢"]
+};
+const SCENE_WORDS=[
+ [/\b(star|stars|twinkl\w*)\b/i,"⭐"],[/\bmoon\b/i,"🌙"],[/\b(sun|sunny|sunrise)\b/i,"☀️"],[/\b(rain|rainy|puddles?)\b/i,"🌧️"],
+ [/\b(cloud|clouds)\b/i,"☁️"],[/\brainbow\b/i,"🌈"],[/\bsnow\w*\b/i,"❄️"],[/\b(night|dark|bedtime)\b/i,"🌌"],[/\b(sleep\w*|dream\w*|yawn\w*)\b/i,"😴"],
+ [/\b(light|lantern|glow\w*|shine|shin\w+|sparkl\w*)\b/i,"✨"],[/\b(tree|trees)\b/i,"🌳"],[/\b(forest|woods)\b/i,"🌲"],[/\b(flower|flowers|garden|petal\w*)\b/i,"🌸"],
+ [/\b(seed|seeds|sprout\w*|plant\w*)\b/i,"🌱"],[/\b(mountain|hill|hills)\b/i,"⛰️"],[/\b(sea|ocean|wave|waves|river|creek|lake|pond|water)\b/i,"🌊"],
+ [/\b(boat|boats|ship|sail\w*)\b/i,"⛵"],[/\b(house|home|door|window)\b/i,"🏠"],[/\b(book|books|story|read\w*)\b/i,"📖"],[/\b(music|song|sing\w*|dance\w*)\b/i,"🎵"],
+ [/\b(cake|cupcake\w*|cookie\w*|bread)\b/i,"🧁"],[/\b(apple|apples|fruit)\b/i,"🍎"],[/\b(dog|puppy)\b/i,"🐶"],[/\b(cat|kitten)\b/i,"🐱"],
+ [/\b(bird|birds|owl|duck)\b/i,"🐦"],[/\b(fish|fishes)\b/i,"🐟"],[/\b(frog|frogs)\b/i,"🐸"],[/\b(rabbit|bunny|hare)\b/i,"🐰"],[/\bbear\b/i,"🐻"],
+ [/\b(turtle|tortoise)\b/i,"🐢"],[/\b(butterfl\w+|bee|bees|ladybug)\b/i,"🦋"],[/\b(fox)\b/i,"🦊"],[/\b(lion)\b/i,"🦁"],[/\b(elephant)\b/i,"🐘"],
+ [/\b(friend|friends|together|share\w*|hug\w*)\b/i,"🤝"],[/\b(kind|kindness|love\w*|heart)\b/i,"💛"],[/\b(brave|courage|strong)\b/i,"🦁"],
+ [/\b(happy|smile\w*|laugh\w*|giggl\w*|joy\w*)\b/i,"😊"],[/\b(sad|cry|cried|tears)\b/i,"😢"],[/\b(afraid|scared|worried|nervous)\b/i,"🫂"],
+ [/\b(calm|quiet|peace\w*|breath\w*|gentle|gently)\b/i,"🌿"],[/\b(map|treasure|adventure|explor\w*)\b/i,"🗺️"],[/\b(race|win|won|finish\w*)\b/i,"🏁"],
+ [/\b(morning|wake|woke)\b/i,"🌅"],[/\b(wind|breeze|kite)\b/i,"🪁"],[/\b(surprise|gift)\b/i,"🎁"]
+];
+const SCENE_BLOCK=/[\u00A9\u00AE\u2122💀☠🔪🗡🔫💣🩸👻🧟😈👹👺💩🍺🍷🍸🍹🍻🥃🚬💊🔞⚔🪓🧨]/gu;
+function cleanScene(x){
+  const m=String(x||"").replace(SCENE_BLOCK,"").match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*/gu);
+  return m?m.slice(0,3).join(""):"";
+}
+function sceneWords(t){
+  const out=[];for(const [re,e] of SCENE_WORDS){if(re.test(t)&&!out.includes(e)){out.push(e);if(out.length===3)break}}
+  return out.length?out.join(""):"✨";
+}
+function sceneFor(book,i){
+  return (book.art&&book.art[i])||(NOOKART[book.id]&&NOOKART[book.id][i])||sceneWords(book.pages[i]||"");
+}
 let nookBook=null,nookSpeak=null;
 function viewNook(){
   const v=$("#view"),b=band();
@@ -711,7 +748,7 @@ function showNookPage(){
   const book=nookBook;if(!book)return;
   const text=book.pages[nookPage]||"";
   const words=text.split(/(\s+)/);
-  $("#reader").innerHTML=`<div class="page"><p id="ptext">${words.map(w=>/^\s+$/.test(w)?w:`<span class="w" data-w="${esc(w)}">${esc(w)}</span>`).join("")}</p></div><small class="muted center" style="display:block;margin-top:8px">Page ${nookPage+1} of ${book.pages.length}</small>`;
+  $("#reader").innerHTML=`<div class="page"><div class="scene" aria-hidden="true" style="--sz:${SCENE_SIZE[band()]||"4.5rem"};--sc:hsl(${(nookPage*47)%360} 85% 92%)">${sceneFor(book,nookPage)}</div><p id="ptext">${words.map(w=>/^\s+$/.test(w)?w:`<span class="w" data-w="${esc(w)}">${esc(w)}</span>`).join("")}</p></div><small class="muted center" style="display:block;margin-top:8px">Page ${nookPage+1} of ${book.pages.length}</small>`;
   $$("#reader .w").forEach(s=>s.onclick=()=>{stopNook();speak(s.dataset.w)});
   $("#next").textContent=nookPage>=book.pages.length-1?"Back to books":"Next page";
   if(nookPage>=book.pages.length-1)$("#next").onclick=()=>{stopNook();go("nook")};
@@ -733,14 +770,15 @@ function makeAIStory(topic){
   const p=prof();if(!p)return;
   const ai=S.settings.ai||{};
   if(!ai.model){toast("Ask a grown-up to connect Ollama in Grown-ups first.");return}
-  const prompt=`Write a very short, gentle, original children's story for a child aged ${GT.BANDS[p.band].ages}. Topic: ${topic}. Use 6 very short pages, one simple sentence per page. Keep it kind, safe, hopeful, and free of violence, romance, scary events, brands, and adult themes. End with a calm, positive note. Return JSON only: {"title":"short title","pages":["sentence","sentence","sentence","sentence","sentence","sentence"]}`;
+  const prompt=`Write a very short, gentle, original children's story for a child aged ${GT.BANDS[p.band].ages}. Topic: ${topic}. Use 6 very short pages, one simple sentence per page, and give each page a "scene" of 1 to 3 emoji that picture what happens on that page (animals, nature, objects, feelings only). Keep it kind, safe, hopeful, and free of violence, romance, scary events, brands, and adult themes. End with a calm, positive note. Return JSON only: {"title":"short title","pages":[{"text":"sentence","scene":"emoji"},{"text":"sentence","scene":"emoji"},{"text":"sentence","scene":"emoji"},{"text":"sentence","scene":"emoji"},{"text":"sentence","scene":"emoji"},{"text":"sentence","scene":"emoji"}]}`;
   const v=$("#view");v.innerHTML=`<div class="qbar"><button class="qbtn" id="pb" aria-label="Back">←</button><h2 style="margin:0;flex:1">Making a story…</h2></div><div class="card center"><div style="font-size:4rem">✨</div><p class="muted">Glim is writing a little story. This can take a minute.</p></div>`;
   $("#pb").onclick=()=>go("nook");
   ollamaFetch("/api/chat",{model:ai.model,stream:false,format:"json",messages:[{role:"user",content:prompt}],options:{temperature:.7}}).then(j=>{
     const raw=JSON.parse(j.message.content);const title=String(raw.title||"A New Story").slice(0,50);
-    const pages=(Array.isArray(raw.pages)?raw.pages:[]).map(x=>String(x).trim()).filter(x=>x&&x.length<220).slice(0,8);
+    const items=(Array.isArray(raw.pages)?raw.pages:[]).map(x=>(x&&typeof x==="object")?{t:String(x.text||x.sentence||"").trim(),a:cleanScene(x.scene)}:{t:String(x).trim(),a:""}).filter(x=>x.t&&x.t.length<220).slice(0,8);
+    const pages=items.map(x=>x.t),art=items.map(x=>x.a||sceneWords(x.t));
     if(pages.length<3)throw new Error("The story was too short.");
-    const book={id:"ai"+Date.now(),band:p.band,emoji:"✨",title,pages};
+    const book={id:"ai"+Date.now(),band:p.band,emoji:"✨",title,pages,art};
     NOOKBOOKS.unshift(book);openNookBook(book);
   }).catch(e=>{toast("Could not make the story. "+e.message);go("nook")});
 }
