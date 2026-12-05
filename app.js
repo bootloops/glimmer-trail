@@ -140,12 +140,12 @@ function viewMap(){
   $$(".island,.dslot").forEach(b=>b.onclick=()=>go("quest",b.dataset.q));
   $("#mspk").onclick=()=>speak(hi.replace(/&[a-z#0-9]+;/g,""));
   if(readOn())speak(hi);
-  requestAnimationFrame(()=>{drawPath();if(window.GTPet&&window.GTPet.mapPet)window.GTPet.mapPet(window.GT_API)});
+  requestAnimationFrame(()=>{if(window.GTWorld)window.GTWorld.build();drawPath();if(window.GTPet&&window.GTPet.mapPet)window.GTPet.mapPet(window.GT_API)});
   if(all&&!d.festival){d.festival=true;save();later(festival,500)}
 }
 function drawPath(){
   if(view!=="map")return;
-  $$(".trail").forEach(t=>{
+  $$(".trail:not(.world)").forEach(t=>{
     const s=$("svg.path",t),tr=t.getBoundingClientRect();if(!s||!tr.width)return;
     const pts=$$(".island .disc",t).map(d=>{const r=d.getBoundingClientRect();return [r.left-tr.left+r.width/2,r.top-tr.top+r.height/2]});
     if(pts.length<2)return;
