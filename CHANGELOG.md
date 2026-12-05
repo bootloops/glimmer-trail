@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Glow Arena: a kid-friendly, Slither-style arena with friendly bot snakes, emoji trails, zoom boost, power-ups and three-minute rounds
+
+### Added
 - Pet House music box: play your saved songs and built-in tunes while your pet dances, and keep the music box in the room
 
 ### Added

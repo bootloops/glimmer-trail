@@ -628,3 +628,23 @@ body.reduce .pill.snd.nudge-snd{animation:none;border-color:var(--purple)}
 @keyframes phJuke{0%,100%{transform:translateX(-50%) rotate(-6deg)}50%{transform:translateX(-50%) rotate(6deg) translateY(-4px)}}
 @keyframes phDance{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-8px)}}
 @keyframes phHop{0%{transform:translateY(0) scale(1)}50%{transform:translateY(-14px) scale(1.06)}100%{transform:translateY(0) scale(1)}}
+
+/* ---------- Glow Arena ---------- */
+.arn-hud{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:6px 0}
+.arn-pw{display:inline-flex;gap:6px}
+.arn-pause{min-width:46px;min-height:40px;font-size:1.1rem;cursor:pointer}
+.arn-wrap{position:relative;width:100%;max-width:560px;margin:8px auto}
+#arn-cv{display:block;width:100%;height:min(64vh,520px);border-radius:26px;box-shadow:var(--shadow);touch-action:none;background:#1d1b3d}
+.arn-lb{position:absolute;top:10px;right:10px;background:rgba(8,6,28,.55);color:#fff;border-radius:14px;padding:6px 10px;font-weight:800;font-size:.85rem;pointer-events:none}
+.arn-lb .me{color:#ffe27a}
+.arn-boost{position:absolute;right:12px;bottom:12px;width:78px;height:78px;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 30% 25%,#fff3b0,#ffd54a 60%,#f59e0b);font-size:2rem;box-shadow:0 6px 0 #b9770a,0 12px 20px rgba(0,0,0,.3);touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+.arn-boost.on{transform:translateY(5px);box-shadow:0 1px 0 #b9770a}
+.arn-ov{position:absolute;inset:0;display:grid;place-items:center;text-align:center;border-radius:26px;background:rgba(23,22,58,.8);color:#fff;padding:14px;overflow:auto}
+.arn-ov[hidden]{display:none}
+.arn-ov .big{width:auto;min-width:160px;margin:10px auto 0}
+.arn-bodies{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.arn-b{width:52px;height:52px;border-radius:16px;border:3px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);font-size:1.7rem;cursor:pointer}
+.arn-b.on{border-color:#ffe27a;background:rgba(255,226,122,.25)}
+.arn-board{list-style:none;padding:0;margin:8px auto;max-width:260px;text-align:left}
+.arn-board li{display:flex;justify-content:space-between;padding:3px 8px;border-radius:10px}
+.arn-board li.me{background:rgba(255,226,122,.25);font-weight:800}
