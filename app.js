@@ -180,11 +180,12 @@ function stage(say,html){
   clearTimers();Q.say=say;
   $("#bub").innerHTML=`<button class="spk" id="spk" aria-label="Read aloud">🔊</button>${esc(say)}`;
   $("#qbody").innerHTML=html;
-  $("#spk").onclick=()=>speak(say);
-  if(readOn())speak(say);
+  $("#spk").onclick=()=>readStage(say);
+  if(readOn())readStage(say);
   dots();window.scrollTo(0,0);
 }
 function next(){Q.i++;Q.steps[Q.i]()}
+function readStage(say){if(window.GTRead)window.GTRead.stage(say,speak);else speak(say)}
 function startQuest(id){
   const q=QUEST(id);if(!q)return go("map");
   if(window.GTPet&&window.GTPet.visit)window.GTPet.visit(id);
@@ -192,7 +193,7 @@ function startQuest(id){
   Q={q,i:0,steps:[],say:""};
   $("#view").innerHTML=`<div class="qwrap" style="--c:${q.color}"><div class="qbar"><button class="qbtn" id="qback" aria-label="Back to map">←</button><div class="dots" id="qdots" style="--c:${q.color}"></div><button class="qbtn" id="qread" aria-label="Read aloud">🔊</button></div><div class="glimrow">${GLIM()}<div class="bubble" id="bub"></div></div><div class="qbody" id="qbody"></div></div>`;
   $("#qback").onclick=()=>{if(Q.i===0)return go("map");modal(`<div class="em">🌙</div><h2>Leave for now?</h2><p>Glim will wait for you.</p><button class="big teal" id="stay">Keep playing</button><button class="ghost" id="leave" style="margin-top:10px">Back to map</button>`);$("#stay").onclick=closeModal;$("#leave").onclick=()=>{closeModal();go("map")}};
-  $("#qread").onclick=()=>speak(Q.say);
+  $("#qread").onclick=()=>readStage(Q.say);
   const lv=ADAPT.includes(id)&&SK(id).plays?` (Level ${SK(id).lvl})`:"";
   const intro=()=>{stage(q.intro[band()]+lv,`<div class="center" style="font-size:5rem">${q.emoji}</div><button class="big" id="go">Let's go!</button>`);$("#go").onclick=next};
   Q.steps=[intro,...RUN[id](),reflect];

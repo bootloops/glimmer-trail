@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Read-aloud now reads the situation and every answer in turn, with a soft glow on the one being read. Tapping an answer stops it
+
+### Added
 - A speaker button in the top bar turns sounds on or off from any screen. It pulses gently until first used
 
 ### Added
