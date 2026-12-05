@@ -2,6 +2,12 @@
 
 ## Unreleased
 ### Added
+- Glow Snake: a rounded, glowing snake game for all ages with Chill, Classic and Challenge modes
+- Pattern Lab: 7 adaptive levels of harder number patterns for Explorers
+### Changed
+- Play tab is age-aware: Explorers see harder games instead of Calm Bubble and Pattern Play (Grown-ups > Games can show everything)
+
+### Added
 - Read-aloud now reads the situation and every answer in turn, with a soft glow on the one being read. Tapping an answer stops it
 
 ### Added

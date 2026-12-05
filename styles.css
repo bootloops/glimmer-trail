@@ -564,3 +564,18 @@ body.reduce .pill.snd.nudge-snd{animation:none;border-color:var(--purple)}
 /* ---------- Soft glow on the answer being read aloud ---------- */
 .reading{background:#f3ecff!important;border-color:var(--purple)!important;box-shadow:0 0 0 4px rgba(139,92,246,.22)!important;transition:box-shadow .2s,background .2s,border-color .2s}
 .q-card>p.reading,.pzseq.reading,.answer.reading{border-radius:14px;background:#f7f2ff!important;box-shadow:0 0 0 6px rgba(139,92,246,.16)!important}
+
+/* ---------- Play Lab: Glow Snake and Pattern Lab ---------- */
+.snk-modes{justify-content:center;margin:6px 0}
+.snk-modes .chip{min-height:46px;padding:6px 12px;font-size:.92rem}
+.snk-hud{display:flex;gap:8px;justify-content:center;align-items:center;margin:6px 0}
+.snk-pause{min-width:46px;min-height:40px;font-size:1.1rem;cursor:pointer}
+.snk-wrap{position:relative;width:100%;max-width:440px;margin:8px auto}
+#snk-cv{display:block;width:100%;aspect-ratio:1;border-radius:26px;box-shadow:var(--shadow);touch-action:none;background:#2a2656}
+.snk-ov{position:absolute;inset:0;display:grid;place-items:center;text-align:center;border-radius:26px;background:rgba(30,27,58,.58);color:#fff;padding:16px}
+.snk-ov[hidden]{display:none}
+.snk-ov .big{width:auto;min-width:160px;margin:8px auto 0}
+.snk-pad{display:grid;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(2,64px);gap:8px;justify-content:center;margin:10px 0}
+.snk-pad button{border-radius:22px;border:3px solid var(--line);background:#fff;font-size:1.5rem;font-weight:900;box-shadow:var(--shadow);cursor:pointer}
+.snk-pad button:active{transform:translateY(3px)}
+.snk-pad .u{grid-column:2;grid-row:1}.snk-pad .l{grid-column:1;grid-row:2}.snk-pad .d{grid-column:2;grid-row:2}.snk-pad .r{grid-column:3;grid-row:2}
