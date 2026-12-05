@@ -83,7 +83,7 @@ function needMsg(p,name){
 function view(root,a,sub){
   const prof=a.prof(),name=a.esc(prof.name),avatar=prof.avatar;
   const p=P();
-  let busy=false,lastLove=0;
+  let busy=false,lastLove=0,play=null;
   const away=now()-p.seen>6*3.6e6;
   p.seen=now();a.save();
   const worn=k=>p.worn[k]&&BY[p.worn[k]]?BY[p.worn[k]].e:"";
@@ -125,7 +125,7 @@ function view(root,a,sub){
     if(p.lastStar!==t){p.lastStar=t;const d=a.D();d.stars=(d.stars||0)+1;extra=" +1 ⭐ for caring today!";a.chrome()}
     a.save();refreshMeters();return extra;
   }
-  function refreshRoom(){const b=a.$("#ph-roombox");if(!b)return;b.innerHTML=petHTML();bindPet();fit()}
+  function refreshRoom(){const b=a.$("#ph-roombox");if(!b)return;b.innerHTML=petHTML();bindPet();fit();if(play)mountToy()}
   function bindPet(){
     const el=a.$("#ph-pet");if(!el)return;
     el.onclick=()=>{
@@ -149,12 +149,66 @@ function view(root,a,sub){
     a.$$(".ph-it",d).forEach(b=>b.onclick=()=>{
       if(busy)return;const it=BY[b.dataset.id];
       if(kind==="food"){p.t.tum=now();anim("ph-eat");fx([it.e,it.e,"💛"]);const x=cared(it.b);say(`Yum, yum! ${it.e} Thank you, ${a.prof().name}!${x}`)}
-      else{p.t.fun=now();anim("ph-play");fx([it.e,"✨","🎶"]);const x=cared(it.b);say(`Wheee! Playing with the ${it.n.toLowerCase()} is fun!${x}`)}
+      else{startPlay(it);return}
       a.save();refreshMeters();a.tone(600,.3,.08);showDock();
     });
   }
+  function startPlay(it){
+    if(play)stopPlay(true);
+    const tok=String(now())+Math.random();
+    play={it,tok,t0:now(),mode:TOYMODE[it.id]||"bounce",n:0};
+    p.t.fun=now();
+    const x=cared(it.b);
+    say(`Let's play with the ${it.n.toLowerCase()}! Tap it to move it.${x}`);a.tone(600,.3,.08);
+    mountToy();
+    const d=dock();d.className="ph-dock playing";
+    d.innerHTML=`<button class="ph-stop" data-act="stop"><span>⏹️</span>Stop playing</button>`;
+    a.$(".ph-stop",d).onclick=()=>stopPlay();
+    const iv=setInterval(()=>{
+      const t=a.$("#ph-toy");
+      if(!play||play.tok!==tok||!t||t.dataset.tok!==tok){clearInterval(iv);return}
+      play.n++;p.t.fun=now();moveToy(false);
+      if(play.n%3===0){fx([it.e,"✨"]);say(a.pick(PLAYSAY));refreshMeters();a.save()}
+    },2200);
+    play.iv=iv;
+  }
+  function stopPlay(silent){
+    if(!play)return;
+    clearInterval(play.iv);
+    const secs=Math.round((now()-play.t0)/1000),it=play.it;
+    play=null;
+    const t=a.$("#ph-toy");if(t)t.remove();
+    const st=a.$(".ph-stage");if(st)st.style.marginLeft="";
+    if(secs>=30)p.bond+=1;
+    p.t.fun=now();a.save();refreshMeters();
+    if(window.GTLog)window.GTLog.add("pet_play",it.id,{secs});
+    if(silent)return;
+    showDock();say(`That was so fun! Thank you for playing, ${a.prof().name}! 💛`);
+  }
+  const TOYMODE={t_balloon:"float",t_kite:"float",t_teddy:"sit",t_puzzle:"sit",t_paint:"sit",t_music:"sit"};
+  const PLAYSAY=["Wheee!","Catch it!","Again, again!","So much fun!","Look at me go!"];
+  function mountToy(){
+    const room=a.$("#ph-room");if(!room||!play)return;
+    const old=a.$("#ph-toy");if(old)old.remove();
+    const b=document.createElement("button");
+    b.id="ph-toy";b.type="button";b.className="ph-toy ph-toy-"+play.mode;b.dataset.tok=play.tok;
+    b.setAttribute("aria-label","Move the "+play.it.n.toLowerCase());b.textContent=play.it.e;
+    b.onclick=()=>moveToy(true);
+    room.appendChild(b);moveToy(false);
+  }
+  function moveToy(tap){
+    const t=a.$("#ph-toy"),room=a.$("#ph-room");if(!t||!room||!play)return;
+    const st=a.$(".ph-stage",room),m=play.mode;let left,bottom;
+    if(m==="float"){left=15+Math.random()*65;bottom=48+Math.random()*28}
+    else if(m==="sit"){left=Math.random()<.5?24:72;bottom=14}
+    else{left=12+Math.random()*72;bottom=10+Math.random()*10}
+    t.style.left=left+"%";t.style.bottom=bottom+"%";
+    if(st)st.style.marginLeft=Math.round((left-50)/100*room.clientWidth*.55)+"px";
+    anim("ph-play",1100);
+    if(tap){fx([play.it.e,"✨"]);say(a.pick(PLAYSAY));a.tone(520+Math.random()*200,.2,.07)}
+  }
   function act(k){
-    if(busy)return;
+    if(busy||play)return;
     if(k==="feed")return tray("food");
     if(k==="play")return tray("toy");
     if(k==="wash"){p.t.cln=now();anim("ph-wash");fx(["🫧","🫧","✨","🫧"]);const x=cared(1);say("All clean and sparkly!"+x);a.tone(700,.3,.08)}
