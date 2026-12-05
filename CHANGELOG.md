@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Mirror Match and Rule Switch Sort now count a miss as a miss (no more advancing on a wrong tap), show a red progress dot for the round, and give a kind result with a tip at the end
+
 ### Added
 - Three more games: Rule Switch Sort, Mirror Match and Counting Trail
 
