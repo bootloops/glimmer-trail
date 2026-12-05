@@ -618,3 +618,13 @@ body.reduce .pill.snd.nudge-snd{animation:none;border-color:var(--purple)}
 .ct-p:active{transform:translateY(3px)}
 .ct-run{width:auto;min-width:120px;margin:0}
 #ct-msg .big{margin-top:10px}
+
+/* ---------- Pet House music box ---------- */
+.ph-juke{position:absolute;left:76%;bottom:11%;transform:translateX(-50%);font-size:calc(2.4rem*var(--u,1));line-height:1;background:none;border:0;padding:4px;cursor:pointer;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25));z-index:3}
+.ph-juke.on{animation:phJuke .7s ease-in-out infinite}
+.ph-pet.ph-dance{animation:phDance var(--bt,.9s) ease-in-out infinite}
+.ph-pet.ph-hop{animation:phHop .22s ease-out}
+.ph-it.on{border-color:var(--purple);background:#f1eaff}
+@keyframes phJuke{0%,100%{transform:translateX(-50%) rotate(-6deg)}50%{transform:translateX(-50%) rotate(6deg) translateY(-4px)}}
+@keyframes phDance{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-8px)}}
+@keyframes phHop{0%{transform:translateY(0) scale(1)}50%{transform:translateY(-14px) scale(1.06)}100%{transform:translateY(0) scale(1)}}

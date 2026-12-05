@@ -21,7 +21,7 @@ const ITEMS=[
  {id:"t_puzzle",cat:"toy",e:"🧩",n:"Puzzle",p:9,b:2},
  {id:"t_kite",cat:"toy",e:"🪁",n:"Kite",p:10,b:3},
  {id:"t_paint",cat:"toy",e:"🎨",n:"Paint set",p:12,b:3},
- {id:"t_music",cat:"toy",e:"🎵",n:"Music box",p:12,b:3},
+ {id:"t_music",cat:"toy",slot:"juke",e:"🎵",n:"Music box",p:12,b:3},
  {id:"w_bow",cat:"wear",slot:"head",e:"🎀",n:"Bow",p:8},
  {id:"w_cap",cat:"wear",slot:"head",e:"🧢",n:"Cap",p:10},
  {id:"w_flower",cat:"wear",slot:"head",e:"🌸",n:"Flower",p:12},
@@ -90,7 +90,7 @@ function view(root,a,sub){
   const dec=k=>p.home[k]&&BY[p.home[k]]?BY[p.home[k]].e:"";
   function petHTML(){
     const st=stage(p);
-    return `<div class="ph-room ${p.home.wall.replace("wall_","pw-")} ${p.home.floor.replace("floor_","pf-")}" id="ph-room"><span class="ph-bgwrap" aria-hidden="true">${window.GTPetArt?window.GTPetArt.scene(p.home.scene||"scene_cozy",p.home.wall,p.home.floor):""}</span><div class="ph-top" aria-hidden="true">${dec("top")}</div><div class="ph-left" aria-hidden="true">${dec("left")}</div><div class="ph-right" aria-hidden="true">${dec("right")}</div><div class="ph-stage" style="--ps:${st.s}"><button class="ph-pet" id="ph-pet" aria-label="Pet ${name}. Tap to cuddle"><span class="ph-body">${avatar}</span><span class="ph-hat">${worn("head")}</span><span class="ph-face">${worn("face")}</span></button></div></div>`;
+    return `<div class="ph-room ${p.home.wall.replace("wall_","pw-")} ${p.home.floor.replace("floor_","pf-")}" id="ph-room"><span class="ph-bgwrap" aria-hidden="true">${window.GTPetArt?window.GTPetArt.scene(p.home.scene||"scene_cozy",p.home.wall,p.home.floor):""}</span><div class="ph-top" aria-hidden="true">${dec("top")}</div><div class="ph-left" aria-hidden="true">${dec("left")}</div><div class="ph-right" aria-hidden="true">${dec("right")}</div>${p.home.juke?'<button class="ph-juke" id="ph-juke" type="button" aria-label="Music box. Tap to choose a song">🎵</button>':""}<div class="ph-stage" style="--ps:${st.s}"><button class="ph-pet" id="ph-pet" aria-label="Pet ${name}. Tap to cuddle"><span class="ph-body">${avatar}</span><span class="ph-hat">${worn("head")}</span><span class="ph-face">${worn("face")}</span></button></div></div>`;
   }
   const METERS=[["tum","🍎","Tummy"],["fun","🎾","Fun"],["cln","🫧","Clean"],["rst","🌙","Rest"]];
   const goldOn=k=>!!(p.gold&&p.gold[k]>now());
@@ -149,8 +149,10 @@ function view(root,a,sub){
     a.save();refreshMeters();return extra;
   }
   function refreshRoom(){const b=a.$("#ph-roombox");if(!b)return;b.innerHTML=petHTML();bindPet();fit();if(play)mountToy()}
+  const jctx=()=>({a,p,say,fx,cared,refreshMeters,refreshRoom,showDock,dock,item:BY.t_music});
   function bindPet(){
     const el=a.$("#ph-pet");if(!el)return;
+    const jb=a.$("#ph-juke");if(jb)jb.onclick=()=>{if(busy||play)return;if(window.GTJuke)window.GTJuke.open(jctx())};
     el.onclick=()=>{
       if(busy)return;anim("ph-love");fx(["💛","💗","💛"]);
       if(!lastLove||now()-lastLove>8000){lastLove=now();const x=cared(1);say(`${a.prof().name}, I love you! 💛${x}`)}
@@ -172,6 +174,7 @@ function view(root,a,sub){
     a.$$(".ph-it",d).forEach(b=>b.onclick=()=>{
       if(busy)return;const it=BY[b.dataset.id];
       if(kind==="food"){p.t.tum=now();anim("ph-eat");fx([it.e,it.e,"💛"]);const x=cared(it.b);say(`Yum, yum! ${it.e} Thank you, ${a.prof().name}!${x}`)}
+      else if(it.id==="t_music"&&window.GTJuke){window.GTJuke.open(jctx());return}
       else{startPlay(it);return}
       a.save();refreshMeters();a.tone(600,.3,.08);showDock();
     });
@@ -242,8 +245,8 @@ function view(root,a,sub){
   }
 
   /* ----- menu modal (Pet, Store, Closet, Garden) ----- */
-  const CLOSET=[["head","Hats","wear"],["face","Glasses","wear"],["scene","Backdrop","home"],["wall","Wall","home"],["floor","Floor","home"],["left","Left corner","home"],["right","Right corner","home"],["top","On the wall","home"]];
-  const REMOVABLE=["head","face","left","right","top"];
+  const CLOSET=[["head","Hats","wear"],["face","Glasses","wear"],["scene","Backdrop","home"],["wall","Wall","home"],["floor","Floor","home"],["left","Left corner","home"],["right","Right corner","home"],["top","On the wall","home"],["juke","Music box","toy"]];
+  const REMOVABLE=["head","face","left","right","top","juke"];
   function openMenu(start){
     const o=document.getElementById("overlay");if(!o)return;
     let tab=start||"pet",cat="food",armed=null;
