@@ -508,3 +508,11 @@ body.reduce .gm-opt.oops{animation:none}
 body.reduce .w-fx,body.reduce .world .island .disc,body.reduce .world .island.pop .disc::before{animation:none}
 body.reduce .w-fx{display:none}
 @media (prefers-reduced-motion:reduce){.w-fx{display:none}.world .island .disc,.world .island.pop .disc::before{animation:none}}
+
+/* ---------- World map cleanup: one tidy jump bar, no label clashes, no doubled picture ---------- */
+.w-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:3px;padding:3px;background:rgba(255,247,232,.92);backdrop-filter:blur(6px);border-radius:999px;box-shadow:var(--shadow);justify-content:center}
+.w-nav::-webkit-scrollbar{display:none}
+.w-nav button{flex:1 1 auto;min-height:40px;padding:2px 7px;font-size:.78rem;box-shadow:none;white-space:nowrap}
+.w-nav button i{font-style:normal;font-size:.72rem;background:var(--rc,var(--line));border-radius:999px;padding:0 6px;margin-left:2px}
+.w-region{display:none}
+body.view-map.has-world #mapbg{display:none}

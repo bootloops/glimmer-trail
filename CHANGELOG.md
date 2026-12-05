@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Map: the region tags no longer cover lantern names, the jump bar is one tidy row with lantern counts, and the map picture is no longer doubled behind the map
+
 ### Changed
 - Map: tapping a quest now sends your pet walking to it first, then the quest starts. Coming back to the map, your pet is already there
 
