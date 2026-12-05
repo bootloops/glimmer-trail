@@ -810,6 +810,7 @@ async function ollamaFetch(path,body){
 }
 
 function bindWorkshop(){
+  const mkg=$("#mkg");if(mkg)mkg.onclick=()=>{const t=($("#mktopic").value||"").trim();if(t.length<3){$("#mkmsg").textContent="Type a topic first.";return}$("#mkmsg").textContent="Making the story…";makeAIStory(t)};
   const ai=S.settings.ai;let found=null;
   const status=m=>{$("#aist").textContent=m};
   $("#aiurl").value=ai.url;
@@ -845,8 +846,6 @@ function bindWorkshop(){
   };
   $$("[data-pk]").forEach(b=>b.onclick=()=>{const [t,i]=b.dataset.pk.split(":");S.packs[t].splice(+i,1);save();viewGrown()});
 }
-
-const mkg=$("#mkg");if(mkg)mkg.onclick=()=>{const t=($("#mktopic").value||"").trim();if(t.length<3){$("#mkmsg").textContent="Type a topic first.";return}$("#mkmsg").textContent="Making the story…";makeAIStory(t)};
   
 function previewText(type,it){
   if(type==="chains")return `${esc(it.e)} <b>${esc(it.title)}</b><br><small>${esc(it.start)}</small><br>${it.steps.map(s=>s.opts.map(o=>esc(o.q)).join(" / ")).join("<br>")}`;
