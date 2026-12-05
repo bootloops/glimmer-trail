@@ -83,7 +83,7 @@ function go(v,p){
   fn(p);
   const m=$("#view");if(m)m.focus({preventScroll:true});
 }
-function recordVisit(){const d=D(),t=today();if(!d.visits.includes(t)){d.visits.push(t);save()}}
+function recordVisit(){const d=D(),t=today();if(window.GTLog)window.GTLog.add("open","");if(!d.visits.includes(t)){d.visits.push(t);save()}}
 
 /* ---------- who / profiles ---------- */
 function viewWho(){
@@ -188,6 +188,7 @@ function next(){Q.i++;Q.steps[Q.i]()}
 function startQuest(id){
   const q=QUEST(id);if(!q)return go("map");
   if(window.GTPet&&window.GTPet.visit)window.GTPet.visit(id);
+  if(window.GTLog)window.GTLog.add("quest_start",id);
   Q={q,i:0,steps:[],say:""};
   $("#view").innerHTML=`<div class="qwrap" style="--c:${q.color}"><div class="qbar"><button class="qbtn" id="qback" aria-label="Back to map">←</button><div class="dots" id="qdots" style="--c:${q.color}"></div><button class="qbtn" id="qread" aria-label="Read aloud">🔊</button></div><div class="glimrow">${GLIM()}<div class="bubble" id="bub"></div></div><div class="qbody" id="qbody"></div></div>`;
   $("#qback").onclick=()=>{if(Q.i===0)return go("map");modal(`<div class="em">🌙</div><h2>Leave for now?</h2><p>Glim will wait for you.</p><button class="big teal" id="stay">Keep playing</button><button class="ghost" id="leave" style="margin-top:10px">Back to map</button>`);$("#stay").onclick=closeModal;$("#leave").onclick=()=>{closeModal();go("map")}};
@@ -590,6 +591,7 @@ function complete(){
   const reg=GT.REGIONS.find(r=>r.quests.includes(q.id));let regMsg="";
   if(reg&&reg.quests.every(x=>d.done[x])&&!d.regions.includes(reg.id)){d.regions.push(reg.id);regMsg=`${reg.emoji} You lit every lantern in ${reg.title}!`}
   save();
+  if(window.GTLog)window.GTLog.add("quest_done",q.id,{stars:earned});if(window.GTRewards)window.GTRewards.sync();
   const fresh=checkTreasures();
   const nxId=dl.ids.find(id=>!dl.got.includes(id)),nq=nxId?QUEST(nxId):GT.QUESTS.find(x=>!d.done[x.id]);
   chime("done");confetti();clearTimers();
@@ -746,7 +748,7 @@ function keepStory(book){
   const saved={id:book.id,band:book.band,emoji:book.emoji||"✨",title:book.title,pages:book.pages.slice(),art:(book.art||[]).slice(),made:true};
   S.stories=[saved].concat(before).slice(0,MAX_KEPT);
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){S.stories=before;toast("Storage is full. Ask a grown-up to export and reset.");return}
-  book.kept=true;syncStories();
+  book.kept=true;syncStories();if(window.GTLog)window.GTLog.add("story_kept",book.title);
   const k=$("#keep");if(k){k.textContent="Kept ✓";k.disabled=true}
   toast("Story kept in your library ⭐");
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -990,7 +992,7 @@ setInterval(()=>{
     const iv=setInterval(()=>{left--;const b=$("#rest");if(!b){clearInterval(iv);return}if(left<=0){clearInterval(iv);b.disabled=false;b.textContent="I'm ready!";b.onclick=closeModal}else b.textContent="Wait "+left+"…"},1000);}
 },1000);
 
-window.GT_API={prof,esc,$,$$,shuf,pick,band,readOn,D,SK,save,toast,speak,tone,confetti,later,go,chrome};
+window.GT_API={S:()=>S,prof,esc,$,$$,shuf,pick,band,readOn,D,SK,save,toast,speak,tone,confetti,later,go,chrome};
 /* ---------- start ---------- */
 applySettings();
 if(S.current&&prof()){recordVisit();go("map")}else go("who");

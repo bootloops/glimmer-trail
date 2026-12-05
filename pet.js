@@ -119,7 +119,7 @@ function view(root,a,sub){
   function anim(cls,ms){const el=a.$("#ph-pet");if(!el)return;el.classList.add(cls);a.later(()=>el.classList.remove(cls),ms||1600)}
   const refreshMeters=()=>{const m=a.$("#ph-meters");if(m)m.innerHTML=meterRow()};
   function cared(bond){
-    p.bond+=bond;const t=todayStr();
+    p.bond+=bond;const t=todayStr();if(window.GTLog)window.GTLog.add("pet_care","",{bond});
     if(!p.days.includes(t))p.days.push(t);
     let extra="";
     if(p.lastStar!==t){p.lastStar=t;const d=a.D();d.stars=(d.stars||0)+1;extra=" +1 ⭐ for caring today!";a.chrome()}
@@ -179,7 +179,7 @@ function view(root,a,sub){
         return `<div class="card center"><div style="font-size:3.4rem" aria-hidden="true">${avatar}</div><h2 style="margin:0">${name}</h2><p class="muted" style="margin:4px 0 0">${st.n} · ${p.days.length} day${p.days.length===1?"":"s"} of care · ❤️ ${p.bond}</p></div><div class="card" style="margin-top:10px">${METERS.map(([k,e,l])=>`<div class="ph-bar2"><span>${e} ${l}</span><i style="--v:${level(p,k)}%"></i></div>`).join("")}</div><p class="muted center">Feed, play, wash and nap with the big buttons. Taking care of ${name} each day makes your pet grow!</p>`;
       }
       if(tab==="store"){
-        const list=ITEMS.filter(i=>i.cat===cat);
+        const list=ITEMS.filter(i=>i.cat===cat&&!i.prize);
         return `<div class="row" style="justify-content:space-between;align-items:center"><div class="row ph-cats">${CATS.map(([k,e,l])=>`<button class="chip ${k===cat?"on":""}" data-cat="${k}">${e} ${l}</button>`).join("")}</div><span class="pill" title="Stars to spend">⭐ ${spendable()}</span></div><div class="ph-shop" style="margin-top:10px">${list.map(i=>{
           const own=!!p.owned[i.id];
           return `<div class="ph-item ${own?"own":""}"><div class="ph-ie" aria-hidden="true">${i.e}</div><b>${i.n}</b>${own?`<span class="ph-owned">Owned ✓</span>`:`<button class="big ph-buy" data-buy="${i.id}" ${spendable()<i.p?"disabled":""}>⭐ ${i.p}</button>`}</div>`}).join("")}</div>`;
@@ -204,7 +204,7 @@ function view(root,a,sub){
         const it=BY[b.dataset.buy];
         if(armed!==it.id){armed=it.id;b.textContent="Tap again to buy";a.later(()=>{if(armed===it.id&&b.isConnected){armed=null;b.textContent="⭐ "+it.p}},3000);return}
         armed=null;if(spendable()<it.p){a.toast("Not enough stars yet. Keep exploring!");return}
-        const d=a.D();d.spent=(d.spent||0)+it.p;p.owned[it.id]=1;
+        const d=a.D();d.spent=(d.spent||0)+it.p;p.owned[it.id]=1;if(window.GTLog)window.GTLog.add("buy",it.id,{name:it.n,price:it.p});
         if(it.cat==="wear")p.worn[it.slot]=it.id;if(it.cat==="home"&&it.slot)p.home[it.slot]=it.id;
         a.save();a.chrome();a.confetti();a.tone(784,.6,.1);a.toast("You got "+it.n+"! "+it.e);
         if(it.cat==="wear"||it.cat==="home")refreshRoom();

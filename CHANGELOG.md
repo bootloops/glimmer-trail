@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Daily prize chest: finish Today's Trail to open a chest with a prize for your pet, with a weekly tracker and a gentle sparkle streak (special chests at 3, 7, 14 and 30 days)
+- Activity log: Grown-ups can review what each explorer did, by day and time, with skill levels and a CSV export
+
 ### Changed
 - Pet House is now one screen with no scrolling: room, mood icons and a bottom row of Feed, Play, Wash and Nap
 - A Menu opens a tabbed modal: Pet, Store, Closet (dress-up and room) and Garden

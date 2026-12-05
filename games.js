@@ -25,6 +25,7 @@ function intro(root,o){
 function finish(root,o){
   const a=A();
   rec(o.id,o.title,o.perf);star();a.confetti();
+  if(window.GTLog)window.GTLog.add("game",o.id,{perf:Math.round(o.perf*100),lvl:a.SK(o.id).lvl});
   root.innerHTML=`<div class="card center"><div style="font-size:4rem" aria-hidden="true">${o.emoji}</div><h2>${o.line}</h2><p class="muted">+1 ⭐ for trying so hard!</p><button class="big" id="gm-again">Play again</button><button class="ghost" id="gm-back" style="margin-top:10px">Back to Play</button></div>`;
   a.$("#gm-again").onclick=o.again;a.$("#gm-back").onclick=()=>a.go("play");
   say(o.line);
