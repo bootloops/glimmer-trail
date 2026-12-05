@@ -1,0 +1,218 @@
+/* Glimmer Trail: Code Trail. A block-coding puzzle for Explorers (ages 9-11).
+   Snap blocks together to guide your buddy around the grid and light every lantern. Ten levels teach sequences, loops,
+   nested loops, "if" decisions and debugging. Stars reward fewer blocks, never speed. No typing, nothing leaves the device.
+   Loaded after playlab.js. Uses window.GT_API; sounds come from window.GTAudio when present. */
+(function(){
+"use strict";
+const A=()=>window.GT_API;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const band=()=>{try{return A().band()}catch(e){return "p"}};
+const D=()=>A().D(),save=()=>A().save(),esc=s=>A().esc(s);
+const sfx=(k,...a)=>{try{if(window.GTAudio&&window.GTAudio[k])window.GTAudio[k](...a)}catch(e){}};
+const SOL=[396,417,528,639,741,852];
+const reduced=()=>document.body.classList.contains("reduce")||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const showAll=()=>{try{return !!A().S().settings.showAllGames}catch(e){return false}};
+const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+const KIDS=["body","then","else"];
+
+/* start = [x, y, direction] where direction 0=up 1=right 2=down 3=left. sol/preset use: "F" "L" "R", ["rep",n,[...]], ["if","wall",[then],[else]] */
+const LEVELS=[
+ {t:"First steps",N:5,start:[0,2,1],lan:[[3,2]],rocks:[],tools:["F"],max:5,goal:"Guide your buddy to the lantern. Tap Move to add a step.",hint:"Tap Move three times, then press Run.",sol:["F","F","F"]},
+ {t:"Turn the corner",N:5,start:[0,0,1],lan:[[3,0],[3,3]],rocks:[],tools:["F","L","R"],max:9,goal:"Light both lanterns. Turn blocks change which way you face.",hint:"Walk right, turn right to face down, then walk again.",sol:["F","F","F","R","F","F","F"]},
+ {t:"Say it once",N:7,start:[0,3,1],lan:[[6,3]],rocks:[],tools:["F","rep"],max:3,goal:"That is a long walk! A Repeat block does its steps again and again.",hint:"Put one Move inside a Repeat, then set how many times.",sol:[["rep",6,["F"]]]},
+ {t:"Stairs",N:6,start:[0,0,1],lan:[[1,1],[2,2],[3,3]],rocks:[],tools:["F","L","R","rep"],max:6,goal:"Climb down the stairs and light each lantern.",hint:"Find the little pattern that happens over and over: forward, turn right, forward, turn left.",sol:[["rep",3,["F","R","F","L"]]]},
+ {t:"Around the square",N:7,start:[1,1,1],lan:[[4,1],[4,4],[1,4]],rocks:[[2,2],[3,2],[2,3],[3,3]],tools:["F","L","R","rep"],max:6,goal:"A Repeat can hold another Repeat. Walk around the rocks!",hint:"Three steps, then turn. Do that three times.",sol:[["rep",3,[["rep",3,["F"]],"R"]]]},
+ {t:"Rocks in the way",N:6,start:[0,1,1],lan:[[5,1]],rocks:[[3,1],[3,2]],tools:["F","L","R","rep"],max:11,goal:"Rocks block the path. Go around them.",hint:"Go over the top of the rocks, then come back down.",sol:[["rep",2,["F"]],"L","F","R",["rep",3,["F"]],"R","F"]},
+ {t:"If there is a wall",N:5,start:[0,0,1],lan:[[4,0],[4,4],[0,4]],rocks:[],tools:["F","R","rep","if"],max:5,goal:"Use an If block so your buddy decides for itself: if a wall is ahead, do one thing, otherwise do another.",hint:"Repeat many times: if wall ahead, turn right, otherwise move forward.",sol:[["rep",14,[["if","wall",["R"],["F"]]]]]},
+ {t:"Mow the lawn",N:5,start:[0,0,1],lan:[[4,0],[0,1],[4,2],[0,3]],rocks:[],tools:["F","L","R","rep"],max:14,goal:"Zig-zag across the lawn and light the lanterns at the ends of the rows.",hint:"Two rows are the same pattern. Repeat the whole pattern twice!",sol:[["rep",2,[["rep",4,["F"]],"R","F","R",["rep",4,["F"]],"L","F","L"]]]},
+ {t:"Bug hunt: stairs",bug:true,N:6,start:[0,3,1],lan:[[1,2],[2,1],[3,0]],rocks:[],tools:["F","L","R","rep"],max:8,goal:"This program has a bug. Run it, watch what happens, then fix it!",hint:"Your buddy climbs up but never turns back to the right. Which block is missing?",preset:[["rep",3,["F","L","F"]]],sol:[["rep",3,["F","L","F","R"]]]},
+ {t:"Bug hunt: too short",bug:true,N:8,start:[0,4,1],lan:[[7,4]],rocks:[],tools:["F","rep"],max:4,goal:"Another bug! Something is not quite right. Can you find it?",hint:"Count the squares to the lantern. How many steps does the repeat need?",preset:[["rep",5,["F"]]],sol:[["rep",7,["F"]]]}
+];
+const count=l=>l.reduce((s,b)=>s+1+KIDS.reduce((t,k)=>t+(b[k]?count(b[k]):0),0),0);
+let uid=1;
+function mk(t){const b={id:uid++,t};if(t==="rep"){b.n=2;b.body=[]}if(t==="if"){b.cond="wall";b.then=[];b.else=[]}return b}
+function fromDSL(arr){return arr.map(x=>{
+  if(typeof x==="string")return mk(x);
+  if(x[0]==="rep"){const b=mk("rep");b.n=x[1];b.body=fromDSL(x[2]);return b}
+  const b=mk("if");b.then=fromDSL(x[2]);b.else=fromDSL(x[3]);return b})}
+function find(list,id){for(const b of list){if(b.id===id)return b;for(const k of KIDS){if(b[k]){const r=find(b[k],id);if(r)return r}}}return null}
+function removeBlock(list,id){const i=list.findIndex(b=>b.id===id);if(i>=0){list.splice(i,1);return true}for(const b of list)for(const k of KIDS)if(b[k]&&removeBlock(b[k],id))return true;return false}
+
+/* run the program on the level and record what happens, step by step */
+function simulate(L,prog){
+  const N=L.N,rocks=new Set(L.rocks.map(r=>r.join())),lan=new Set(L.lan.map(r=>r.join()));
+  let [x,y,d]=L.start;const ev=[];let steps=0,fail=null;
+  const blocked=(a,b)=>a<0||b<0||a>=N||b>=N||rocks.has(a+","+b);
+  const won=()=>lan.size===0;
+  function run(list){
+    for(const b of list){
+      if(fail||won())return;
+      if(b.t==="F"||b.t==="L"||b.t==="R"){
+        if(++steps>400){fail="steps";return}
+        if(b.t==="L")d=(d+3)%4;else if(b.t==="R")d=(d+1)%4;
+        else{const nx=x+DIRS[d][0],ny=y+DIRS[d][1];if(blocked(nx,ny)){ev.push({id:b.id,x,y,d,bump:true});fail="bump";return}x=nx;y=ny}
+        const got=lan.delete(x+","+y)?[x,y]:null;
+        ev.push({id:b.id,x,y,d,got});
+      }else if(b.t==="rep"){
+        for(let i=0;i<b.n&&!fail&&!won();i++){ev.push({id:b.id,x,y,d,mark:true});run(b.body)}
+      }else if(b.t==="if"){
+        const c=blocked(x+DIRS[d][0],y+DIRS[d][1]);ev.push({id:b.id,x,y,d,mark:true});run(c?b.then:b.else);
+      }
+    }
+  }
+  run(prog);
+  return {ev,win:won(),fail:won()?null:fail,steps};
+}
+
+/* ---------- Play tab tile ---------- */
+function decorate(){
+  const v=$("#view");if(!v||!A()||!A().D)return;
+  const tiles=v.querySelector(".tiles");
+  if(!tiles||!tiles.querySelector('[data-s="calm"]')||tiles.querySelector('[data-s="code"]'))return;
+  if(band()!=="e"&&!showAll())return;
+  const b=document.createElement("button");b.className="tile";b.dataset.s="code";b.innerHTML="<span>🤖</span>Code Trail";b.onclick=()=>codeView();
+  const snake=tiles.querySelector('[data-s="lab"]');snake?snake.after(b):tiles.appendChild(b);
+}
+
+/* ---------- the game ---------- */
+function codeView(startLevel){
+  const v=$("#view"),d=D();d.code=d.code||{stars:{}};d.code.stars=d.code.stars||{};
+  const av=(A().prof()||{}).avatar||"🤖";
+  let li=startLevel!=null?startLevel:Math.max(0,LEVELS.findIndex((_,i)=>!d.code.stars[i]));if(li<0)li=LEVELS.length-1;
+  let prog=[],active="root",running=0,token=0;
+  const unlocked=i=>i===0||!!d.code.stars[i-1];
+  const L=()=>LEVELS[li];
+  const cont=key=>{if(key==="root")return prog;const [id,part]=key.split(":"),b=find(prog,+id);return b&&b[part]};
+  const setup=()=>{
+    uid=1;token++;running=0;
+    prog=L().preset?fromDSL(L().preset):[];active="root";
+    draw();
+  };
+  function blockHTML(b){
+    const x=`<button class="ct-x" type="button" data-x="${b.id}" aria-label="Remove block">✖</button>`;
+    const cur=k=>active===b.id+":"+k;
+    const box=(k,label)=>`<div class="ct-c ${cur(k)?"act":""}" data-c="${b.id}:${k}">${label?`<small>${label}</small>`:""}${listHTML(b[k])}<button class="ct-add" type="button" data-c="${b.id}:${k}">＋ add here</button></div>`;
+    if(b.t==="rep")return `<div class="ct-b ct-rep" data-id="${b.id}"><div class="ct-h">🔁 Repeat <button type="button" class="ct-n" data-dec="${b.id}" aria-label="Fewer times">−</button><b>${b.n}</b><button type="button" class="ct-n" data-inc="${b.id}" aria-label="More times">＋</button> times${x}</div>${box("body")}</div>`;
+    if(b.t==="if")return `<div class="ct-b ct-if" data-id="${b.id}"><div class="ct-h">❓ If a wall is ahead${x}</div>${box("then","then")}${box("else","otherwise")}</div>`;
+    const lab={F:"⬆️ Move forward",L:"↶ Turn left",R:"↷ Turn right"}[b.t];
+    return `<div class="ct-b ct-${b.t}" data-id="${b.id}"><span>${lab}</span>${x}</div>`;
+  }
+  const listHTML=list=>list.map(blockHTML).join("");
+  function draw(){
+    const lv=L(),N=lv.N,used=count(prog);
+    const star=n=>"⭐".repeat(n)+"☆".repeat(3-n);
+    v.innerHTML=`<div class="qbar"><button class="qbtn" id="pb" aria-label="Back">←</button><h2 style="margin:0;flex:1">Code Trail 🤖</h2></div>
+    <div class="ct-levels" role="tablist">${LEVELS.map((_,i)=>`<button type="button" class="ct-lv ${i===li?"on":""} ${d.code.stars[i]?"done":""}" data-l="${i}" ${unlocked(i)?"":"disabled"} aria-label="Level ${i+1}${d.code.stars[i]?", "+d.code.stars[i]+" stars":""}">${i+1}</button>`).join("")}</div>
+    <div class="center"><b>Level ${li+1}: ${esc(lv.t)}</b> ${d.code.stars[li]?`<span class="muted">${star(d.code.stars[li])}</span>`:""}</div>
+    <p class="muted center" style="margin:4px 0 8px">${lv.bug?"🐞 ":""}${esc(lv.goal)}</p>
+    <div class="ct-board" id="ct-board" style="--n:${N}" aria-label="Game board"></div>
+    <div class="ct-bar"><span class="pill">🧱 Blocks <b id="ct-used">${used}</b>/${lv.max}</span><span class="pill">🏮 Lanterns <b id="ct-left">${lv.lan.length}</b></span></div>
+    <div class="ct-prog card" id="ct-prog"><b>Your program</b>${prog.length?"":'<p class="muted" style="margin:6px 0 0">Tap a block below to add it.</p>'}<div class="ct-c ${active==="root"?"act":""}" data-c="root">${listHTML(prog)}${active==="root"?"":'<button class="ct-add" type="button" data-c="root">＋ add here</button>'}</div></div>
+    <div class="ct-pal" id="ct-pal">${lv.tools.map(t=>({F:["F","⬆️","Move"],L:["L","↶","Left"],R:["R","↷","Right"],rep:["rep","🔁","Repeat"],if:["if","❓","If wall"]}[t])).map(([k,e,l])=>`<button type="button" class="ct-p" data-add="${k}"><span>${e}</span>${l}</button>`).join("")}</div>
+    <div class="row" style="justify-content:center"><button class="big teal ct-run" id="ct-run" type="button">▶ Run</button><button class="ghost" id="ct-reset" type="button">↺ Reset</button><button class="ghost" id="ct-clear" type="button">🧹 Clear</button><button class="ghost" id="ct-hint" type="button">💡 Hint</button></div>
+    <div id="ct-msg" aria-live="polite"></div>`;
+    paintBoard();bind();
+  }
+  function paintBoard(){
+    const lv=L(),N=lv.N,b=$("#ct-board");
+    let h="";
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+      const rock=lv.rocks.some(r=>r[0]===x&&r[1]===y),lan=lv.lan.some(r=>r[0]===x&&r[1]===y);
+      h+=`<div class="ct-cell ${(x+y)%2?"alt":""}" data-x="${x}" data-y="${y}">${rock?"🪨":lan?'<span class="ct-lan">🏮</span>':""}</div>`;
+    }
+    h+=`<div class="ct-bot" id="ct-bot"><span class="ct-face">${av}</span><i class="ct-arr" id="ct-arr">▲</i></div>`;
+    b.innerHTML=h;
+    const fs=Math.max(14,(b.clientWidth||320)/N*.5);b.style.fontSize=fs+"px";
+    placeBot(lv.start[0],lv.start[1],lv.start[2],true);
+  }
+  function placeBot(x,y,dir,instant){
+    const b=$("#ct-board"),bot=$("#ct-bot");if(!bot)return;
+    const N=L().N;bot.style.width=bot.style.height=100/N+"%";bot.style.left=x*100/N+"%";bot.style.top=y*100/N+"%";
+    const arr=$("#ct-arr");if(arr){const prev=+(arr.dataset.a||dir*90);let a=dir*90;while(a-prev>180)a-=360;while(prev-a>180)a+=360;arr.dataset.a=a;arr.style.transform=`rotate(${a}deg)`}
+    if(instant){bot.style.transition="none";void bot.offsetWidth;bot.style.transition=""}
+  }
+  function msg(html,cls){const m=$("#ct-msg");if(m)m.innerHTML=html?`<div class="nudge ${cls||""}">${html}</div>`:""}
+  function counters(){const u=$("#ct-used");if(u)u.textContent=count(prog);}
+  function bind(){
+    $("#pb").onclick=()=>A().go("play");
+    $$(".ct-lv").forEach(b=>b.onclick=()=>{li=+b.dataset.l;setup()});
+    $$("[data-add]").forEach(b=>b.onclick=()=>{
+      if(running)return;
+      if(count(prog)>=L().max){msg("That is all the blocks for this level. Try a Repeat to do more with fewer blocks! 🔁");return}
+      const nb=mk(b.dataset.add),c=cont(active)||prog;c.push(nb);
+      if(nb.t==="rep")active=nb.id+":body";else if(nb.t==="if")active=nb.id+":then";
+      msg("");sfx("play","harp",SOL[(count(prog)+1)%6],null,.2,.05);redraw();
+    });
+    $("#ct-prog").onclick=e=>{
+      if(running)return;
+      const x=e.target.closest("[data-x]");if(x){removeBlock(prog,+x.dataset.x);if(!cont(active))active="root";msg("");redraw();return}
+      const inc=e.target.closest("[data-inc]");if(inc){const b=find(prog,+inc.dataset.inc);b.n=Math.min(24,b.n+1);redraw();return}
+      const dec=e.target.closest("[data-dec]");if(dec){const b=find(prog,+dec.dataset.dec);b.n=Math.max(1,b.n-1);redraw();return}
+      const add=e.target.closest("[data-c]");if(add){active=add.dataset.c;redraw()}
+    };
+    $("#ct-run").onclick=run;
+    $("#ct-reset").onclick=()=>{token++;running=0;resetBoard();msg("")};
+    $("#ct-clear").onclick=()=>{if(running)return;prog=L().preset?fromDSL(L().preset):[];active="root";msg("");redraw()};
+    $("#ct-hint").onclick=()=>msg("💡 "+esc(L().hint));
+  }
+  function redraw(){const keepMsg=$("#ct-msg")?$("#ct-msg").innerHTML:"";draw();const m=$("#ct-msg");if(m)m.innerHTML=keepMsg}
+  function resetBoard(){
+    $$(".ct-b.run").forEach(x=>x.classList.remove("run"));
+    const lv=L();$$(".ct-cell").forEach(c=>{const x=+c.dataset.x,y=+c.dataset.y;if(lv.lan.some(r=>r[0]===x&&r[1]===y)&&!c.querySelector(".ct-lan"))c.innerHTML='<span class="ct-lan">🏮</span>'});
+    placeBot(lv.start[0],lv.start[1],lv.start[2],true);const l=$("#ct-left");if(l)l.textContent=lv.lan.length;
+    const r=$("#ct-run");if(r)r.disabled=false;
+  }
+  function run(){
+    if(running)return;
+    if(!prog.length){msg("Add some blocks first. Tap one below! 👇");return}
+    resetBoard();
+    const lv=L(),res=simulate(lv,prog),tok=++token;running=1;$("#ct-run").disabled=true;
+    const fast=reduced();let i=0,left=lv.lan.length;
+    const step=()=>{
+      if(tok!==token||!$("#ct-board"))return;
+      if(i>=res.ev.length){running=0;finish(res);return}
+      const e=res.ev[i++];
+      $$(".ct-b.run").forEach(x=>x.classList.remove("run"));const el=$(`.ct-b[data-id="${e.id}"]`);if(el)el.classList.add("run");
+      if(!e.mark){
+        placeBot(e.x,e.y,e.d);
+        if(e.bump){const bot=$("#ct-bot");bot.classList.add("bump");setTimeout(()=>bot.classList.remove("bump"),400);sfx("play","pad",220,null,.3,.05)}
+        else sfx("play","harp",SOL[i%6],null,.15,.04);
+        if(e.got){left--;const c=$(`.ct-cell[data-x="${e.got[0]}"][data-y="${e.got[1]}"] .ct-lan`);if(c){c.classList.add("lit");setTimeout(()=>{if(c.isConnected)c.remove()},600)}const l=$("#ct-left");if(l)l.textContent=left;sfx("play","bell",SOL[(5-left)%6]*2,null,.3,.06)}
+      }
+      setTimeout(step,e.mark?(fast?0:140):(fast?60:380));
+    };
+    step();
+  }
+  function finish(res){
+    const lv=L(),blocks=count(prog),par=count(fromDSL(lv.sol));
+    $("#ct-run").disabled=false;
+    if(res.win){
+      const stars=blocks<=par?3:blocks<=par+2?2:1,old=d.code.stars[li]||0;
+      d.code.stars[li]=Math.max(old,stars);
+      let bonus=0;if(!old)bonus+=1;if(stars===3&&old<3)bonus+=1;
+      if(bonus){d.stars+=bonus;try{A().chrome()}catch(e){}}
+      save();if(window.GTLog)window.GTLog.add("code_level",(li+1)+" "+stars+"stars");
+      sfx("cue","done");
+      const next=li<LEVELS.length-1;
+      msg(`🎉 <b>You lit every lantern!</b> ${"⭐".repeat(stars)} You used ${blocks} block${blocks===1?"":"s"}${stars<3?`. Can you do it in ${par}? ${esc(lv.hint)}`:". That is as few as it gets!"}${bonus?` <b>+${bonus} ⭐</b>`:""}${next?'<button class="big" id="ct-next" type="button">Next level →</button>':"<p>You finished every level! More are coming. 🌟</p>"}`,"ok");
+      const n=$("#ct-next");if(n)n.onclick=()=>{li++;setup()};
+      const lvb=$(`.ct-lv[data-l="${li}"]`);if(lvb)lvb.classList.add("done");const nb=$(`.ct-lv[data-l="${li+1}"]`);if(nb)nb.disabled=false;
+    }else if(res.fail==="bump"){
+      msg("Oops! Your buddy bumped into something. Look at the glowing block, then try again. Mistakes help us debug! 🐞");
+    }else if(res.fail==="steps"){
+      msg("That program went on and on! Check your Repeat numbers, then try again. 🔁");
+    }else{
+      msg(`Not yet: ${$("#ct-left")?$("#ct-left").textContent:"some"} lantern${lv.lan.length===1?"":"s"} still dark. Watch where your buddy stops, then change a block. 💭`);
+    }
+  }
+  setup();
+  dbg.setLevel=n=>{li=n;setup()};dbg.prog=()=>prog;dbg.level=()=>li;
+}
+const dbg={};
+function start(){
+  const v=$("#view");if(!v)return;
+  new MutationObserver(decorate).observe(v,{childList:true});decorate();
+}
+window.GTCode={LEVELS,simulate,fromDSL,count,open:codeView,_dbg:dbg};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+})();

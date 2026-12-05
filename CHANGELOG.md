@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Code Trail: a 10-level block-coding puzzle for Explorers (sequences, loops, nested loops, if, and bug hunts)
+
 ### Fixed
 - Glow Snake: tapping the board now steers the snake toward the tapped spot
 
