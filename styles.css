@@ -439,3 +439,8 @@ body.reduce .buddy .bd-in,body.reduce .bd-fx{animation:none}
 @keyframes rwShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
 body.reduce .rw-btn.ready,body.reduce .rw-shake{animation:none}
 @media (prefers-reduced-motion:reduce){.rw-btn.ready,.rw-shake{animation:none}}
+
+/* ---------- Pet Store Workshop ---------- */
+#ai-sec .ph-item{cursor:pointer}
+#ai-sec .ph-item input{width:20px;height:20px}
+#ai-sec input[type=text]{width:100%}

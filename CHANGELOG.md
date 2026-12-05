@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Pet Store Workshop in Grown-ups: ask the local AI for new food, toys, dress-up and room decor, review them, and add the ones you approve. They are saved and usable with the pet
+
+### Added
 - Daily prize chest: finish Today's Trail to open a chest with a prize for your pet, with a weekly tracker and a gentle sparkle streak (special chests at 3, 7, 14 and 30 days)
 - Activity log: Grown-ups can review what each explorer did, by day and time, with skill levels and a CSV export
 
