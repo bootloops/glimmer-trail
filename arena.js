@@ -27,7 +27,7 @@ function decorate(){
   const tiles=v.querySelector(".tiles");
   if(!tiles||!tiles.querySelector('[data-s="calm"]')||tiles.querySelector('[data-s="arena"]'))return;
   const b=document.createElement("button");b.className="tile";b.dataset.s="arena";b.innerHTML="<span>🌌</span>Glow Arena";b.onclick=()=>arenaView();
-  const after=tiles.querySelector('[data-s="snake"]');after?after.after(b):tiles.appendChild(b);
+  const after=tiles.querySelector('[data-s="code"],[data-s="lab"]');after?after.after(b):tiles.appendChild(b);
 }
 
 /* ---------- the game ---------- */

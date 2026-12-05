@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Grown-ups is now four tabs (Progress, Create, Settings, Data & about) with fold-away sections, so the page is short and easy to navigate
+### Removed
+- The original Glow Snake game (Glow Arena replaces it)
+
 ### Added
 - Glow Arena: a kid-friendly, Slither-style arena with friendly bot snakes, emoji trails, zoom boost, power-ups and three-minute rounds
 

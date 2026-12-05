@@ -566,19 +566,6 @@ body.reduce .pill.snd.nudge-snd{animation:none;border-color:var(--purple)}
 .q-card>p.reading,.pzseq.reading,.answer.reading{border-radius:14px;background:#f7f2ff!important;box-shadow:0 0 0 6px rgba(139,92,246,.16)!important}
 
 /* ---------- Play Lab: Glow Snake and Pattern Lab ---------- */
-.snk-modes{justify-content:center;margin:6px 0}
-.snk-modes .chip{min-height:46px;padding:6px 12px;font-size:.92rem}
-.snk-hud{display:flex;gap:8px;justify-content:center;align-items:center;margin:6px 0}
-.snk-pause{min-width:46px;min-height:40px;font-size:1.1rem;cursor:pointer}
-.snk-wrap{position:relative;width:100%;max-width:440px;margin:8px auto}
-#snk-cv{display:block;width:100%;aspect-ratio:1;border-radius:26px;box-shadow:var(--shadow);touch-action:none;background:#2a2656}
-.snk-ov{position:absolute;inset:0;display:grid;place-items:center;text-align:center;border-radius:26px;background:rgba(30,27,58,.58);color:#fff;padding:16px}
-.snk-ov[hidden]{display:none}
-.snk-ov .big{width:auto;min-width:160px;margin:8px auto 0}
-.snk-pad{display:grid;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(2,64px);gap:8px;justify-content:center;margin:10px 0}
-.snk-pad button{border-radius:22px;border:3px solid var(--line);background:#fff;font-size:1.5rem;font-weight:900;box-shadow:var(--shadow);cursor:pointer}
-.snk-pad button:active{transform:translateY(3px)}
-.snk-pad .u{grid-column:2;grid-row:1}.snk-pad .l{grid-column:1;grid-row:2}.snk-pad .d{grid-column:2;grid-row:2}.snk-pad .r{grid-column:3;grid-row:2}
 
 /* ---------- Code Trail ---------- */
 .ct-levels{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
@@ -648,3 +635,18 @@ body.reduce .pill.snd.nudge-snd{animation:none;border-color:var(--purple)}
 .arn-board{list-style:none;padding:0;margin:8px auto;max-width:260px;text-align:left}
 .arn-board li{display:flex;justify-content:space-between;padding:3px 8px;border-radius:10px}
 .arn-board li.me{background:rgba(255,226,122,.25);font-weight:800}
+
+/* ---------- Grown-ups tabs ---------- */
+.gu-tabs{position:sticky;top:6px;z-index:6;display:flex;gap:4px;padding:4px;margin:10px 0;border-radius:999px;background:rgba(255,247,232,.95);backdrop-filter:blur(6px);box-shadow:var(--shadow);overflow-x:auto;scrollbar-width:none}
+.gu-tabs::-webkit-scrollbar{display:none}
+.gu-tabs button{flex:1 0 auto;min-height:44px;padding:4px 12px;border:0;border-radius:999px;background:transparent;font-weight:800;font-size:.88rem;white-space:nowrap;cursor:pointer;color:var(--muted)}
+.gu-tabs button.on{background:#f1eaff;color:var(--purple-d);box-shadow:inset 0 0 0 2px var(--purple)}
+.gu-sec{border:2px solid var(--line);border-radius:18px;background:var(--card);margin:10px 0;overflow:hidden}
+.gu-sec>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;list-style:none;min-height:48px}
+.gu-sec>summary::-webkit-details-marker{display:none}
+.gu-sec>summary::after{content:"▸";font-size:1.1rem;color:var(--muted);transition:transform .15s}
+.gu-sec[open]>summary::after{transform:rotate(90deg)}
+.gu-sec>summary h3{margin:0;font-size:1.05rem}
+.gu-body{padding:0 14px 14px}
+.gu-sec .card{box-shadow:none;border:0;padding:6px 0;background:transparent}
+.gu-sec .card h2:first-child{display:none}
