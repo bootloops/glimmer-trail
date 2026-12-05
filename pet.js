@@ -83,87 +83,147 @@ function needMsg(p,name){
 function view(root,a,sub){
   const prof=a.prof(),name=a.esc(prof.name),avatar=prof.avatar;
   const p=P();
-  let cat="food",armed=null,busy=false,lastLove=0;
+  let busy=false,lastLove=0;
   const away=now()-p.seen>6*3.6e6;
   p.seen=now();a.save();
-  const tab=sub==="store"?"store":"home";
-  function shell(inner){
-    root.innerHTML=`<div class="ph-head2"><h1 style="margin:0;flex:1">${tab==="store"?"Pet Store 🛍️":"Pet House 🐾"}</h1></div><div class="row ph-tabs"><button class="chip ${tab==="home"?"on":""}" id="ph-t-home">🏠 Home</button><button class="chip ${tab==="store"?"on":""}" id="ph-t-store">🛍️ Store</button></div>${inner}`;
-    a.$("#ph-t-home").onclick=()=>a.go("pet");a.$("#ph-t-store").onclick=()=>a.go("pet","store");
-  }
   const worn=k=>p.worn[k]&&BY[p.worn[k]]?BY[p.worn[k]].e:"";
   const dec=k=>p.home[k]&&BY[p.home[k]]?BY[p.home[k]].e:"";
   function petHTML(){
     const st=stage(p);
-    return `<div class="ph-room ${p.home.wall.replace("wall_","pw-")} ${p.home.floor.replace("floor_","pf-")}" id="ph-room"><span class="ph-bgwrap" aria-hidden="true">${window.GTPetArt?window.GTPetArt.scene(p.home.scene||"scene_cozy",p.home.wall,p.home.floor):""}</span><div class="ph-top" aria-hidden="true">${dec("top")}</div><div class="ph-left" aria-hidden="true">${dec("left")}</div><div class="ph-right" aria-hidden="true">${dec("right")}</div><div class="ph-stage" style="--ps:${st.s}"><button class="ph-pet" id="ph-pet" aria-label="Pet ${name}. Tap to cuddle"><span class="ph-body">${avatar}</span><span class="ph-hat">${worn("head")}</span><span class="ph-face">${worn("face")}</span></button></div><div class="ph-name">${name} <small>· ${st.n}</small></div></div>`;
+    return `<div class="ph-room ${p.home.wall.replace("wall_","pw-")} ${p.home.floor.replace("floor_","pf-")}" id="ph-room"><span class="ph-bgwrap" aria-hidden="true">${window.GTPetArt?window.GTPetArt.scene(p.home.scene||"scene_cozy",p.home.wall,p.home.floor):""}</span><div class="ph-top" aria-hidden="true">${dec("top")}</div><div class="ph-left" aria-hidden="true">${dec("left")}</div><div class="ph-right" aria-hidden="true">${dec("right")}</div><div class="ph-stage" style="--ps:${st.s}"><button class="ph-pet" id="ph-pet" aria-label="Pet ${name}. Tap to cuddle"><span class="ph-body">${avatar}</span><span class="ph-hat">${worn("head")}</span><span class="ph-face">${worn("face")}</span></button></div></div>`;
   }
-  function meters(){
-    return [["tum","🍎","Tummy"],["fun","🎾","Fun"],["cln","🫧","Clean"],["rst","🌙","Rest"]].map(([k,e,l])=>`<div class="ph-m"><span>${e} ${l}</span><b aria-label="${Math.round(level(p,k)/20)} of 5">${pips(level(p,k))}</b></div>`).join("");
+  const METERS=[["tum","🍎","Tummy"],["fun","🎾","Fun"],["cln","🫧","Clean"],["rst","🌙","Rest"]];
+  const meterRow=()=>METERS.map(([k,e,l])=>`<span class="ph-mini" title="${l}" aria-label="${l} ${Math.round(level(p,k)/20)} of 5">${e}<b>${pips(level(p,k))}</b></span>`).join("");
+  const DOCK=`<button data-act="feed"><span>🍎</span>Feed</button><button data-act="play"><span>🎾</span>Play</button><button data-act="wash"><span>🫧</span>Wash</button><button data-act="nap"><span>🌙</span>Nap</button>`;
+
+  root.innerHTML=`<div class="ph-wrap" id="ph-wrap"><div class="ph-bar"><div class="ph-who">${name} <small>· ${stage(p).n}</small></div><button class="chip" id="ph-menu">☰ Menu</button></div><div class="ph-meters-row" id="ph-meters">${meterRow()}</div><div class="ph-roombox" id="ph-roombox">${petHTML()}</div><div class="ph-bubble" id="ph-say" aria-live="polite">${away?`I missed you, ${name}! 💛`:needMsg(p,name)}</div><div class="ph-dock" id="ph-dock">${DOCK}</div></div>`;
+
+  function fit(){
+    const wrap=a.$("#ph-wrap"),room=a.$("#ph-room"),box=a.$("#ph-roombox");if(!wrap||!room||!box)return;
+    const nav=document.getElementById("nav"),navH=nav&&getComputedStyle(nav).display!=="none"?nav.offsetHeight:0;
+    const top=wrap.getBoundingClientRect().top+window.scrollY;
+    const H=Math.max(430,window.innerHeight-top-navH-26);
+    wrap.style.height=H+"px";
+    const used=[".ph-bar",".ph-meters-row",".ph-bubble",".ph-dock"].reduce((s,q)=>{const e=a.$(q,wrap);return s+(e?e.offsetHeight:0)},0)+4*8;
+    const w=Math.max(220,Math.min(box.clientWidth,560,(H-used)*4/3));
+    room.style.width=w+"px";room.style.height=(w*3/4)+"px";room.style.setProperty("--u",String(Math.min(1.4,w/368)));
   }
-  function say(t){const el=a.$("#ph-say");if(el)el.textContent=t;if(a.readOn())a.speak(t.replace(/[💛]/g,""))}
+  window.__phFit=fit;
+  if(!window.__phFitBound){window.__phFitBound=1;window.addEventListener("resize",()=>{if(window.__phFit)window.__phFit()})}
+
+  const say=t=>{const el=a.$("#ph-say");if(el)el.textContent=t;if(a.readOn())a.speak(String(t).replace(/[💛]/g,""))};
   function fx(list){
     const room=a.$("#ph-room");if(!room)return;
     list.forEach((e,i)=>{const s=document.createElement("span");s.className="ph-fx";s.textContent=e;s.style.left=(34+Math.random()*32)+"%";s.style.animationDelay=(i*.12)+"s";room.appendChild(s);a.later(()=>s.remove(),1800)});
   }
   function anim(cls,ms){const el=a.$("#ph-pet");if(!el)return;el.classList.add(cls);a.later(()=>el.classList.remove(cls),ms||1600)}
-  function refresh(){const m=a.$("#ph-meters");if(m)m.innerHTML=meters();const pl=a.$(".ph-head2 .pill");if(pl)pl.textContent="⭐ "+spendable()}
+  const refreshMeters=()=>{const m=a.$("#ph-meters");if(m)m.innerHTML=meterRow()};
   function cared(bond){
     p.bond+=bond;const t=todayStr();
     if(!p.days.includes(t))p.days.push(t);
     let extra="";
     if(p.lastStar!==t){p.lastStar=t;const d=a.D();d.stars=(d.stars||0)+1;extra=" +1 ⭐ for caring today!";a.chrome()}
-    a.save();refresh();return extra;
+    a.save();refreshMeters();return extra;
   }
-  function tray(kind){
-    const list=ITEMS.filter(i=>i.cat===kind&&p.owned[i.id]);
-    const tr=a.$("#ph-tray");
-    tr.innerHTML=`<p class="muted" style="margin:0 0 6px">${kind==="food"?"What shall we eat?":"What shall we play with?"}</p><div class="ph-items">${list.map(i=>`<button class="ph-it" data-id="${i.id}"><span>${i.e}</span><small>${i.n}</small></button>`).join("")}</div>`;
-    a.$$(".ph-it",tr).forEach(b=>b.onclick=()=>{
-      if(busy)return;const it=BY[b.dataset.id];tr.innerHTML="";
-      if(kind==="food"){p.t.tum=now();anim("ph-eat");fx([it.e,it.e,"💛"]);const x=cared(it.b);say(`Yum, yum! ${it.e} Thank you, ${a.prof().name}!${x}`)}
-      else{p.t.fun=now();anim("ph-play");fx([it.e,"✨","🎶"]);const x=cared(it.b);say(`Wheee! Playing with the ${it.n.toLowerCase()} is fun!${x}`)}
-      a.save();refresh();a.tone(600,.3,.08);
-    });
-  }
-  function home(){
-    shell(`${petHTML()}<div class="ph-bubble" id="ph-say" aria-live="polite">${away?`I missed you, ${name}! 💛`:needMsg(p,name)}</div><div class="card"><div class="ph-meters" id="ph-meters">${meters()}</div></div><div class="ph-actions"><button class="big" id="ph-feed">🍎 Feed</button><button class="big" id="ph-play">🎾 Play</button><button class="big" id="ph-wash">🫧 Wash</button><button class="big" id="ph-nap">🌙 Nap</button></div><div id="ph-tray"></div><div class="row" style="margin-top:14px"><button class="ghost" id="ph-garden">🌻 My Garden &amp; Treasures</button><button class="ghost" id="ph-trail">🗺️ Back to the trail</button></div>`);
-    if(away)say(`I missed you, ${a.prof().name}! 💛`);
-    a.$("#ph-feed").onclick=()=>tray("food");a.$("#ph-play").onclick=()=>tray("toy");
-    a.$("#ph-wash").onclick=()=>{if(busy)return;a.$("#ph-tray").innerHTML="";p.t.cln=now();anim("ph-wash");fx(["🫧","🫧","✨","🫧"]);const x=cared(1);say("All clean and sparkly!"+x);a.tone(700,.3,.08)};
-    a.$("#ph-nap").onclick=()=>{
-      if(busy)return;busy=true;a.$("#ph-tray").innerHTML="";const btns=a.$$(".ph-actions button");btns.forEach(b=>b.disabled=true);
-      p.t.rst=now();anim("ph-sleep",3600);fx(["💤","💤","💤"]);const x=cared(1);say("Zzz… sweet dreams."+x);
-      a.later(()=>{busy=false;btns.forEach(b=>b.disabled=false);say("Ahh, that was a good nap!")},3600);
-    };
-    a.$("#ph-pet").onclick=()=>{
+  function refreshRoom(){const b=a.$("#ph-roombox");if(!b)return;b.innerHTML=petHTML();bindPet();fit()}
+  function bindPet(){
+    const el=a.$("#ph-pet");if(!el)return;
+    el.onclick=()=>{
       if(busy)return;anim("ph-love");fx(["💛","💗","💛"]);
       if(!lastLove||now()-lastLove>8000){lastLove=now();const x=cared(1);say(`${a.prof().name}, I love you! 💛${x}`)}
       a.tone(520,.25,.08);
     };
-    a.$("#ph-garden").onclick=()=>a.go("garden");a.$("#ph-trail").onclick=()=>a.go("map");
   }
-  function store(){
-    const list=ITEMS.filter(i=>i.cat===cat);
-    const usedBy=i=>i.cat==="wear"?p.worn[i.slot]===i.id:i.cat==="home"?p.home[i.slot]===i.id:false;
-    shell(`<div class="row ph-cats">${CATS.map(([k,e,l])=>`<button class="chip ${k===cat?"on":""}" data-cat="${k}">${e} ${l}</button>`).join("")}</div><p class="muted">Stars you earn on the trail can be spent here. Everything is just for fun!</p>${cat==="home"?'<p class="muted">Wall and floor colors show in the Cozy room backdrop.</p>':""}<div class="ph-shop">${list.map(i=>{
-      const own=!!p.owned[i.id],use=usedBy(i);
-      return `<div class="ph-item ${own?"own":""}"><div class="ph-ie" aria-hidden="true">${i.e}</div><b>${i.n}</b>${i.slot&&i.cat==="home"?`<small class="muted">${({wall:"Wall",floor:"Floor",left:"Left corner",right:"Right corner",top:"On the wall",scene:"Backdrop"})[i.slot]}</small>`:""}${own?(i.cat==="wear"||i.cat==="home"?`<button class="ghost" data-use="${i.id}">${use?"Using ✓ (tap to remove)":"Use"}</button>`:`<span class="ph-owned">Owned ✓</span>`):`<button class="big ph-buy" data-buy="${i.id}" ${spendable()<i.p?"disabled":""}>⭐ ${i.p}</button>`}</div>`}).join("")}</div>`);
-    a.$$("[data-cat]").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;store()});
-    a.$$("[data-buy]").forEach(b=>b.onclick=()=>{
-      const it=BY[b.dataset.buy];
-      if(armed!==it.id){armed=it.id;b.textContent="Tap again to buy";a.later(()=>{if(armed===it.id){armed=null;b.textContent="⭐ "+it.p}},3000);return}
-      armed=null;if(spendable()<it.p){a.toast("Not enough stars yet. Keep exploring!");return}
-      const d=a.D();d.spent=(d.spent||0)+it.p;p.owned[it.id]=1;
-      if(it.cat==="wear")p.worn[it.slot]=it.id;if(it.cat==="home")p.home[it.slot]=it.id;
-      a.save();a.chrome();a.confetti();a.tone(784,.6,.1);a.toast("You got "+it.n+"! "+it.e);store();
-    });
-    a.$$("[data-use]").forEach(b=>b.onclick=()=>{
-      const it=BY[b.dataset.use],cur=it.cat==="wear"?p.worn:p.home;
-      if(cur[it.slot]===it.id&&(it.cat==="wear"||it.slot==="left"||it.slot==="right"||it.slot==="top"))cur[it.slot]=null;else cur[it.slot]=it.id;
-      a.save();store();
+
+  /* ----- action dock ----- */
+  const dock=()=>a.$("#ph-dock");
+  function showDock(){const d=dock();if(!d)return;d.className="ph-dock";d.innerHTML=DOCK;bindDock(busy)}
+  function bindDock(off){
+    a.$$("#ph-dock button").forEach(b=>{b.disabled=!!off;b.onclick=()=>act(b.dataset.act)});
+  }
+  function tray(kind){
+    const list=ITEMS.filter(i=>i.cat===kind&&p.owned[i.id]),d=dock();
+    d.className="ph-dock tray";
+    d.innerHTML=`<button class="ph-back" data-act="back"><span>←</span>Back</button><div class="ph-items">${list.map(i=>`<button class="ph-it" data-id="${i.id}"><span>${i.e}</span><small>${i.n}</small></button>`).join("")}</div>`;
+    a.$(".ph-back",d).onclick=showDock;
+    a.$$(".ph-it",d).forEach(b=>b.onclick=()=>{
+      if(busy)return;const it=BY[b.dataset.id];
+      if(kind==="food"){p.t.tum=now();anim("ph-eat");fx([it.e,it.e,"💛"]);const x=cared(it.b);say(`Yum, yum! ${it.e} Thank you, ${a.prof().name}!${x}`)}
+      else{p.t.fun=now();anim("ph-play");fx([it.e,"✨","🎶"]);const x=cared(it.b);say(`Wheee! Playing with the ${it.n.toLowerCase()} is fun!${x}`)}
+      a.save();refreshMeters();a.tone(600,.3,.08);showDock();
     });
   }
-  if(tab==="store")store();else home();
+  function act(k){
+    if(busy)return;
+    if(k==="feed")return tray("food");
+    if(k==="play")return tray("toy");
+    if(k==="wash"){p.t.cln=now();anim("ph-wash");fx(["🫧","🫧","✨","🫧"]);const x=cared(1);say("All clean and sparkly!"+x);a.tone(700,.3,.08)}
+    if(k==="nap"){
+      busy=true;bindDock(true);p.t.rst=now();anim("ph-sleep",3600);fx(["💤","💤","💤"]);const x=cared(1);say("Zzz… sweet dreams."+x);
+      a.later(()=>{busy=false;showDock();say("Ahh, that was a good nap!")},3600);
+    }
+  }
+
+  /* ----- menu modal (Pet, Store, Closet, Garden) ----- */
+  const CLOSET=[["head","Hats","wear"],["face","Glasses","wear"],["scene","Backdrop","home"],["wall","Wall","home"],["floor","Floor","home"],["left","Left corner","home"],["right","Right corner","home"],["top","On the wall","home"]];
+  const REMOVABLE=["head","face","left","right","top"];
+  function openMenu(start){
+    const o=document.getElementById("overlay");if(!o)return;
+    let tab=start||"pet",cat="food",armed=null;
+    const close=()=>{o.innerHTML="";o.onclick=null;refreshMeters();window.__phFit&&window.__phFit()};
+    const TABS=[["pet","🐾","Pet"],["store","🛍️","Store"],["closet","👕","Closet"],["garden","🌻","Garden"]];
+    const wornOrUsed=it=>it.cat==="wear"?p.worn[it.slot]===it.id:p.home[it.slot]===it.id;
+    function body(){
+      if(tab==="pet"){
+        const st=stage(p);
+        return `<div class="card center"><div style="font-size:3.4rem" aria-hidden="true">${avatar}</div><h2 style="margin:0">${name}</h2><p class="muted" style="margin:4px 0 0">${st.n} · ${p.days.length} day${p.days.length===1?"":"s"} of care · ❤️ ${p.bond}</p></div><div class="card" style="margin-top:10px">${METERS.map(([k,e,l])=>`<div class="ph-bar2"><span>${e} ${l}</span><i style="--v:${level(p,k)}%"></i></div>`).join("")}</div><p class="muted center">Feed, play, wash and nap with the big buttons. Taking care of ${name} each day makes your pet grow!</p>`;
+      }
+      if(tab==="store"){
+        const list=ITEMS.filter(i=>i.cat===cat);
+        return `<div class="row" style="justify-content:space-between;align-items:center"><div class="row ph-cats">${CATS.map(([k,e,l])=>`<button class="chip ${k===cat?"on":""}" data-cat="${k}">${e} ${l}</button>`).join("")}</div><span class="pill" title="Stars to spend">⭐ ${spendable()}</span></div><div class="ph-shop" style="margin-top:10px">${list.map(i=>{
+          const own=!!p.owned[i.id];
+          return `<div class="ph-item ${own?"own":""}"><div class="ph-ie" aria-hidden="true">${i.e}</div><b>${i.n}</b>${own?`<span class="ph-owned">Owned ✓</span>`:`<button class="big ph-buy" data-buy="${i.id}" ${spendable()<i.p?"disabled":""}>⭐ ${i.p}</button>`}</div>`}).join("")}</div>`;
+      }
+      if(tab==="closet"){
+        return CLOSET.map(([slot,label,cat2])=>{
+          const mine=ITEMS.filter(i=>i.cat===cat2&&i.slot===slot&&p.owned[i.id]);
+          if(!mine.length&&!REMOVABLE.includes(slot))return "";
+          const cur=cat2==="wear"?p.worn[slot]:p.home[slot];
+          return `<h3 style="margin:10px 0 6px">${label}</h3><div class="row">${REMOVABLE.includes(slot)?`<button class="chip ${!cur?"on":""}" data-use="none:${slot}:${cat2}">None</button>`:""}${mine.length?mine.map(i=>`<button class="chip ${cur===i.id?"on":""}" data-use="${i.id}">${i.e} ${i.n}</button>`).join(""):'<span class="muted">Nothing yet. Visit the Store!</span>'}</div>`}).join("");
+      }
+      return `<div class="card center"><div style="font-size:3rem" aria-hidden="true">🌻</div><p>Your garden grows each time you practice a skill. Treasures are collected as you light lanterns.</p><button class="big" id="ph-opengarden">Open My Garden &amp; Treasures</button></div>`;
+    }
+    function render(){
+      o.innerHTML=`<div class="modal ph-modal" role="dialog" aria-modal="true" aria-label="Pet menu"><div class="ph-mhead"><div class="ph-tabs2" role="tablist">${TABS.map(([k,e,l])=>`<button role="tab" aria-selected="${k===tab}" class="${k===tab?"on":""}" data-tab="${k}">${e} ${l}</button>`).join("")}</div><button class="ph-x" id="ph-close" aria-label="Close">✕</button></div><div class="ph-mbody" id="ph-mbody">${body()}</div></div>`;
+      o.onclick=e=>{if(e.target===o)close()};
+      a.$("#ph-close").onclick=close;
+      a.$$("[data-tab]",o).forEach(b=>b.onclick=()=>{tab=b.dataset.tab;armed=null;render()});
+      a.$$("[data-cat]",o).forEach(b=>b.onclick=()=>{cat=b.dataset.cat;armed=null;render()});
+      const og=a.$("#ph-opengarden");if(og)og.onclick=()=>{close();a.go("garden")};
+      a.$$("[data-buy]",o).forEach(b=>b.onclick=()=>{
+        const it=BY[b.dataset.buy];
+        if(armed!==it.id){armed=it.id;b.textContent="Tap again to buy";a.later(()=>{if(armed===it.id&&b.isConnected){armed=null;b.textContent="⭐ "+it.p}},3000);return}
+        armed=null;if(spendable()<it.p){a.toast("Not enough stars yet. Keep exploring!");return}
+        const d=a.D();d.spent=(d.spent||0)+it.p;p.owned[it.id]=1;
+        if(it.cat==="wear")p.worn[it.slot]=it.id;if(it.cat==="home"&&it.slot)p.home[it.slot]=it.id;
+        a.save();a.chrome();a.confetti();a.tone(784,.6,.1);a.toast("You got "+it.n+"! "+it.e);
+        if(it.cat==="wear"||it.cat==="home")refreshRoom();
+        render();
+      });
+      a.$$("[data-use]",o).forEach(b=>b.onclick=()=>{
+        const v=b.dataset.use;
+        if(v.startsWith("none:")){const [,slot,c]=v.split(":");(c==="wear"?p.worn:p.home)[slot]=null}
+        else{const it=BY[v],cur=it.cat==="wear"?p.worn:p.home;cur[it.slot]=cur[it.slot]===it.id&&REMOVABLE.includes(it.slot)?null:it.id}
+        a.save();refreshRoom();render();
+      });
+    }
+    render();
+  }
+  a.$("#ph-menu").onclick=()=>openMenu("pet");
+  bindPet();bindDock(false);
+  fit();requestAnimationFrame(fit);
+  if(away)say(`I missed you, ${a.prof().name}! 💛`);
+  if(sub==="store")openMenu("store");
 }
 window.GTPet={view,ITEMS,P,BY,level,needMsg,stage};
 })();

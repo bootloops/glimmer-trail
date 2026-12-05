@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Pet House is now one screen with no scrolling: room, mood icons and a bottom row of Feed, Play, Wash and Nap
+- A Menu opens a tabbed modal: Pet, Store, Closet (dress-up and room) and Garden
+
 ### Added
 - Map: after a short pause the view glides to your pet, then follows it as it walks to the next island
 - Your pet keeps you company during quests and games, hopping along and cheering on successes
