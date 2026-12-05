@@ -41,7 +41,7 @@ function snakeView(){
   <div class="snk-hud"><span class="pill">✨ <b id="snk-score">0</b></span><span class="pill">🏆 Best <b id="snk-best">0</b></span><button class="pill snk-pause" id="snk-pause" type="button" aria-label="Pause">⏸</button></div>
   <div class="snk-wrap" id="snk"><canvas id="snk-cv" aria-label="Glow Snake game board"></canvas><div class="snk-ov" id="snk-ov"></div></div>
   <div class="snk-pad"><button class="u" type="button" aria-label="Up" data-d="0,-1">▲</button><button class="l" type="button" aria-label="Left" data-d="-1,0">◀</button><button class="d" type="button" aria-label="Down" data-d="0,1">▼</button><button class="r" type="button" aria-label="Right" data-d="1,0">▶</button></div>
-  <p class="muted center" style="font-size:.85rem">Swipe, tap the arrows, or use the arrow keys. Collect the fireflies!</p>`;
+  <p class="muted center" style="font-size:.85rem">Swipe or tap the board where you want to go, or use the arrows. Collect the fireflies!</p>`;
   const cv=$("#snk-cv"),ctx=cv.getContext("2d"),ov=$("#snk-ov"),scoreEl=$("#snk-score"),bestEl=$("#snk-best");
   const N=b==="s"?10:b==="p"?13:15;
   const BASE={s:300,p:230,e:175}[b]||230;
@@ -177,7 +177,26 @@ function snakeView(){
     if(Math.abs(dx)>22||Math.abs(dy)>22){moved=true;if(Math.abs(dx)>Math.abs(dy))turn(dx>0?1:-1,0);else turn(0,dy>0?1:-1);sx=e.clientX;sy=e.clientY}
   });
   ov.addEventListener("click",()=>{if(g.status==="ready"||g.status==="paused")begin()});
-  cv.addEventListener("pointerup",()=>{if(!moved&&(g.status==="ready"||g.status==="paused"))begin()});
+  const sgn=n=>n>0?1:n<0?-1:0;
+  function steerTo(dx,dy){
+    const ref=g.queue.length?g.queue[g.queue.length-1]:g.dir;
+    const horiz=Math.abs(dx)>=Math.abs(dy);
+    const major=horiz?[sgn(dx),0]:[0,sgn(dy)],minor=horiz?[0,sgn(dy)]:[sgn(dx),0],minorMag=horiz?Math.abs(dy):Math.abs(dx);
+    const same=a=>a[0]===ref.x&&a[1]===ref.y,back=a=>a[0]===-ref.x&&a[1]===-ref.y,zero=a=>!a[0]&&!a[1];
+    if(zero(major))return;
+    if(!same(major)&&!back(major))return turn(major[0],major[1]);
+    if(same(major)){if(minorMag>.6&&!zero(minor))turn(minor[0],minor[1]);return}
+    if(!zero(minor)&&!same(minor)&&!back(minor))return turn(minor[0],minor[1]);
+    turn(-ref.y,ref.x);
+  }
+  cv.addEventListener("pointerup",e=>{
+    if(moved)return;
+    if(g.status==="ready"||g.status==="paused"){begin();return}
+    if(g.status!=="run")return;
+    const r=cv.getBoundingClientRect(),tx=(e.clientX-r.left)/r.width*N,ty=(e.clientY-r.top)/r.height*N;
+    const [hx,hy]=segPos(0,Math.min(1,(performance.now()-g.last)/stepMs()));
+    steerTo(tx-hx,ty-hy);
+  });
   $("#snk-pause").onclick=pause;
   const vis=()=>{if(!cv.isConnected){document.removeEventListener("visibilitychange",vis);return}if(document.hidden&&g.status==="run")pause()};
   document.addEventListener("visibilitychange",vis);

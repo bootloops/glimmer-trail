@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Glow Snake: tapping the board now steers the snake toward the tapped spot
+
 ### Added
 - Glow Snake: a rounded, glowing snake game for all ages with Chill, Classic and Challenge modes
 - Pattern Lab: 7 adaptive levels of harder number patterns for Explorers
