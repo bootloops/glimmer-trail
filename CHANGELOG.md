@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Three more games: Rule Switch Sort, Mirror Match and Counting Trail
+
 ### Changed
 - Pet House: picking a toy now starts play. The toy moves around the room, your pet chases it, tap the toy to throw it, and tap Stop playing when you're done
 
