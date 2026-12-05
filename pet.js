@@ -93,7 +93,9 @@ function view(root,a,sub){
     return `<div class="ph-room ${p.home.wall.replace("wall_","pw-")} ${p.home.floor.replace("floor_","pf-")}" id="ph-room"><span class="ph-bgwrap" aria-hidden="true">${window.GTPetArt?window.GTPetArt.scene(p.home.scene||"scene_cozy",p.home.wall,p.home.floor):""}</span><div class="ph-top" aria-hidden="true">${dec("top")}</div><div class="ph-left" aria-hidden="true">${dec("left")}</div><div class="ph-right" aria-hidden="true">${dec("right")}</div><div class="ph-stage" style="--ps:${st.s}"><button class="ph-pet" id="ph-pet" aria-label="Pet ${name}. Tap to cuddle"><span class="ph-body">${avatar}</span><span class="ph-hat">${worn("head")}</span><span class="ph-face">${worn("face")}</span></button></div></div>`;
   }
   const METERS=[["tum","🍎","Tummy"],["fun","🎾","Fun"],["cln","🫧","Clean"],["rst","🌙","Rest"]];
-  const meterRow=()=>METERS.map(([k,e,l])=>`<span class="ph-mini" title="${l}" aria-label="${l} ${Math.round(level(p,k)/20)} of 5">${e}<b>${pips(level(p,k))}</b></span>`).join("");
+  const goldOn=k=>!!(p.gold&&p.gold[k]>now());
+  const meterRow=()=>METERS.map(([k,e,l])=>{const v=level(p,k),g=goldOn(k);return `<span class="ph-mini ${g?"gold":""}" data-m="${k}" title="${l}" aria-label="${l} ${v} percent${g?", full and glowing":""}"><em aria-hidden="true">${e}</em><i class="mbar" aria-hidden="true"><b style="width:${v}%"></b></i></span>`}).join("");
+  const seen={};METERS.forEach(([k])=>{seen[k]={v:level(p,k),t:p.t[k],f:0}});
   const DOCK=`<button data-act="feed"><span>🍎</span>Feed</button><button data-act="play"><span>🎾</span>Play</button><button data-act="wash"><span>🫧</span>Wash</button><button data-act="nap"><span>🌙</span>Nap</button>`;
 
   root.innerHTML=`<div class="ph-wrap" id="ph-wrap"><div class="ph-bar"><div class="ph-who">${name} <small>· ${stage(p).n}</small></div><button class="chip" id="ph-menu">☰ Menu</button></div><div class="ph-meters-row" id="ph-meters">${meterRow()}</div><div class="ph-roombox" id="ph-roombox">${petHTML()}</div><div class="ph-bubble" id="ph-say" aria-live="polite">${away?`I missed you, ${name}! 💛`:needMsg(p,name)}</div><div class="ph-dock" id="ph-dock">${DOCK}</div></div>`;
@@ -117,7 +119,28 @@ function view(root,a,sub){
     list.forEach((e,i)=>{const s=document.createElement("span");s.className="ph-fx";s.textContent=e;s.style.left=(34+Math.random()*32)+"%";s.style.animationDelay=(i*.12)+"s";room.appendChild(s);a.later(()=>s.remove(),1800)});
   }
   function anim(cls,ms){const el=a.$("#ph-pet");if(!el)return;el.classList.add(cls);a.later(()=>el.classList.remove(cls),ms||1600)}
-  const refreshMeters=()=>{const m=a.$("#ph-meters");if(m)m.innerHTML=meterRow()};
+  const refreshMeters=()=>{
+    const m=a.$("#ph-meters");if(!m)return;
+    METERS.forEach(([k])=>{
+      const el=m.querySelector('[data-m="'+k+'"]');if(!el)return;
+      const v=level(p,k),was=seen[k].v;
+      if(p.t[k]!==seen[k].t){
+        if(!p.gold)p.gold={};
+        p.gold[k]=now()+18000;
+        el.classList.add("gold","boost");setTimeout(()=>el.classList.remove("boost"),1100);
+        if(now()-seen[k].f>3500){
+          seen[k].f=now();const gain=Math.round(v-was);
+          const s=document.createElement("s");s.className="mplus";s.textContent=gain>0?"+"+gain:"★ MAX";el.appendChild(s);setTimeout(()=>s.remove(),1500);
+          if(window.GTAudio)window.GTAudio.cue(gain>0?"meter":"gold",k);
+        }
+        setTimeout(()=>{if(!goldOn(k))el.classList.remove("gold")},18200);
+        a.save();
+      }
+      const bar=el.querySelector(".mbar b");if(bar)bar.style.width=v+"%";
+      seen[k].v=v;seen[k].t=p.t[k];
+    });
+  };
+  METERS.forEach(([k])=>{if(goldOn(k))setTimeout(()=>{const el=a.$('[data-m="'+k+'"]');if(el&&!goldOn(k))el.classList.remove("gold")},p.gold[k]-now()+200)});
   function cared(bond){
     p.bond+=bond;const t=todayStr();if(window.GTLog)window.GTLog.add("pet_care","",{bond});
     if(!p.days.includes(t))p.days.push(t);
@@ -224,13 +247,15 @@ function view(root,a,sub){
   function openMenu(start){
     const o=document.getElementById("overlay");if(!o)return;
     let tab=start||"pet",cat="food",armed=null;
-    const close=()=>{o.innerHTML="";o.onclick=null;refreshMeters();window.__phFit&&window.__phFit()};
-    const TABS=[["pet","🐾","Pet"],["store","🛍️","Store"],["closet","👕","Closet"],["garden","🌻","Garden"]];
+    const close=()=>{if(window.GTSong)window.GTSong.stop();o.innerHTML="";o.onclick=null;refreshMeters();window.__phFit&&window.__phFit()};
+    const TABS=[["pet","🐾","Pet"],["store","🛍️","Store"],["closet","👕","Closet"],["music","🎵","Music"],["garden","🌻","Garden"]];
     const wornOrUsed=it=>it.cat==="wear"?p.worn[it.slot]===it.id:p.home[it.slot]===it.id;
     function body(){
+      if(window.GTSong&&tab!=="music")window.GTSong.stop();
+      if(tab==="music")return window.GTSong?"":"<p class=\"muted\">Music is not available.</p>";
       if(tab==="pet"){
         const st=stage(p);
-        return `<div class="card center"><div style="font-size:3.4rem" aria-hidden="true">${avatar}</div><h2 style="margin:0">${name}</h2><p class="muted" style="margin:4px 0 0">${st.n} · ${p.days.length} day${p.days.length===1?"":"s"} of care · ❤️ ${p.bond}</p></div><div class="card" style="margin-top:10px">${METERS.map(([k,e,l])=>`<div class="ph-bar2"><span>${e} ${l}</span><i style="--v:${level(p,k)}%"></i></div>`).join("")}</div><p class="muted center">Feed, play, wash and nap with the big buttons. Taking care of ${name} each day makes your pet grow!</p>`;
+        return `<div class="card center"><div style="font-size:3.4rem" aria-hidden="true">${avatar}</div><h2 style="margin:0">${name}</h2><p class="muted" style="margin:4px 0 0">${st.n} · ${p.days.length} day${p.days.length===1?"":"s"} of care · ❤️ ${p.bond}</p></div><div class="card" style="margin-top:10px">${METERS.map(([k,e,l])=>`<div class="ph-bar2"><span>${e} ${l}</span><i class="${p.gold&&p.gold[k]>now()?"gold":""}" style="--v:${level(p,k)}%"></i></div>`).join("")}</div><p class="muted center">Feed, play, wash and nap with the big buttons. Taking care of ${name} each day makes your pet grow!</p>`;
       }
       if(tab==="store"){
         const list=ITEMS.filter(i=>i.cat===cat&&!i.prize);
@@ -254,6 +279,7 @@ function view(root,a,sub){
       a.$$("[data-tab]",o).forEach(b=>b.onclick=()=>{tab=b.dataset.tab;armed=null;render()});
       a.$$("[data-cat]",o).forEach(b=>b.onclick=()=>{cat=b.dataset.cat;armed=null;render()});
       const og=a.$("#ph-opengarden");if(og)og.onclick=()=>{close();a.go("garden")};
+      if(tab==="music"&&window.GTSong)window.GTSong.bind(a.$("#ph-mbody"),a);
       a.$$("[data-buy]",o).forEach(b=>b.onclick=()=>{
         const it=BY[b.dataset.buy];
         if(armed!==it.id){armed=it.id;b.textContent="Tap again to buy";a.later(()=>{if(armed===it.id&&b.isConnected){armed=null;b.textContent="⭐ "+it.p}},3000);return}
