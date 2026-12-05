@@ -27,6 +27,12 @@ window.GTPetArt={scene,SCENE_IDS};
 /* ---------- pet on the map ---------- */
 let token=0;
 const reduced=()=>document.body.classList.contains("reduce")||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+function camera(el,smooth){
+  const nav=document.getElementById("nav"),navH=nav&&getComputedStyle(nav).display!=="none"?nav.offsetHeight:0;
+  const r=el.getBoundingClientRect(),mid=(window.innerHeight-navH)/2;
+  const top=Math.max(0,window.scrollY+r.top+r.height/2-mid);
+  window.scrollTo({top,behavior:smooth&&!reduced()?"smooth":"auto"});
+}
 function mapPet(a,instant){
   const g=G();if(!g||!g.P)return;
   const islands=[...document.querySelectorAll("#view .island")];if(!islands.length)return;
@@ -36,46 +42,33 @@ function mapPet(a,instant){
   const from=ids.includes(p.at)?p.at:to;
   document.querySelectorAll(".map-pet").forEach(e=>e.remove());
   const tIsl=islands[ids.indexOf(to)],fIsl=islands[ids.indexOf(from)];
-  const trail=tIsl.closest(".trail");if(!trail)return;
+  const trail=tIsl.closest(".trail"),fTrail=fIsl.closest(".trail");if(!trail)return;
   const name=a.esc(prof.name);
   const worn=k=>p.worn&&p.worn[k]&&g.BY&&g.BY[p.worn[k]]?g.BY[p.worn[k]].e:"";
   const needs=[["tum","🍎"],["fun","🎾"],["cln","🫧"],["rst","💤"]].filter(x=>g.level&&g.level(p,x[0])<60).sort((x,y)=>g.level(p,x[0])-g.level(p,y[0]));
   const el=document.createElement("div");
   el.className="map-pet";el.setAttribute("role","button");el.tabIndex=0;el.setAttribute("aria-label","Your pet "+prof.name+". Tap to say hi");
   el.innerHTML=`<span class="mp-in"><span class="ph-body">${prof.avatar}</span><span class="ph-hat">${worn("head")}</span><span class="ph-face">${worn("face")}</span>${needs.length?`<span class="mp-need" aria-hidden="true">${needs[0][1]}</span>`:""}</span>`;
-  trail.appendChild(el);
-  const pos=isl=>{
-    const t=trail.getBoundingClientRect(),d=isl.querySelector(".disc").getBoundingClientRect();
+  const pos=(isl,tr)=>{
+    const t=tr.getBoundingClientRect(),d=isl.querySelector(".disc").getBoundingClientRect();
     const cx=d.left-t.left+d.width/2,cy=d.top-t.top+d.height/2,side=cx<t.width/2?1:-1;
     return {cx,cy,ox:side*72,oy:26,w:t.width};
   };
   const put=(x,y)=>{el.style.left=x+"px";el.style.top=y+"px"};
-  const rest=pos(tIsl);
-  const finish=()=>{el.classList.remove("walking");put(rest.cx+rest.ox,rest.cy+rest.oy);if(p.at!==to){p.at=to;a.save()}};
+  const rest=pos(tIsl,trail);
   const tok=++token;
-  if(instant||from===to||fIsl.closest(".trail")!==trail||reduced()){finish()}
-  else{
-    const a0=pos(fIsl),path=trail.querySelector("svg.path path");
-    let pts=[{x:a0.cx,y:a0.cy},{x:rest.cx,y:rest.cy}];
-    if(path&&path.getTotalLength){const L=path.getTotalLength();if(L>0){pts=[];for(let i=0;i<=240;i++)pts.push(path.getPointAtLength(L*i/240))}}
-    const near=(cx,cy)=>{let b=0,bd=1e12;pts.forEach((q,i)=>{const dd=(q.x-cx)**2+(q.y-cy)**2;if(dd<bd){bd=dd;b=i}});return b};
-    const N=pts.length-1,i0=pts.length>2?near(a0.cx,a0.cy):0,i1=pts.length>2?near(rest.cx,rest.cy):N;
-    const dur=Math.min(3200,900+Math.abs(i1-i0)*8);let t0=null;
-    put(a0.cx+a0.ox,a0.cy+a0.oy);el.classList.add("walking");
-    const step=ts=>{
-      if(tok!==token||!el.isConnected)return;
-      if(t0===null)t0=ts;
-      const u=Math.min(1,(ts-t0)/dur),e=u*u*(3-2*u),k=Math.max(0,Math.min(N,i0+(i1-i0)*e)),lo=Math.floor(k),hi=Math.min(N,lo+1),fr=k-lo;
-      const x=pts[lo].x+(pts[hi].x-pts[lo].x)*fr,y=pts[lo].y+(pts[hi].y-pts[lo].y)*fr;
-      put(x+a0.ox+(rest.ox-a0.ox)*e,y+a0.oy+(rest.oy-a0.oy)*e);
-      if(u<1)requestAnimationFrame(step);else finish();
-    };
-    requestAnimationFrame(step);
-  }
+  let free=false;
+  const stop=()=>{free=true};
+  const finish=()=>{
+    el.classList.remove("walking");put(rest.cx+rest.ox,rest.cy+rest.oy);
+    ["wheel","touchstart","keydown"].forEach(ev=>window.removeEventListener(ev,stop));
+    if(p.at!==to){p.at=to;a.save()}
+  };
   const hello=()=>{
     const old=el.querySelector(".mp-say");if(old){old.remove();return}
     const b=document.createElement("div");b.className="mp-say";
-    const x=parseFloat(el.style.left)||0;if(x>rest.w*.62)b.classList.add("r");else if(x<rest.w*.38)b.classList.add("l");
+    const x=parseFloat(el.style.left)||0,w=el.parentNode?el.parentNode.getBoundingClientRect().width:rest.w;
+    if(x>w*.62)b.classList.add("r");else if(x<w*.38)b.classList.add("l");
     b.innerHTML=`<span>${g.needMsg?g.needMsg(p,name):"Hi "+name+"! 💛"}</span><button class="ghost" type="button">🏠 Pet House</button>`;
     b.querySelector("button").onclick=ev=>{ev.stopPropagation();a.go("pet")};
     el.appendChild(b);el.classList.add("hop");a.later(()=>el.classList.remove("hop"),900);a.later(()=>b.remove(),6000);
@@ -83,6 +76,46 @@ function mapPet(a,instant){
   };
   el.onclick=ev=>{if(ev.target.closest&&ev.target.closest(".mp-say"))return;hello()};
   el.onkeydown=ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();hello()}};
+  if(instant){trail.appendChild(el);finish();return}
+
+  /* Start where the pet last rested, then glide the view to it, then walk. */
+  const sameTrail=fTrail===trail;
+  const startTrail=sameTrail?trail:fTrail,start=pos(fIsl,startTrail);
+  startTrail.appendChild(el);put(start.cx+start.ox,start.cy+start.oy);
+  const calm=reduced(),wait=calm?0:700;
+  const walk=()=>{
+    if(tok!==token||!el.isConnected)return;
+    if(from===to){finish();return}
+    const path=trail.querySelector("svg.path path");
+    let pts=[{x:start.cx,y:start.cy},{x:rest.cx,y:rest.cy}];
+    if(path&&path.getTotalLength){const L=path.getTotalLength();if(L>0){pts=[];for(let i=0;i<=240;i++)pts.push(path.getPointAtLength(L*i/240))}}
+    const near=(cx,cy)=>{let b=0,bd=1e12;pts.forEach((q,i)=>{const dd=(q.x-cx)**2+(q.y-cy)**2;if(dd<bd){bd=dd;b=i}});return b};
+    const N=pts.length-1,i0=pts.length>2?near(start.cx,start.cy):0,i1=pts.length>2?near(rest.cx,rest.cy):N;
+    const dur=Math.min(3200,900+Math.abs(i1-i0)*8);let t0=null;
+    el.classList.add("walking");
+    ["wheel","touchstart","keydown"].forEach(ev=>window.addEventListener(ev,stop,{passive:true}));
+    const nav=document.getElementById("nav"),navH=nav&&getComputedStyle(nav).display!=="none"?nav.offsetHeight:0;
+    const step=ts=>{
+      if(tok!==token||!el.isConnected){["wheel","touchstart","keydown"].forEach(ev=>window.removeEventListener(ev,stop));return}
+      if(t0===null)t0=ts;
+      const u=Math.min(1,(ts-t0)/dur),e=u*u*(3-2*u),k=Math.max(0,Math.min(N,i0+(i1-i0)*e)),lo=Math.floor(k),hi=Math.min(N,lo+1),fr=k-lo;
+      const x=pts[lo].x+(pts[hi].x-pts[lo].x)*fr,y=pts[lo].y+(pts[hi].y-pts[lo].y)*fr;
+      put(x+start.ox+(rest.ox-start.ox)*e,y+start.oy+(rest.oy-start.oy)*e);
+      if(!free){const r=el.getBoundingClientRect(),diff=r.top+r.height/2-(window.innerHeight-navH)/2;if(Math.abs(diff)>70)window.scrollBy(0,diff*.12)}
+      if(u<1)requestAnimationFrame(step);else finish();
+    };
+    requestAnimationFrame(step);
+  };
+  a.later(()=>{
+    if(tok!==token||!el.isConnected)return;
+    camera(el,true);
+    if(from===to){finish();return}
+    if(!sameTrail){
+      a.later(()=>{trail.appendChild(el);put(rest.cx+rest.ox,rest.cy+rest.oy);el.classList.add("hop");a.later(()=>el.classList.remove("hop"),900);camera(el,true);finish()},calm?0:900);
+      return;
+    }
+    a.later(walk,calm?0:900);
+  },wait);
 }
 function visit(id){try{const p=G().P();p.dest=id;A().save()}catch(e){}}
 let rz=0;

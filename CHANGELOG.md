@@ -2,6 +2,10 @@
 
 ## Unreleased
 ### Added
+- Map: after a short pause the view glides to your pet, then follows it as it walks to the next island
+- Your pet keeps you company during quests and games, hopping along and cheering on successes
+
+### Added
 - Pet House backdrops: Cozy room, Meadow, Beach, Underwater, Treehouse and Space, drawn in SVG (new Home items in the Pet Store)
 - Your pet now lives on the map and walks the trail to the island you play
 
