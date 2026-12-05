@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Pet House: picking a toy now starts play. The toy moves around the room, your pet chases it, tap the toy to throw it, and tap Stop playing when you're done
+
 ### Added
 - Pet Store Workshop in Grown-ups: ask the local AI for new food, toys, dress-up and room decor, review them, and add the ones you approve. They are saved and usable with the pet
 

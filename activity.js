@@ -30,6 +30,7 @@ function describe(e){
     case "quest_done":return "Finished "+((quest(e.a)||{}).title||e.a)+(e.stars?" (+"+e.stars+" stars)":"");
     case "game":return "Played "+((game(e.a)||{}).title||e.a)+" · level "+(e.lvl||1)+" · "+(e.perf==null?"":e.perf+"%");
     case "pet_care":return "Cared for their pet";
+    case "pet_play":return "Played with their pet using "+itemName(e.a)+(e.secs?" for "+e.secs+" seconds":"");
     case "buy":return "Bought "+(e.name||itemName(e.a))+" for "+(e.price||0)+" stars";
     case "chest":return e.a==="stars"?"Opened the prize chest (bonus stars)":"Opened the prize chest: "+itemName(e.a)+(e.rare?" (special!)":"");
     case "story_kept":return "Kept a story: "+e.a;
