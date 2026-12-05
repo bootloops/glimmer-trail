@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Audio: every button has its own gentle sound pattern built from solfeggio tones, the pet has its own voices, and Grown-ups has a volume control and a test melody
+- Song Studio (Pet House > Music): a step sequencer to make and save songs for your pet
+### Changed
+- Pet meters are now bars that rise when you care for your pet, with a floating gain and a gold glow for about 18 seconds
+
 ### Fixed
 - Map: the region tags no longer cover lantern names, the jump bar is one tidy row with lantern counts, and the map picture is no longer doubled behind the map
 
