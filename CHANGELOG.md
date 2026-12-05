@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Story Nook pages now show an emoji scene (largest for Seedlings); built-in stories have hand-picked scenes
+- Make a Story asks the model for 1-3 emoji per page, sanitised, with a keyword fallback
+- Story Nook reader styles (card, word highlight, scene) added to styles.css
+
 ### Fixed
 - Make story button in Grown-ups now sends its request to Ollama
   (binding moved inside bindWorkshop so it attaches after the screen renders)
