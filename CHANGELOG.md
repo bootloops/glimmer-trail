@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Map: scroll room for the quest titles that hang below the bottom (and above the top) lanterns
+
 ### Changed
 - Home map fills the screen in a rounded frame and scrolls on its own; the top bar, Glim and Today's Trail float above it
 
