@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Glim chat: messages no longer squeezed into a tiny square; roomier panel
+
 ### Added
 - Glim companion: a calm floating firefly with built-in help (hints, pick for me, breathing, check-ins, facts) and optional local-AI chat that grown-ups switch on
 

@@ -795,14 +795,14 @@ body.no-nav #glim-panel{bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
 .gl-head b{flex:1;font-size:1.1rem}
 .gl-ava{width:34px;height:34px;flex:none}
 .gl-x{border:0;background:#fff;border-radius:50%;width:34px;height:34px;font-size:1rem;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.12)}
-.gl-msgs{flex:1;min-height:60px;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:8px}
+.gl-msgs{flex:1 1 auto;min-height:84px;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:8px}
 .gl-m{max-width:88%;padding:8px 12px;border-radius:16px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
-.gl-m.glim{align-self:flex-start;background:#fff1b8}
-.gl-m.me{align-self:flex-end;background:#e6e0ff}
+.gl-m.gl-bot{align-self:flex-start;background:#fff1b8}
+.gl-m.gl-mine{align-self:flex-end;background:#e6e0ff}
 .gl-m.typing{opacity:.7;animation:glPulse 1s ease-in-out infinite}
 @keyframes glPulse{50%{opacity:.3}}
-.gl-chips{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px 8px;max-height:132px;overflow-y:auto}
-.gl-chips .chip{font-size:.92rem}
+.gl-chips{display:flex;flex:0 0 auto;flex-wrap:wrap;gap:6px;padding:6px 10px 8px;max-height:116px;overflow-y:auto}
+.gl-chips .chip{font-size:.9rem;min-height:42px;padding:6px 12px;border-width:2px;border-radius:14px;gap:6px}
 .gl-form{display:flex;gap:8px;padding:6px 10px 10px}
 .gl-form[hidden]{display:none}
 .gl-form input{flex:1;min-width:0;font-size:1rem;padding:10px 12px;border:2px solid #e6dfc8;border-radius:14px}
