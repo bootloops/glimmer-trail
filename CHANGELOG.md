@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Map: scroll room for the quest titles that hang below the bottom (and above the top) lanterns
+
 ### Added
 - Today's Trail complete surprise with a prize button; glowing Pet House menu and Today's Trail
 
