@@ -163,7 +163,7 @@ function hop(){if(!fly)return;fly.classList.remove("hop");void fly.offsetWidth;f
 let chat=[],onlineAt=0,online=false,busy=false,lastAsk=0,greeted="";
 const panelOpen=()=>!!panel&&!panel.hidden;
 function addMsg(who,text){
-  const m=$("#gl-msgs",panel),d=document.createElement("div");d.className="gl-m "+who;d.textContent=text;m.appendChild(d);m.scrollTop=m.scrollHeight;
+  const m=$("#gl-msgs",panel),d=document.createElement("div");d.className="gl-m "+(who==="me"?"gl-mine":"gl-bot");d.textContent=text;m.appendChild(d);m.scrollTop=m.scrollHeight;
   if(who==="glim"){try{if(A().readOn&&A().readOn())A().speak(text)}catch(e){}}
   return d;
 }
