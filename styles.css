@@ -762,3 +762,55 @@ body.mv-active #top>*{pointer-events:auto}
 .mv-trailbtn.ready{animation-duration:1.5s}
 .mv-trailbtn.ready::after{animation-duration:2.2s}
 .dailyc:not(:has(.ok)){border-color:var(--gold);animation:invGlow 2.8s ease-in-out infinite}
+
+/* ---------- Glim companion (floating firefly, help panel) ---------- */
+body.gl-on .mv-glimbtn,body.gl-on .mv-glimpop{display:none!important}
+#glim-fly{position:fixed;left:0;top:0;z-index:30;width:var(--gs,52px);height:var(--gs,52px);padding:0;margin:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform var(--gt,2400ms) cubic-bezier(.45,.05,.3,1),opacity .45s ease,width .3s,height .3s;filter:drop-shadow(0 3px 7px rgba(255,200,60,.65))}
+#glim-fly.gl-hide{opacity:0;pointer-events:none}
+#glim-fly.flying{pointer-events:none}
+#glim-fly.focus{opacity:.8}
+#glim-fly.focus:hover,#glim-fly.focus:focus-visible,#glim-fly.open,#glim-fly.nudge{opacity:1}
+#glim-fly:focus-visible{outline:3px solid #8b5cf6;outline-offset:3px}
+#glim-fly .gl-in{display:block;width:100%;height:100%;animation:glBob 3.4s ease-in-out infinite}
+#glim-fly.flip .gl-in{transform:scaleX(-1)}
+#glim-fly .gl-svg,.gl-ava .gl-svg{display:block;width:100%;height:100%;overflow:visible}
+.gl-wl,.gl-wr{transform-box:view-box;transform-origin:60px 56px;animation:glFlapL .24s ease-in-out infinite alternate}
+.gl-wr{animation-name:glFlapR}
+#glim-fly.flying .gl-wl,#glim-fly.flying .gl-wr{animation-duration:.09s}
+#glim-fly.hop .gl-in{animation:glHop .7s ease-out}
+#glim-fly.nudge{animation:glNudge 1.6s ease-in-out infinite}
+#glim-fly .gl-spark{position:absolute;left:50%;top:-4px;font-size:1.1rem;pointer-events:none;animation:glSpark 1.2s ease-out forwards}
+@keyframes glBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+@keyframes glFlapL{from{transform:rotate(-14deg)}to{transform:rotate(8deg)}}
+@keyframes glFlapR{from{transform:rotate(14deg)}to{transform:rotate(-8deg)}}
+@keyframes glHop{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-14px) scale(1.12)}100%{transform:translateY(0) scale(1)}}
+@keyframes glSpark{from{opacity:1;transform:translate(-50%,0) scale(.8)}to{opacity:0;transform:translate(-50%,-30px) scale(1.3)}}
+@keyframes glNudge{0%,100%{filter:drop-shadow(0 3px 7px rgba(255,200,60,.65))}50%{filter:drop-shadow(0 0 16px rgba(255,213,74,1))}}
+#glim-say{position:fixed;z-index:31;left:0;top:0;padding:8px 12px;border-radius:16px;background:#fff;border:2px solid var(--gold,#ffd54a);color:#3b2f55;font-weight:800;font-size:.95rem;line-height:1.25;box-shadow:0 6px 18px rgba(60,40,0,.2);pointer-events:none;opacity:0;transition:opacity .3s}
+#glim-say.show{opacity:1}
+#glim-panel{position:fixed;z-index:46;left:50%;transform:translateX(-50%);bottom:calc(var(--navh,64px) + env(safe-area-inset-bottom,0px) + 12px);width:min(390px,calc(100vw - 20px));max-height:min(72vh,540px);display:flex;flex-direction:column;background:#fffdf5;border:3px solid var(--gold,#ffd54a);border-radius:22px;box-shadow:0 14px 44px rgba(60,40,0,.32);overflow:hidden}
+#glim-panel[hidden]{display:none}
+body.no-nav #glim-panel{bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
+.gl-head{display:flex;align-items:center;gap:8px;padding:8px 10px 6px;background:linear-gradient(180deg,#fff3c4,#fffdf5)}
+.gl-head b{flex:1;font-size:1.1rem}
+.gl-ava{width:34px;height:34px;flex:none}
+.gl-x{border:0;background:#fff;border-radius:50%;width:34px;height:34px;font-size:1rem;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.gl-msgs{flex:1;min-height:60px;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:8px}
+.gl-m{max-width:88%;padding:8px 12px;border-radius:16px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.gl-m.glim{align-self:flex-start;background:#fff1b8}
+.gl-m.me{align-self:flex-end;background:#e6e0ff}
+.gl-m.typing{opacity:.7;animation:glPulse 1s ease-in-out infinite}
+@keyframes glPulse{50%{opacity:.3}}
+.gl-chips{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px 8px;max-height:132px;overflow-y:auto}
+.gl-chips .chip{font-size:.92rem}
+.gl-form{display:flex;gap:8px;padding:6px 10px 10px}
+.gl-form[hidden]{display:none}
+.gl-form input{flex:1;min-width:0;font-size:1rem;padding:10px 12px;border:2px solid #e6dfc8;border-radius:14px}
+.gl-form .gl-send{width:auto;min-width:48px;padding:0 14px}
+.gl-form.busy{opacity:.6;pointer-events:none}
+.island.gl-glow .disc{animation:glRing 1s ease-in-out infinite;box-shadow:0 0 0 6px rgba(255,213,74,.6),0 0 28px rgba(255,213,74,.95)}
+@keyframes glRing{50%{transform:scale(1.1)}}
+.gl-log .item{margin:6px 0}
+body.reduce #glim-fly,body.reduce #glim-fly *,body.reduce .island.gl-glow .disc{animation:none!important}
+body.reduce #glim-fly{transition:opacity .2s}
+@media (prefers-reduced-motion:reduce){#glim-fly,#glim-fly *,.island.gl-glow .disc{animation:none!important}#glim-fly{transition:opacity .2s}}

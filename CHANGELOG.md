@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Glim companion: a calm floating firefly with built-in help (hints, pick for me, breathing, check-ins, facts) and optional local-AI chat that grown-ups switch on
+
 ### Fixed
 - Map: quests open again (the map no longer re-places the pet on a loop)
 
