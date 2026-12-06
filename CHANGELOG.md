@@ -2,6 +2,12 @@
 
 ## Unreleased
 ### Added
+- Code Trail: a finish-line celebration after the last level
+
+### Fixed
+- Code Trail: the add button at the end of the program no longer wraps its label
+
+### Added
 - Code Trail: drag and drop blocks (add, reorder, nest, delete) and a two-pane desktop layout
 
 ### Changed
