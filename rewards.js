@@ -88,8 +88,29 @@ function inject(force){
   sync();
   host.insertAdjacentHTML("beforeend",cardHTML());
   const b=host.querySelector("#rw-open");if(b)b.onclick=openFlow;
+  if(state(a.D())==="ready")setTimeout(celebrate,1200);
 }
-function start(){const v=document.getElementById("view");if(v){new MutationObserver(()=>inject(false)).observe(v,{childList:true});inject(false)}}
+function celebrate(again){
+  const a=A();if(!a||!a.D)return;
+  sync();const d=a.D(),r=rw(d),t=today();
+  if(state(d)!=="ready"||r.cele===t)return;
+  if(document.querySelector("#overlay .modal")){if(!again)setTimeout(()=>celebrate(true),2500);return}
+  r.cele=t;a.save();
+  const name=a.esc(a.prof().name);
+  try{a.confetti();a.tone(659,.5,.1)}catch(e){}
+  modal(`<div class="em rw-shake" aria-hidden="true">🎁</div><h2>Today's Trail complete!</h2><p>Amazing work, ${name}! All three lanterns are lit, and a prize is waiting just for you.</p><button class="big" id="rw-cel-open" type="button">Open my prize! ✨</button><button class="ghost" id="rw-cel-later" type="button" style="margin-top:10px;width:100%">Maybe later</button>`);
+  const go=document.getElementById("rw-cel-open"),lt=document.getElementById("rw-cel-later");
+  if(go)go.onclick=()=>{close();openFlow()};
+  if(lt)lt.onclick=close;
+}
+function start(){
+  const v=document.getElementById("view");if(v){new MutationObserver(()=>inject(false)).observe(v,{childList:true});inject(false)}
+  if(window.GTLog&&!window.GTLog.__rwc){
+    const add=window.GTLog.add;
+    window.GTLog.add=function(k){const out=add.apply(this,arguments);if(k==="quest_done")setTimeout(celebrate,900);return out};
+    window.GTLog.__rwc=1;
+  }
+}
 window.GTRewards={sync,claim,register,POOL,RARE};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
