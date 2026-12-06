@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Code Trail: compact tap-to-remove block chips, nudges that float over the board and fade after 20 seconds, and a bigger board
+
 ### Fixed
 - Code Trail: the board, program and buttons now fit on one screen, so you no longer scroll up and down while a program runs
 

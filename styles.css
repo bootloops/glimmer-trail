@@ -675,3 +675,25 @@ body.reduce .pill.snd.nudge-snd{animation:none;border-color:var(--purple)}
 .ct-ctl .row{margin:0;gap:6px;flex-wrap:nowrap}
 .ct-ctl .ct-run{min-height:48px;font-size:1rem;padding:6px 14px;min-width:96px;box-shadow:0 4px 0 #0d8579}
 .ct-ctl .ghost{min-height:44px;padding:4px 8px;font-size:.85rem}
+
+/* ---------- Code Trail v2: compact block chips, floating nudges, roomier board ---------- */
+.ct-head .ct-brk{flex:0 0 100%;height:0;margin:0}
+.ct-head .ct-title{flex:1 1 0;min-width:0;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-head .ct-bar{flex:none;display:flex;gap:6px;margin:0}
+.ct-bar .pill{padding:2px 9px;font-size:.85rem}
+.ct-boardwrap{position:relative}
+#ct-msg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(94%,400px);height:auto;min-height:0;display:block;overflow:visible;z-index:6;pointer-events:none}
+#ct-msg .ct-toast{pointer-events:auto;width:auto;margin:0;padding:8px 12px;font-size:.88rem;line-height:1.3;box-shadow:0 8px 22px rgba(60,40,120,.28);animation:ctIn .25s ease;transition:opacity 1.1s ease,transform 1.1s ease}
+#ct-msg .ct-toast.bye{opacity:0;transform:translateY(-10px) scale(.96);pointer-events:none}
+@keyframes ctIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ct-prog{padding:8px;min-height:120px}
+.ct-prog>b{font-size:.85rem}
+.ct-sub{font-size:.72rem}
+.ct-c{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 0;padding:4px;min-height:48px}
+.ct-c .ct-lab{flex:0 0 100%;font-size:.72rem;color:var(--muted);font-weight:800}
+.ct-b.ct-F,.ct-b.ct-L,.ct-b.ct-R{width:56px;height:54px;margin:0;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:14px;font:inherit;font-weight:800;font-size:.62rem;line-height:1;cursor:pointer}
+.ct-ico{font-size:1.35rem;line-height:1}
+.ct-b.ct-rep,.ct-b.ct-if{flex:1 1 100%;margin:0;padding:6px 8px}
+.ct-h .ct-x{width:30px;height:30px}
+.ct-h .ct-n{width:34px;height:34px}
+.ct-c>.ct-add{width:48px;height:48px;min-height:0;padding:0;font-size:1.3rem}
