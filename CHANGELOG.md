@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Code Trail: the board, program and buttons now fit on one screen, so you no longer scroll up and down while a program runs
+
 ### Changed
 - Grown-ups is now four tabs (Progress, Create, Settings, Data & about) with fold-away sections, so the page is short and easy to navigate
 ### Removed

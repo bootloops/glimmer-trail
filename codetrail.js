@@ -80,6 +80,7 @@ function codeView(startLevel){
   const av=(A().prof()||{}).avatar||"🤖";
   let li=startLevel!=null?startLevel:Math.max(0,LEVELS.findIndex((_,i)=>!d.code.stars[i]));if(li<0)li=LEVELS.length-1;
   let prog=[],active="root",running=0,token=0;
+  document.body.classList.add("no-top");
   const unlocked=i=>i===0||!!d.code.stars[i-1];
   const L=()=>LEVELS[li];
   const cont=key=>{if(key==="root")return prog;const [id,part]=key.split(":"),b=find(prog,+id);return b&&b[part]};
@@ -101,17 +102,29 @@ function codeView(startLevel){
   function draw(){
     const lv=L(),N=lv.N,used=count(prog);
     const star=n=>"⭐".repeat(n)+"☆".repeat(3-n);
-    v.innerHTML=`<div class="qbar"><button class="qbtn" id="pb" aria-label="Back">←</button><h2 style="margin:0;flex:1">Code Trail 🤖</h2></div>
+    v.innerHTML=`<div class="ct-game" id="ct-game"><div class="ct-head"><div class="qbar"><button class="qbtn" id="pb" aria-label="Back">←</button><h2 style="margin:0;flex:1">Code Trail 🤖</h2></div>
     <div class="ct-levels" role="tablist">${LEVELS.map((_,i)=>`<button type="button" class="ct-lv ${i===li?"on":""} ${d.code.stars[i]?"done":""}" data-l="${i}" ${unlocked(i)?"":"disabled"} aria-label="Level ${i+1}${d.code.stars[i]?", "+d.code.stars[i]+" stars":""}">${i+1}</button>`).join("")}</div>
     <div class="center"><b>Level ${li+1}: ${esc(lv.t)}</b> ${d.code.stars[li]?`<span class="muted">${star(d.code.stars[li])}</span>`:""}</div>
-    <p class="muted center" style="margin:4px 0 8px">${lv.bug?"🐞 ":""}${esc(lv.goal)}</p>
-    <div class="ct-board" id="ct-board" style="--n:${N}" aria-label="Game board"></div>
+    
+    </div><div class="ct-boardwrap"><div class="ct-board" id="ct-board" style="--n:${N}" aria-label="Game board"></div>
     <div class="ct-bar"><span class="pill">🧱 Blocks <b id="ct-used">${used}</b>/${lv.max}</span><span class="pill">🏮 Lanterns <b id="ct-left">${lv.lan.length}</b></span></div>
-    <div class="ct-prog card" id="ct-prog"><b>Your program</b>${prog.length?"":'<p class="muted" style="margin:6px 0 0">Tap a block below to add it.</p>'}<div class="ct-c ${active==="root"?"act":""}" data-c="root">${listHTML(prog)}${active==="root"?"":'<button class="ct-add" type="button" data-c="root">＋ add here</button>'}</div></div>
-    <div class="ct-pal" id="ct-pal">${lv.tools.map(t=>({F:["F","⬆️","Move"],L:["L","↶","Left"],R:["R","↷","Right"],rep:["rep","🔁","Repeat"],if:["if","❓","If wall"]}[t])).map(([k,e,l])=>`<button type="button" class="ct-p" data-add="${k}"><span>${e}</span>${l}</button>`).join("")}</div>
+    <div id="ct-msg" aria-live="polite"><div class="ct-goal">${lv.bug?"🐞 ":""}${esc(lv.goal)}</div></div></div><div class="ct-prog card" id="ct-prog"><b>Your program</b>${prog.length?"":'<p class="muted" style="margin:6px 0 0">Tap a block below to add it.</p>'}<div class="ct-c ${active==="root"?"act":""}" data-c="root">${listHTML(prog)}${active==="root"?"":'<button class="ct-add" type="button" data-c="root">＋ add here</button>'}</div></div>
+    <div class="ct-ctl"><div class="ct-pal" id="ct-pal">${lv.tools.map(t=>({F:["F","⬆️","Move"],L:["L","↶","Left"],R:["R","↷","Right"],rep:["rep","🔁","Repeat"],if:["if","❓","If wall"]}[t])).map(([k,e,l])=>`<button type="button" class="ct-p" data-add="${k}"><span>${e}</span>${l}</button>`).join("")}</div>
     <div class="row" style="justify-content:center"><button class="big teal ct-run" id="ct-run" type="button">▶ Run</button><button class="ghost" id="ct-reset" type="button">↺ Reset</button><button class="ghost" id="ct-clear" type="button">🧹 Clear</button><button class="ghost" id="ct-hint" type="button">💡 Hint</button></div>
-    <div id="ct-msg" aria-live="polite"></div>`;
-    paintBoard();bind();
+    </div></div>`;
+    fit();paintBoard();bind();
+  }
+  function fit(){
+    const g=$("#ct-game"),b=$("#ct-board");if(!g||!b)return;
+    const vw=document.getElementById("view"),pb=parseFloat(getComputedStyle(vw).paddingBottom)||0;
+    const top=g.getBoundingClientRect().top+window.scrollY;
+    const wrap=$(".ct-boardwrap",g),extra=wrap.offsetHeight-b.offsetHeight;
+    const fixed=$(".ct-head",g).offsetHeight+extra+$(".ct-ctl",g).offsetHeight+24;
+    const H=Math.max(Math.floor(window.innerHeight-top-pb),fixed+150+90);
+    g.style.height=H+"px";
+    const size=Math.floor(Math.max(150,Math.min(g.clientWidth,440,H-fixed-90)));
+    b.style.width=b.style.height=size+"px";
+    b.style.fontSize=Math.max(14,size/L().N*.5)+"px";
   }
   function paintBoard(){
     const lv=L(),N=lv.N,b=$("#ct-board");
@@ -131,14 +144,14 @@ function codeView(startLevel){
     const arr=$("#ct-arr");if(arr){const prev=+(arr.dataset.a||dir*90);let a=dir*90;while(a-prev>180)a-=360;while(prev-a>180)a+=360;arr.dataset.a=a;arr.style.transform=`rotate(${a}deg)`}
     if(instant){bot.style.transition="none";void bot.offsetWidth;bot.style.transition=""}
   }
-  function msg(html,cls){const m=$("#ct-msg");if(m)m.innerHTML=html?`<div class="nudge ${cls||""}">${html}</div>`:""}
+  function msg(html,cls){const m=$("#ct-msg");if(m)m.innerHTML=html?`<div class="nudge ${cls||""}">${html}</div>`:`<div class="ct-goal">${L().bug?"🐞 ":""}${esc(L().goal)}</div>`}
   function counters(){const u=$("#ct-used");if(u)u.textContent=count(prog);}
   function bind(){
     $("#pb").onclick=()=>A().go("play");
     $$(".ct-lv").forEach(b=>b.onclick=()=>{li=+b.dataset.l;setup()});
     $$("[data-add]").forEach(b=>b.onclick=()=>{
       if(running)return;
-      if(count(prog)>=L().max){msg("That is all the blocks for this level. Try a Repeat to do more with fewer blocks! 🔁");return}
+      if(count(prog)>=L().max){msg("That is all the blocks for this level. Try a Repeat! 🔁");return}
       const nb=mk(b.dataset.add),c=cont(active)||prog;c.push(nb);
       if(nb.t==="rep")active=nb.id+":body";else if(nb.t==="if")active=nb.id+":then";
       msg("");sfx("play","harp",SOL[(count(prog)+1)%6],null,.2,.05);redraw();
@@ -172,7 +185,7 @@ function codeView(startLevel){
       if(tok!==token||!$("#ct-board"))return;
       if(i>=res.ev.length){running=0;finish(res);return}
       const e=res.ev[i++];
-      $$(".ct-b.run").forEach(x=>x.classList.remove("run"));const el=$(`.ct-b[data-id="${e.id}"]`);if(el)el.classList.add("run");
+      $$(".ct-b.run").forEach(x=>x.classList.remove("run"));const el=$(`.ct-b[data-id="${e.id}"]`);if(el){el.classList.add("run");try{el.scrollIntoView({block:"nearest"})}catch(x){}}
       if(!e.mark){
         placeBot(e.x,e.y,e.d);
         if(e.bump){const bot=$("#ct-bot");bot.classList.add("bump");setTimeout(()=>bot.classList.remove("bump"),400);sfx("play","pad",220,null,.3,.05)}
@@ -190,22 +203,23 @@ function codeView(startLevel){
       const stars=blocks<=par?3:blocks<=par+2?2:1,old=d.code.stars[li]||0;
       d.code.stars[li]=Math.max(old,stars);
       let bonus=0;if(!old)bonus+=1;if(stars===3&&old<3)bonus+=1;
-      if(bonus){d.stars+=bonus;try{A().chrome()}catch(e){}}
+      if(bonus){d.stars+=bonus;try{A().chrome()}catch(e){}document.body.classList.add("no-top");requestAnimationFrame(fit)}
       save();if(window.GTLog)window.GTLog.add("code_level",(li+1)+" "+stars+"stars");
       sfx("cue","done");
       const next=li<LEVELS.length-1;
-      msg(`🎉 <b>You lit every lantern!</b> ${"⭐".repeat(stars)} You used ${blocks} block${blocks===1?"":"s"}${stars<3?`. Can you do it in ${par}? ${esc(lv.hint)}`:". That is as few as it gets!"}${bonus?` <b>+${bonus} ⭐</b>`:""}${next?'<button class="big" id="ct-next" type="button">Next level →</button>':"<p>You finished every level! More are coming. 🌟</p>"}`,"ok");
+      msg(`<span>🎉 <b>Lantern${lv.lan.length===1?"":"s"} lit!</b> ${"⭐".repeat(stars)} ${blocks} block${blocks===1?"":"s"}${stars<3?` (can you do ${par}?)`:" (as few as it gets!)"}${bonus?` <b>+${bonus} ⭐</b>`:""}</span>${next?'<button class="ghost ct-nextb" id="ct-next" type="button">Next →</button>':" 🌟 All levels done!"}`,"ok");
       const n=$("#ct-next");if(n)n.onclick=()=>{li++;setup()};
       const lvb=$(`.ct-lv[data-l="${li}"]`);if(lvb)lvb.classList.add("done");const nb=$(`.ct-lv[data-l="${li+1}"]`);if(nb)nb.disabled=false;
     }else if(res.fail==="bump"){
-      msg("Oops! Your buddy bumped into something. Look at the glowing block, then try again. Mistakes help us debug! 🐞");
+      msg("Oops, bumped into something! Check the glowing block. 🐞");
     }else if(res.fail==="steps"){
-      msg("That program went on and on! Check your Repeat numbers, then try again. 🔁");
+      msg("That program never stopped! Check your Repeat numbers. 🔁");
     }else{
-      msg(`Not yet: ${$("#ct-left")?$("#ct-left").textContent:"some"} lantern${lv.lan.length===1?"":"s"} still dark. Watch where your buddy stops, then change a block. 💭`);
+      msg(`Not yet: ${$("#ct-left")?$("#ct-left").textContent:"some"} lantern${lv.lan.length===1?"":"s"} still dark. Change a block and try again. 💭`);
     }
   }
   setup();
+  window.addEventListener("resize",()=>{if($("#ct-game"))fit()});
   dbg.setLevel=n=>{li=n;setup()};dbg.prog=()=>prog;dbg.level=()=>li;
 }
 const dbg={};

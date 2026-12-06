@@ -650,3 +650,28 @@ body.reduce .pill.snd.nudge-snd{animation:none;border-color:var(--purple)}
 .gu-body{padding:0 14px 14px}
 .gu-sec .card{box-shadow:none;border:0;padding:6px 0;background:transparent}
 .gu-sec .card h2:first-child{display:none}
+
+/* ---------- Code Trail: one fixed screen (board on top, program scrolls inside, controls stay at the bottom) ---------- */
+.ct-game{display:flex;flex-direction:column;gap:6px;min-height:0}
+.ct-head{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.ct-head .qbar{margin:0;flex:none}
+.ct-head .qbar h2{display:none}
+.ct-head .ct-levels{flex:1 1 0;min-width:0;flex-wrap:nowrap;gap:3px;justify-content:flex-end;margin:0}
+.ct-head .ct-lv{flex:1 1 0;min-width:22px;max-width:36px;width:auto;height:30px;font-size:.8rem;padding:0}
+.ct-head .center,.ct-head p{flex:0 0 100%;margin:0}
+.ct-head p{font-size:.82rem;line-height:1.3}
+.ct-boardwrap{flex:none;display:flex;flex-direction:column;align-items:center}
+.ct-board{width:auto;max-width:none;aspect-ratio:auto;margin:2px auto}
+.ct-bar{margin:4px 0 0}
+#ct-msg{width:100%;height:60px;display:flex;align-items:center;justify-content:center;overflow:auto}
+.ct-goal{font-size:.8rem;line-height:1.3;color:var(--muted);text-align:center;font-weight:700;padding:0 4px}
+#ct-msg .nudge{width:100%;margin:0;padding:6px 10px;font-size:.85rem;line-height:1.3;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ct-nextb{min-height:38px;padding:4px 12px;margin:0;flex:none;border-color:var(--purple)}
+.ct-prog{flex:1 1 auto;min-height:90px;overflow-y:auto;margin:0;padding:10px}
+.ct-ctl{flex:none}
+.ct-ctl .ct-pal{margin:0 0 6px;gap:6px}
+.ct-ctl .ct-p{min-width:64px;min-height:46px;font-size:.72rem}
+.ct-ctl .ct-p span{font-size:1.25rem}
+.ct-ctl .row{margin:0;gap:6px;flex-wrap:nowrap}
+.ct-ctl .ct-run{min-height:48px;font-size:1rem;padding:6px 14px;min-width:96px;box-shadow:0 4px 0 #0d8579}
+.ct-ctl .ghost{min-height:44px;padding:4px 8px;font-size:.85rem}
