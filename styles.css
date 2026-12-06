@@ -721,3 +721,41 @@ body.ct-dragging,body.ct-dragging *{cursor:grabbing!important;user-select:none!i
   .ct-b.ct-F,.ct-b.ct-L,.ct-b.ct-R{width:68px;height:62px;font-size:.7rem}
   .ct-ico{font-size:1.6rem}
 }
+
+/* ---------- Map fit: the home map stays on one screen; Glim and Today's Trail float in popovers ---------- */
+#view.mv-on{display:flex;flex-direction:column;padding-top:4px;padding-bottom:calc(var(--navh) + var(--safe-b) + 4px)}
+body.view-map #top{padding-bottom:2px}
+.mv-stage{flex:none;position:relative;width:100%;display:flex;justify-content:center;align-items:flex-start;overflow:hidden}
+.mv-stage.scroll{overflow-y:auto;overscroll-behavior:contain}
+.mv-stage .world{flex:none}
+.mv-stage .world .island .disc{width:calc(var(--u,1)*96px);height:calc(var(--u,1)*96px);font-size:calc(var(--u,1)*2.7rem);border-width:calc(var(--u,1)*5px)}
+.mv-stage .world .island .lbl{font-size:max(.62rem,calc(var(--u,1)*.72rem));padding:1px calc(var(--u,1)*8px);white-space:normal;max-width:var(--cg,120px);line-height:1.1;text-align:center}
+.mv-stage .world .island .st{font-size:max(.56rem,calc(var(--u,1)*.62rem));line-height:1;min-height:1.1em;margin-top:-1px}
+.mv-stage.tight .world .island .st{display:none}
+.mv-stage .world .island .lv{font-size:max(.6rem,calc(var(--u,1)*.72rem))}
+.mv-stage .world .island .suggest{font-size:max(.62rem,calc(var(--u,1)*.74rem));top:calc(var(--u,1)*-26px)}
+.mv-dock{flex:none;display:flex;gap:8px;align-items:center;justify-content:center;padding:6px 0 0}
+.mv-btn{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:4px 14px;border:2px solid var(--line);border-radius:999px;background:rgba(255,255,255,.96);box-shadow:var(--shadow);font-weight:800;font-size:.88rem;white-space:nowrap;color:var(--ink)}
+.mv-btn b{font-weight:900}
+.mv-glimbtn{width:52px;height:52px;min-height:0;padding:0;justify-content:center}
+.mv-glimbtn svg{width:42px;height:42px}
+.mv-trailbtn[aria-expanded="true"]{border-color:var(--purple);background:#f1eaff}
+.mv-trailbtn.ready{border-color:var(--gold);animation:mvPulse 1.8s ease-in-out infinite}
+@keyframes mvPulse{50%{box-shadow:0 0 0 6px rgba(255,213,74,.5),var(--shadow)}}
+.mv-pop{position:fixed;left:50%;bottom:calc(var(--navh) + var(--safe-b) + var(--mvd,56px) + 14px);transform:translateX(-50%);width:min(94vw,520px);max-height:calc(100dvh - var(--navh) - var(--safe-b) - var(--mvd,56px) - 90px);overflow-y:auto;z-index:40;filter:drop-shadow(0 12px 24px rgba(59,47,85,.28));animation:pop .25s}
+.mv-pop[hidden]{display:none}
+.mv-pop .dailyc{margin:0;padding-top:22px}
+.mv-pop .glimrow{align-items:center}
+.mv-x{position:absolute;top:8px;right:8px;z-index:2;width:36px;height:36px;border:0;border-radius:50%;background:rgba(59,47,85,.08);font-weight:900}
+
+/* wide screens: Glim and Today's Trail stay open beside the map instead of hiding behind the dock */
+@media (min-width:1100px) and (min-height:600px){
+  body.view-map #app{max-width:1240px}
+  .mv-on .mv-pop{display:block;position:absolute;left:auto;right:auto;bottom:auto;top:8px;transform:none;width:min(330px,calc(50% - var(--ww,400px)/2 - 16px));max-height:calc(100% - 16px);filter:none;animation:none}
+  .mv-on .mv-pop[hidden]{display:block!important}
+  .mv-on .mv-glimpop{left:8px}
+  .mv-on .mv-trailpop{right:8px}
+  .mv-on .mv-x,.mv-on .mv-glimbtn,.mv-on .mv-trailbtn{display:none}
+  .mv-on .mv-glimpop .glimrow{flex-direction:column;align-items:flex-start}
+  .mv-on .mv-glimpop .bubble:before{display:none}
+}

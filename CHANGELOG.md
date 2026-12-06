@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Home map fits on one screen; Glim and Today's Trail float in popovers (side panels on wide screens)
+
 ### Added
 - Code Trail: drag and drop blocks (add, reorder, nest, delete) and a two-pane desktop layout
 
