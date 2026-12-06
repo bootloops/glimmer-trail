@@ -43,7 +43,7 @@ function refreshTrail(v){
   const b=document.querySelector(".mv-trailbtn"),d=v.querySelector(".mv-trailpop .dailyc");if(!b||!d)return;
   const got=d.querySelectorAll(".dslot.got").length,tot=d.querySelectorAll(".dslot").length||3;
   const ready=!!d.querySelector(".rw-btn.ready"),done=!!d.querySelector(".rw-btn.done");
-  b.classList.toggle("ready",ready);
+  b.classList.toggle("ready",ready);b.classList.toggle("done",done&&!ready);
   b.innerHTML=`<span aria-hidden="true">${ready?"🎁":done?"✅":"🌟"}</span> Today's Trail <b>${got}/${tot}</b>`;
 }
 function organize(){

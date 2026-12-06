@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Today's Trail complete surprise with a prize button; glowing Pet House menu and Today's Trail
+
 ### Changed
 - Home map fills the screen in a rounded frame and scrolls on its own; the top bar, Glim and Today's Trail float above it
 
