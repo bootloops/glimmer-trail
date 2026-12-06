@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Code Trail: the finish-line card now floats centred over a dimmed screen
+
 ### Added
 - Code Trail: a finish-line celebration after the last level
 

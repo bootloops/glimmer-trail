@@ -325,7 +325,7 @@ function codeView(startLevel){
     $("#ct-f-close").onclick=close;
     try{A().confetti()}catch(e){}
     sfx("cue","done");
-    $("#ct-f-back").focus();
+    $("#ct-f-back").focus({preventScroll:true});
   }
   function finish(res){
     const lv=L(),blocks=count(prog),par=count(fromDSL(lv.sol));

@@ -721,3 +721,7 @@ body.ct-dragging,body.ct-dragging *{cursor:grabbing!important;user-select:none!i
   .ct-b.ct-F,.ct-b.ct-L,.ct-b.ct-R{width:68px;height:62px;font-size:.7rem}
   .ct-ico{font-size:1.6rem}
 }
+
+/* Code Trail finish-line card: the app's own overlay rules are keyed to #overlay, so give this card its own */
+#ct-finale{position:fixed;inset:0;z-index:100;background:rgba(59,47,85,.55);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+#ct-finale .modal{width:100%;max-width:520px;margin:auto;max-height:100%;overflow-y:auto}
