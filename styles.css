@@ -721,3 +721,36 @@ body.ct-dragging,body.ct-dragging *{cursor:grabbing!important;user-select:none!i
   .ct-b.ct-F,.ct-b.ct-L,.ct-b.ct-R{width:68px;height:62px;font-size:.7rem}
   .ct-ico{font-size:1.6rem}
 }
+
+/* Code Trail finish-line card: the app's own overlay rules are keyed to #overlay, so give this card its own */
+#ct-finale{position:fixed;inset:0;z-index:100;background:rgba(59,47,85,.55);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+#ct-finale .modal{width:100%;max-width:520px;margin:auto;max-height:100%;overflow-y:auto}
+
+/* ---------- Map fit: the map fills the screen in a rounded frame; the controls float above it ---------- */
+body.mv-active{overflow:hidden}
+body.mv-active #top{position:fixed;top:0;left:0;right:0;z-index:36;padding:14px 18px 0;pointer-events:none}
+body.mv-active #top>*{pointer-events:auto}
+#view.mv-on{padding:0;min-height:0;flex:0 0 0}
+.mv-stage{position:fixed;top:8px;left:8px;right:8px;bottom:calc(var(--navh) + var(--safe-b) + 8px);z-index:5;border-radius:22px;border:3px solid rgba(255,255,255,.92);box-shadow:var(--shadow);overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;background:#cfeab8}
+.mv-stage::-webkit-scrollbar{display:none}
+.mv-stage .world{flex:none;border-radius:0;box-shadow:none}
+.mv-stage .world .island .disc{width:calc(var(--u,1)*96px);height:calc(var(--u,1)*96px);font-size:calc(var(--u,1)*2.7rem);border-width:calc(var(--u,1)*5px)}
+.mv-stage .world .island .lbl{font-size:max(.62rem,calc(var(--u,1)*.72rem));padding:1px calc(var(--u,1)*8px);white-space:normal;max-width:var(--cg,120px);line-height:1.1;text-align:center}
+.mv-stage .world .island .st{font-size:max(.56rem,calc(var(--u,1)*.62rem));line-height:1;min-height:1.1em;margin-top:-1px}
+.mv-stage.tight .world .island .st{display:none}
+.mv-stage .world .island .lv{font-size:max(.6rem,calc(var(--u,1)*.72rem))}
+.mv-stage .world .island .suggest{font-size:max(.62rem,calc(var(--u,1)*.74rem));top:calc(var(--u,1)*-26px)}
+.mv-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh) + var(--safe-b) + 16px);z-index:38;display:flex;gap:8px;align-items:center;justify-content:center;padding:0}
+.mv-btn{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:4px 14px;border:2px solid var(--line);border-radius:999px;background:rgba(255,255,255,.96);box-shadow:var(--shadow);font-weight:800;font-size:.88rem;white-space:nowrap;color:var(--ink)}
+.mv-btn b{font-weight:900}
+.mv-glimbtn{width:52px;height:52px;min-height:0;padding:0;justify-content:center}
+.mv-glimbtn svg{width:42px;height:42px}
+.mv-trailbtn[aria-expanded="true"]{border-color:var(--purple);background:#f1eaff}
+.mv-trailbtn.ready{border-color:var(--gold);animation:mvPulse 1.8s ease-in-out infinite}
+@keyframes mvPulse{50%{box-shadow:0 0 0 6px rgba(255,213,74,.5),var(--shadow)}}
+.mv-pop{position:fixed;left:50%;bottom:calc(var(--navh) + var(--safe-b) + var(--mvd,56px) + 28px);transform:translateX(-50%);width:min(94vw,520px);max-height:calc(100dvh - var(--navh) - var(--safe-b) - var(--mvd,56px) - 110px);overflow-y:auto;z-index:40;filter:drop-shadow(0 12px 24px rgba(59,47,85,.28));animation:pop .25s}
+.mv-pop[hidden]{display:none}
+.mv-pop .dailyc{margin:0;padding-top:22px}
+.mv-pop .glimrow{align-items:center}
+.mv-x{position:absolute;top:8px;right:8px;z-index:2;width:36px;height:36px;border:0;border-radius:50%;background:rgba(59,47,85,.08);font-weight:900}
+

@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Home map fills the screen in a rounded frame and scrolls on its own; the top bar, Glim and Today's Trail float above it
+
+### Changed
+- Home map fits on one screen; Glim and Today's Trail float in popovers (side panels on wide screens)
+
+### Fixed
+- Code Trail: the finish-line card now floats centred over a dimmed screen
+
 ### Added
 - Code Trail: a finish-line celebration after the last level
 
