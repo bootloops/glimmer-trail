@@ -87,16 +87,16 @@ function codeView(startLevel){
   const setup=()=>{
     uid=1;token++;running=0;
     prog=L().preset?fromDSL(L().preset):[];active="root";
-    draw();
+    draw();msg((L().bug?"🐞 ":"🎯 ")+esc(L().goal));
   };
   function blockHTML(b){
-    const x=`<button class="ct-x" type="button" data-x="${b.id}" aria-label="Remove block">✖</button>`;
     const cur=k=>active===b.id+":"+k;
-    const box=(k,label)=>`<div class="ct-c ${cur(k)?"act":""}" data-c="${b.id}:${k}">${label?`<small>${label}</small>`:""}${listHTML(b[k])}<button class="ct-add" type="button" data-c="${b.id}:${k}">＋ add here</button></div>`;
-    if(b.t==="rep")return `<div class="ct-b ct-rep" data-id="${b.id}"><div class="ct-h">🔁 Repeat <button type="button" class="ct-n" data-dec="${b.id}" aria-label="Fewer times">−</button><b>${b.n}</b><button type="button" class="ct-n" data-inc="${b.id}" aria-label="More times">＋</button> times${x}</div>${box("body")}</div>`;
+    const box=(k,label)=>`<div class="ct-c ${cur(k)?"act":""}" data-c="${b.id}:${k}">${label?`<small class="ct-lab">${label}</small>`:""}${listHTML(b[k])}<button class="ct-add" type="button" data-c="${b.id}:${k}" aria-label="Add a block here">＋</button></div>`;
+    const x=`<button class="ct-x" type="button" data-x="${b.id}" aria-label="Remove this block">✖</button>`;
+    if(b.t==="rep")return `<div class="ct-b ct-rep" data-id="${b.id}"><div class="ct-h">🔁 <button type="button" class="ct-n" data-dec="${b.id}" aria-label="Fewer times">−</button><b>${b.n}</b><button type="button" class="ct-n" data-inc="${b.id}" aria-label="More times">＋</button><span>times</span>${x}</div>${box("body")}</div>`;
     if(b.t==="if")return `<div class="ct-b ct-if" data-id="${b.id}"><div class="ct-h">❓ If a wall is ahead${x}</div>${box("then","then")}${box("else","otherwise")}</div>`;
-    const lab={F:"⬆️ Move forward",L:"↶ Turn left",R:"↷ Turn right"}[b.t];
-    return `<div class="ct-b ct-${b.t}" data-id="${b.id}"><span>${lab}</span>${x}</div>`;
+    const lab={F:["⬆️","Move","Move forward"],L:["↶","Left","Turn left"],R:["↷","Right","Turn right"]}[b.t];
+    return `<button type="button" class="ct-b ct-${b.t}" data-id="${b.id}" data-x="${b.id}" aria-label="${lab[2]}. Tap to remove."><span class="ct-ico">${lab[0]}</span><small>${lab[1]}</small></button>`;
   }
   const listHTML=list=>list.map(blockHTML).join("");
   function draw(){
@@ -104,11 +104,11 @@ function codeView(startLevel){
     const star=n=>"⭐".repeat(n)+"☆".repeat(3-n);
     v.innerHTML=`<div class="ct-game" id="ct-game"><div class="ct-head"><div class="qbar"><button class="qbtn" id="pb" aria-label="Back">←</button><h2 style="margin:0;flex:1">Code Trail 🤖</h2></div>
     <div class="ct-levels" role="tablist">${LEVELS.map((_,i)=>`<button type="button" class="ct-lv ${i===li?"on":""} ${d.code.stars[i]?"done":""}" data-l="${i}" ${unlocked(i)?"":"disabled"} aria-label="Level ${i+1}${d.code.stars[i]?", "+d.code.stars[i]+" stars":""}">${i+1}</button>`).join("")}</div>
-    <div class="center"><b>Level ${li+1}: ${esc(lv.t)}</b> ${d.code.stars[li]?`<span class="muted">${star(d.code.stars[li])}</span>`:""}</div>
+    <div class="ct-brk"></div><div class="ct-title"><b>Level ${li+1}: ${esc(lv.t)}</b> ${d.code.stars[li]?`<span class="muted">${star(d.code.stars[li])}</span>`:""}</div><div class="ct-bar"><span class="pill" aria-label="Blocks used">🧱 <b id="ct-used">${used}</b>/${lv.max}</span><span class="pill" aria-label="Lanterns left">🏮 <b id="ct-left">${lv.lan.length}</b></span></div>
     
     </div><div class="ct-boardwrap"><div class="ct-board" id="ct-board" style="--n:${N}" aria-label="Game board"></div>
-    <div class="ct-bar"><span class="pill">🧱 Blocks <b id="ct-used">${used}</b>/${lv.max}</span><span class="pill">🏮 Lanterns <b id="ct-left">${lv.lan.length}</b></span></div>
-    <div id="ct-msg" aria-live="polite"><div class="ct-goal">${lv.bug?"🐞 ":""}${esc(lv.goal)}</div></div></div><div class="ct-prog card" id="ct-prog"><b>Your program</b>${prog.length?"":'<p class="muted" style="margin:6px 0 0">Tap a block below to add it.</p>'}<div class="ct-c ${active==="root"?"act":""}" data-c="root">${listHTML(prog)}${active==="root"?"":'<button class="ct-add" type="button" data-c="root">＋ add here</button>'}</div></div>
+    
+    <div id="ct-msg" aria-live="polite"></div></div><div class="ct-prog card" id="ct-prog"><b>Your program</b> <span class="muted ct-sub">${prog.length?"tap a block to remove it":"tap a block below to add it"}</span><div class="ct-c ${active==="root"?"act":""}" data-c="root">${listHTML(prog)}${active==="root"?"":'<button class="ct-add" type="button" data-c="root">＋ add here</button>'}</div></div>
     <div class="ct-ctl"><div class="ct-pal" id="ct-pal">${lv.tools.map(t=>({F:["F","⬆️","Move"],L:["L","↶","Left"],R:["R","↷","Right"],rep:["rep","🔁","Repeat"],if:["if","❓","If wall"]}[t])).map(([k,e,l])=>`<button type="button" class="ct-p" data-add="${k}"><span>${e}</span>${l}</button>`).join("")}</div>
     <div class="row" style="justify-content:center"><button class="big teal ct-run" id="ct-run" type="button">▶ Run</button><button class="ghost" id="ct-reset" type="button">↺ Reset</button><button class="ghost" id="ct-clear" type="button">🧹 Clear</button><button class="ghost" id="ct-hint" type="button">💡 Hint</button></div>
     </div></div>`;
@@ -120,9 +120,9 @@ function codeView(startLevel){
     const top=g.getBoundingClientRect().top+window.scrollY;
     const wrap=$(".ct-boardwrap",g),extra=wrap.offsetHeight-b.offsetHeight;
     const fixed=$(".ct-head",g).offsetHeight+extra+$(".ct-ctl",g).offsetHeight+24;
-    const H=Math.max(Math.floor(window.innerHeight-top-pb),fixed+150+90);
+    const H=Math.max(Math.floor(window.innerHeight-top-pb),fixed+150+150);
     g.style.height=H+"px";
-    const size=Math.floor(Math.max(150,Math.min(g.clientWidth,440,H-fixed-90)));
+    const size=Math.floor(Math.max(150,Math.min(g.clientWidth,440,H-fixed-150)));
     b.style.width=b.style.height=size+"px";
     b.style.fontSize=Math.max(14,size/L().N*.5)+"px";
   }
@@ -144,7 +144,14 @@ function codeView(startLevel){
     const arr=$("#ct-arr");if(arr){const prev=+(arr.dataset.a||dir*90);let a=dir*90;while(a-prev>180)a-=360;while(prev-a>180)a+=360;arr.dataset.a=a;arr.style.transform=`rotate(${a}deg)`}
     if(instant){bot.style.transition="none";void bot.offsetWidth;bot.style.transition=""}
   }
-  function msg(html,cls){const m=$("#ct-msg");if(m)m.innerHTML=html?`<div class="nudge ${cls||""}">${html}</div>`:`<div class="ct-goal">${L().bug?"🐞 ":""}${esc(L().goal)}</div>`}
+  let msgT=0,msgT2=0;
+  function msg(html,cls){
+    clearTimeout(msgT);clearTimeout(msgT2);
+    const m=$("#ct-msg");if(!m)return;
+    if(!html){m.innerHTML="";return}
+    m.innerHTML=`<div class="nudge ct-toast ${cls||""}">${html}</div>`;
+    if(cls!=="ok")msgT=setTimeout(()=>{const n=$("#ct-msg .ct-toast");if(!n)return;n.classList.add("bye");msgT2=setTimeout(()=>{const k=$("#ct-msg");if(k&&k.firstElementChild===n)k.innerHTML=""},1200)},20000);
+  }
   function counters(){const u=$("#ct-used");if(u)u.textContent=count(prog);}
   function bind(){
     $("#pb").onclick=()=>A().go("play");
@@ -166,7 +173,7 @@ function codeView(startLevel){
     $("#ct-run").onclick=run;
     $("#ct-reset").onclick=()=>{token++;running=0;resetBoard();msg("")};
     $("#ct-clear").onclick=()=>{if(running)return;prog=L().preset?fromDSL(L().preset):[];active="root";msg("");redraw()};
-    $("#ct-hint").onclick=()=>msg("💡 "+esc(L().hint));
+    $("#ct-hint").onclick=()=>msg("🎯 "+esc(L().goal)+"<br>💡 "+esc(L().hint));
   }
   function redraw(){const keepMsg=$("#ct-msg")?$("#ct-msg").innerHTML:"";draw();const m=$("#ct-msg");if(m)m.innerHTML=keepMsg}
   function resetBoard(){
