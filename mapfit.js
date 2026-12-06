@@ -18,6 +18,10 @@ function fit(){
   const Wd=Math.min(2600,Math.max(SW,Math.ceil((SH-padTop-padBot)*r))),Hd=Math.round(Wd/r),over=Wd>SW+1;
   w.style.width=Wd+"px";w.style.height=Hd+"px";w.style.aspectRatio="auto";w.style.maxWidth="none";w.style.flex="none";
   w.style.margin=padTop+"px "+(over?"0":"auto")+" "+padBot+"px";
+  let ot=1e9,ob=-1e9;const wr0=w.getBoundingClientRect();
+  w.querySelectorAll(".island,.island *").forEach(n=>{const q=n.getBoundingClientRect();if(!q.width&&!q.height)return;ot=Math.min(ot,q.top);ob=Math.max(ob,q.bottom)});
+  const topOver=ot<1e9?Math.max(0,Math.ceil(wr0.top-ot)):0,botOver=ob>-1e9?Math.max(0,Math.ceil(ob-wr0.bottom)):0;
+  w.style.margin=(padTop+topOver)+"px "+(over?"0":"auto")+" "+(padBot+botOver)+"px";
   st.style.overflowX=over?"auto":"hidden";
   if(!st.dataset.init){
     st.dataset.init="1";
@@ -74,7 +78,7 @@ function organize(){
   new MutationObserver(()=>refreshTrail(v)).observe(tp,{childList:true,subtree:true});
   const img=world.querySelector("img");if(img)img.addEventListener("load",refit);
   new MutationObserver(refit).observe(world,{attributes:true,attributeFilter:["style"]});
-  fit();
+  fit();setTimeout(refit,700);
   clearTimeout(greetT);
   if(Date.now()-lastGreet>90000){
     lastGreet=Date.now();openPop(v,gp);
