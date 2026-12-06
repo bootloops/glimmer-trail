@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Code Trail: drag and drop blocks (add, reorder, nest, delete) and a two-pane desktop layout
+
 ### Changed
 - Code Trail: compact tap-to-remove block chips, nudges that float over the board and fade after 20 seconds, and a bigger board
 

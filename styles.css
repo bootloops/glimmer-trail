@@ -697,3 +697,27 @@ body.reduce .pill.snd.nudge-snd{animation:none;border-color:var(--purple)}
 .ct-h .ct-x{width:30px;height:30px}
 .ct-h .ct-n{width:34px;height:34px}
 .ct-c>.ct-add{width:48px;height:48px;min-height:0;padding:0;font-size:1.3rem}
+
+/* ---------- Code Trail v3: drag and drop, two-pane desktop ---------- */
+.ct-b,.ct-p{user-select:none;-webkit-user-select:none}
+.ct-p{touch-action:none;cursor:grab}
+.ct-b.ct-F,.ct-b.ct-L,.ct-b.ct-R,.ct-rep>.ct-h,.ct-if>.ct-h{cursor:grab}
+.ct-ghost{position:fixed!important;left:0;top:0;z-index:9999;pointer-events:none;opacity:.94;margin:0!important;box-shadow:0 12px 26px rgba(60,40,120,.35);transform:rotate(-3deg) scale(1.05)}
+.ct-ins{position:fixed;z-index:9998;pointer-events:none;background:var(--purple,#8b5cf6);border-radius:3px;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.ct-lift{opacity:.3}
+body.ct-dragging,body.ct-dragging *{cursor:grabbing!important;user-select:none!important}
+.ct-pal.del{outline:3px dashed #f87171;outline-offset:2px;border-radius:16px;background:rgba(248,113,113,.12)}
+@media (min-width:980px) and (min-height:560px){
+  #app:has(.ct-game){max-width:1240px}
+  .ct-game{display:grid;grid-template-columns:var(--ct-bs,420px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"head head" "board ctl" "board prog";gap:10px 22px}
+  .ct-head{grid-area:head}
+  .ct-boardwrap{grid-area:board;align-self:start}
+  .ct-ctl{grid-area:ctl}
+  .ct-prog{grid-area:prog;min-height:0}
+  .ct-ctl .ct-pal{justify-content:flex-start}
+  .ct-ctl .row{justify-content:flex-start!important}
+  .ct-ctl .ct-p{min-width:76px;min-height:60px;font-size:.8rem}
+  .ct-ctl .ct-p span{font-size:1.5rem}
+  .ct-b.ct-F,.ct-b.ct-L,.ct-b.ct-R{width:68px;height:62px;font-size:.7rem}
+  .ct-ico{font-size:1.6rem}
+}
