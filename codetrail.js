@@ -86,6 +86,7 @@ function codeView(startLevel){
   const cont=key=>{if(key==="root")return prog;const [id,part]=key.split(":"),b=find(prog,+id);return b&&b[part]};
   const setup=()=>{
     uid=1;token++;running=0;
+    const fo=document.getElementById("ct-finale");if(fo)fo.remove();
     prog=L().preset?fromDSL(L().preset):[];active="root";
     draw();msg((L().bug?"🐞 ":"🎯 ")+esc(L().goal));
   };
@@ -108,7 +109,7 @@ function codeView(startLevel){
     
     </div><div class="ct-boardwrap"><div class="ct-board" id="ct-board" style="--n:${N}" aria-label="Game board"></div>
     
-    <div id="ct-msg" aria-live="polite"></div></div><div class="ct-prog card" id="ct-prog"><b>Your program</b> <span class="muted ct-sub">${prog.length?"tap to remove, drag to move":"tap or drag a block to add it"}</span><div class="ct-c ${active==="root"?"act":""}" data-c="root">${listHTML(prog)}${active==="root"?"":'<button class="ct-add" type="button" data-c="root">＋ add here</button>'}</div></div>
+    <div id="ct-msg" aria-live="polite"></div></div><div class="ct-prog card" id="ct-prog"><b>Your program</b> <span class="muted ct-sub">${prog.length?"tap to remove, drag to move":"tap or drag a block to add it"}</span><div class="ct-c ${active==="root"?"act":""}" data-c="root">${listHTML(prog)}${active==="root"?"":'<button class="ct-add" type="button" data-c="root" aria-label="Add a block here">＋</button>'}</div></div>
     <div class="ct-ctl"><div class="ct-pal" id="ct-pal">${lv.tools.map(t=>({F:["F","⬆️","Move"],L:["L","↶","Left"],R:["R","↷","Right"],rep:["rep","🔁","Repeat"],if:["if","❓","If wall"]}[t])).map(([k,e,l])=>`<button type="button" class="ct-p" data-add="${k}"><span>${e}</span>${l}</button>`).join("")}</div>
     <div class="row" style="justify-content:center"><button class="big teal ct-run" id="ct-run" type="button">▶ Run</button><button class="ghost" id="ct-reset" type="button">↺ Reset</button><button class="ghost" id="ct-clear" type="button">🧹 Clear</button><button class="ghost" id="ct-hint" type="button">💡 Hint</button></div>
     </div></div>`;
@@ -309,6 +310,23 @@ function codeView(startLevel){
     };
     step();
   }
+  /* finish line: shown when the last level is solved */
+  function finale(){
+    if(!$("#ct-board")||document.getElementById("ct-finale"))return;
+    const total=LEVELS.reduce((s,_,i)=>s+(d.code.stars[i]||0),0),max=LEVELS.length*3;
+    let bonus=0;
+    if(!d.code.finale){d.code.finale=1;bonus=3;d.stars+=bonus;save();try{A().chrome()}catch(e){}document.body.classList.add("no-top");if(window.GTLog)window.GTLog.add("code_complete",total+" stars")}
+    const o=document.createElement("div");o.className="overlay";o.id="ct-finale";o.setAttribute("role","dialog");o.setAttribute("aria-label","Code Trail complete");
+    o.innerHTML=`<div class="modal"><div class="em">🏆</div><h2>Code Trail complete!</h2><p>You solved all ${LEVELS.length} puzzles. You used sequences, loops, if decisions and debugging!</p><p><b>${total} of ${max} stars</b>${total<max?". Replay a level to collect the rest!":". A perfect trail!"}${bonus?` <b>+${bonus} ⭐ bonus</b>`:""}</p><button class="big" id="ct-f-back" type="button">Back to Play 🎈</button><button class="ghost" id="ct-f-again" type="button" style="width:100%;margin-top:10px">Play again from level 1</button><button class="ghost" id="ct-f-close" type="button" style="width:100%;margin-top:10px">Stay on this level</button></div>`;
+    document.body.appendChild(o);
+    const close=()=>{const e=document.getElementById("ct-finale");if(e)e.remove()};
+    $("#ct-f-back").onclick=()=>{close();A().go("play")};
+    $("#ct-f-again").onclick=()=>{close();li=0;setup()};
+    $("#ct-f-close").onclick=close;
+    try{A().confetti()}catch(e){}
+    sfx("cue","done");
+    $("#ct-f-back").focus();
+  }
   function finish(res){
     const lv=L(),blocks=count(prog),par=count(fromDSL(lv.sol));
     $("#ct-run").disabled=false;
@@ -320,8 +338,9 @@ function codeView(startLevel){
       save();if(window.GTLog)window.GTLog.add("code_level",(li+1)+" "+stars+"stars");
       sfx("cue","done");
       const next=li<LEVELS.length-1;
-      msg(`<span>🎉 <b>Lantern${lv.lan.length===1?"":"s"} lit!</b> ${"⭐".repeat(stars)} ${blocks} block${blocks===1?"":"s"}${stars<3?` (can you do ${par}?)`:" (as few as it gets!)"}${bonus?` <b>+${bonus} ⭐</b>`:""}</span>${next?'<button class="ghost ct-nextb" id="ct-next" type="button">Next →</button>':" 🌟 All levels done!"}`,"ok");
+      msg(`<span>🎉 <b>Lantern${lv.lan.length===1?"":"s"} lit!</b> ${"⭐".repeat(stars)} ${blocks} block${blocks===1?"":"s"}${stars<3?` (can you do ${par}?)`:" (as few as it gets!)"}${bonus?` <b>+${bonus} ⭐</b>`:""}</span>${next?'<button class="ghost ct-nextb" id="ct-next" type="button">Next →</button>':""}`,"ok");
       const n=$("#ct-next");if(n)n.onclick=()=>{li++;setup()};
+      if(!next)setTimeout(finale,reduced()?0:900);
       const lvb=$(`.ct-lv[data-l="${li}"]`);if(lvb)lvb.classList.add("done");const nb=$(`.ct-lv[data-l="${li+1}"]`);if(nb)nb.disabled=false;
     }else if(res.fail==="bump"){
       msg("Oops, bumped into something! Check the glowing block. 🐞");
