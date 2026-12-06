@@ -108,7 +108,7 @@ function codeView(startLevel){
     
     </div><div class="ct-boardwrap"><div class="ct-board" id="ct-board" style="--n:${N}" aria-label="Game board"></div>
     
-    <div id="ct-msg" aria-live="polite"></div></div><div class="ct-prog card" id="ct-prog"><b>Your program</b> <span class="muted ct-sub">${prog.length?"tap a block to remove it":"tap a block below to add it"}</span><div class="ct-c ${active==="root"?"act":""}" data-c="root">${listHTML(prog)}${active==="root"?"":'<button class="ct-add" type="button" data-c="root">＋ add here</button>'}</div></div>
+    <div id="ct-msg" aria-live="polite"></div></div><div class="ct-prog card" id="ct-prog"><b>Your program</b> <span class="muted ct-sub">${prog.length?"tap to remove, drag to move":"tap or drag a block to add it"}</span><div class="ct-c ${active==="root"?"act":""}" data-c="root">${listHTML(prog)}${active==="root"?"":'<button class="ct-add" type="button" data-c="root">＋ add here</button>'}</div></div>
     <div class="ct-ctl"><div class="ct-pal" id="ct-pal">${lv.tools.map(t=>({F:["F","⬆️","Move"],L:["L","↶","Left"],R:["R","↷","Right"],rep:["rep","🔁","Repeat"],if:["if","❓","If wall"]}[t])).map(([k,e,l])=>`<button type="button" class="ct-p" data-add="${k}"><span>${e}</span>${l}</button>`).join("")}</div>
     <div class="row" style="justify-content:center"><button class="big teal ct-run" id="ct-run" type="button">▶ Run</button><button class="ghost" id="ct-reset" type="button">↺ Reset</button><button class="ghost" id="ct-clear" type="button">🧹 Clear</button><button class="ghost" id="ct-hint" type="button">💡 Hint</button></div>
     </div></div>`;
@@ -118,11 +118,20 @@ function codeView(startLevel){
     const g=$("#ct-game"),b=$("#ct-board");if(!g||!b)return;
     const vw=document.getElementById("view"),pb=parseFloat(getComputedStyle(vw).paddingBottom)||0;
     const top=g.getBoundingClientRect().top+window.scrollY;
-    const wrap=$(".ct-boardwrap",g),extra=wrap.offsetHeight-b.offsetHeight;
-    const fixed=$(".ct-head",g).offsetHeight+extra+$(".ct-ctl",g).offsetHeight+24;
-    const H=Math.max(Math.floor(window.innerHeight-top-pb),fixed+150+150);
+    const wide=getComputedStyle(g).display==="grid",head=$(".ct-head",g).offsetHeight;
+    let size,H;
+    if(wide){
+      H=Math.max(Math.floor(window.innerHeight-top-pb),head+380);
+      size=Math.floor(Math.max(240,Math.min(H-head-14,Math.floor(g.clientWidth*.52),640)));
+      g.style.setProperty("--ct-bs",size+"px");
+    }else{
+      const wrap=$(".ct-boardwrap",g),extra=wrap.offsetHeight-b.offsetHeight;
+      const fixed=head+extra+$(".ct-ctl",g).offsetHeight+24;
+      H=Math.max(Math.floor(window.innerHeight-top-pb),fixed+150+150);
+      size=Math.floor(Math.max(150,Math.min(g.clientWidth,440,H-fixed-150)));
+      g.style.removeProperty("--ct-bs");
+    }
     g.style.height=H+"px";
-    const size=Math.floor(Math.max(150,Math.min(g.clientWidth,440,H-fixed-150)));
     b.style.width=b.style.height=size+"px";
     b.style.fontSize=Math.max(14,size/L().N*.5)+"px";
   }
@@ -170,10 +179,107 @@ function codeView(startLevel){
       const dec=e.target.closest("[data-dec]");if(dec){const b=find(prog,+dec.dataset.dec);b.n=Math.max(1,b.n-1);redraw();return}
       const add=e.target.closest("[data-c]");if(add){active=add.dataset.c;redraw()}
     };
-    $("#ct-run").onclick=run;
+    $("#ct-run").onclick=run;dnd();
     $("#ct-reset").onclick=()=>{token++;running=0;resetBoard();msg("")};
     $("#ct-clear").onclick=()=>{if(running)return;prog=L().preset?fromDSL(L().preset):[];active="root";msg("");redraw()};
     $("#ct-hint").onclick=()=>msg("🎯 "+esc(L().goal)+"<br>💡 "+esc(L().hint));
+  }
+  /* drag and drop: palette -> program, reorder, into Repeat/If, drag onto the palette to delete. Taps still work. */
+  function dnd(){
+    v.onpointerdown=e=>{
+      if(running||(e.button&&e.button>0))return;
+      if(e.target.closest(".ct-n,.ct-x,.ct-lv,.ct-add"))return;
+      const pal=e.target.closest("#ct-pal .ct-p"),blk=e.target.closest("#ct-prog .ct-b");
+      const src=pal?{kind:"new",t:pal.dataset.add,el:pal}:blk?{kind:"move",id:+blk.dataset.id,el:blk}:null;
+      if(src)track(e,src);
+    };
+  }
+  function track(e0,src){
+    const touch=e0.pointerType==="touch",pid=e0.pointerId,x0=e0.clientX,y0=e0.clientY,hold=touch&&src.kind==="move";
+    let on=false,ghost=null,bar=null,tgt=null,timer=0,scroller=0,last=e0;
+    const tm=ev=>{if(on)ev.preventDefault()};
+    const stop=()=>{
+      clearTimeout(timer);clearInterval(scroller);
+      document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);
+      document.removeEventListener("pointercancel",cancel);document.removeEventListener("touchmove",tm);
+      if(ghost)ghost.remove();if(bar)bar.remove();ghost=bar=null;
+      document.body.classList.remove("ct-dragging");src.el.classList.remove("ct-lift");
+      const p=$("#ct-pal");if(p)p.classList.remove("del");
+    };
+    const begin=()=>{
+      on=true;ghost=src.el.cloneNode(true);ghost.classList.add("ct-ghost");ghost.classList.remove("run","ct-lift");ghost.removeAttribute("id");
+      ghost.style.width=Math.min(src.el.offsetWidth,300)+"px";document.body.appendChild(ghost);
+      bar=document.createElement("div");bar.className="ct-ins";bar.hidden=true;document.body.appendChild(bar);
+      src.el.classList.add("ct-lift");document.body.classList.add("ct-dragging");
+      try{if(navigator.vibrate)navigator.vibrate(12)}catch(_){}
+      scroller=setInterval(()=>{
+        const pr=$("#ct-prog");if(!pr||!on)return;
+        const r=pr.getBoundingClientRect(),y=last.clientY;let dy=0;
+        if(y>=r.top&&y<r.top+34)dy=-10;else if(y<=r.bottom&&y>r.bottom-34)dy=10;
+        if(dy&&pr.scrollHeight>pr.clientHeight){pr.scrollTop+=dy;tgt=hit(last.clientX,last.clientY,src);showBar(tgt)}
+      },30);
+    };
+    const showBar=t=>{
+      const pal=$("#ct-pal");if(pal)pal.classList.toggle("del",!!(t&&t.del));
+      if(!t||t.del){bar.hidden=true;return}
+      const c=t.c,kids=t.kids,idx=t.idx;let x,y,w=4,h;
+      const full=r=>r.width>c.clientWidth*.7;
+      if(kids.length){
+        if(idx<kids.length){const r=kids[idx].getBoundingClientRect();if(full(r)){x=r.left;y=r.top-5;w=r.width;h=4}else{x=r.left-5;y=r.top;h=r.height}}
+        else{const r=kids[kids.length-1].getBoundingClientRect();if(full(r)){x=r.left;y=r.bottom+1;w=r.width;h=4}else{x=r.right+2;y=r.top;h=r.height}}
+      }else{const r=c.getBoundingClientRect();x=r.left+8;y=r.top+6;h=Math.max(30,r.height-12)}
+      bar.hidden=false;bar.style.left=x+"px";bar.style.top=y+"px";bar.style.width=w+"px";bar.style.height=h+"px";
+    };
+    const update=ev=>{
+      ghost.style.left=(ev.clientX-ghost.offsetWidth/2)+"px";ghost.style.top=(ev.clientY-ghost.offsetHeight/2)+"px";
+      tgt=hit(ev.clientX,ev.clientY,src);showBar(tgt);
+    };
+    function mv(ev){
+      if(ev.pointerId!==pid)return;last=ev;
+      if(!on){
+        const dist=Math.hypot(ev.clientX-x0,ev.clientY-y0);
+        if(hold){if(dist>10)stop();return}
+        if(dist<7)return;
+        begin();
+      }
+      ev.preventDefault();update(ev);
+    }
+    function up(ev){
+      if(ev.pointerId!==pid)return;
+      const was=on,t=tgt;stop();
+      if(was){swallowClick=true;setTimeout(()=>{swallowClick=false},60);drop(src,t)}
+    }
+    function cancel(ev){if(ev.pointerId===pid)stop()}
+    document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",cancel);
+    if(hold){document.addEventListener("touchmove",tm,{passive:false});timer=setTimeout(()=>{begin();update(last)},380)}
+  }
+  function hit(x,y,src){
+    const els=document.elementsFromPoint(x,y);
+    if(src.kind==="move"&&els.some(n=>n.id==="ct-pal"||(n.closest&&n.closest("#ct-pal"))))return {del:true};
+    let c=null;
+    for(const n of els){const k=n.closest&&n.closest("#ct-prog .ct-c[data-c]");if(k){c=k;break}}
+    if(!c&&els.some(n=>n.id==="ct-prog"))c=$('#ct-prog > .ct-c[data-c="root"]');
+    if(!c)return null;
+    const key=c.dataset.c;
+    if(src.kind==="move"&&key!=="root"){const mine=find(prog,src.id);if(mine&&find([mine],+key.split(":")[0]))return null}
+    const kids=[...c.children].filter(n=>n.classList.contains("ct-b")&&!(src.kind==="move"&&+n.dataset.id===src.id));
+    let idx=kids.length;
+    for(let i=0;i<kids.length;i++){const r=kids[i].getBoundingClientRect();if(y<r.top||(y<=r.bottom&&x<r.left+r.width/2)){idx=i;break}}
+    return {key,idx,c,kids};
+  }
+  function drop(src,t){
+    if(!t||running)return;
+    if(t.del){removeBlock(prog,src.id);if(!cont(active))active="root";msg("");sfx("play","pad",330,null,.15,.04);redraw();return}
+    const list=cont(t.key);if(!list)return;
+    let blk;
+    if(src.kind==="new"){
+      if(count(prog)>=L().max){msg("That is all the blocks for this level. Try a Repeat! 🔁");return}
+      blk=mk(src.t);
+    }else{blk=find(prog,src.id);if(!blk)return;removeBlock(prog,src.id)}
+    list.splice(Math.min(t.idx,list.length),0,blk);
+    if(src.kind==="new")active=blk.t==="rep"?blk.id+":body":blk.t==="if"?blk.id+":then":t.key;
+    if(!cont(active))active="root";
+    msg("");sfx("play","harp",SOL[(count(prog)+1)%6],null,.2,.05);redraw();
   }
   function redraw(){const keepMsg=$("#ct-msg")?$("#ct-msg").innerHTML:"";draw();const m=$("#ct-msg");if(m)m.innerHTML=keepMsg}
   function resetBoard(){
@@ -230,6 +336,8 @@ function codeView(startLevel){
   dbg.setLevel=n=>{li=n;setup()};dbg.prog=()=>prog;dbg.level=()=>li;
 }
 const dbg={};
+let swallowClick=false;
+document.addEventListener("click",e=>{if(swallowClick){swallowClick=false;e.stopPropagation();e.preventDefault()}},true);
 function start(){
   const v=$("#view");if(!v)return;
   new MutationObserver(decorate).observe(v,{childList:true});decorate();
