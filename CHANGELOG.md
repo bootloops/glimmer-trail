@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Fixed
+- Map: quests open again (the map no longer re-places the pet on a loop)
+
+### Fixed
 - Map: scroll room for the quest titles that hang below the bottom (and above the top) lanterns
 
 ### Added

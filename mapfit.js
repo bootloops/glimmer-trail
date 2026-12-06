@@ -5,7 +5,7 @@
 "use strict";
 const A=()=>window.GT_API;
 const view=()=>document.getElementById("view");
-let lastGreet=0,greetT=0,raf=0,bound=false,saved=0;
+let lastGreet=0,greetT=0,raf=0,bound=false,saved=0,lastKey="";
 function el(tag,cls,id){const e=document.createElement(tag);if(cls)e.className=cls;if(id)e.id=id;return e}
 function repet(){try{if(window.GTPet&&window.GTPet.mapPet&&document.querySelector(".map-pet")&&A())window.GTPet.mapPet(A(),true)}catch(e){}}
 function fit(){
@@ -17,7 +17,6 @@ function fit(){
   const r=parseFloat(w.style.getPropertyValue("--wr"))||2/3;
   const Wd=Math.min(2600,Math.max(SW,Math.ceil((SH-padTop-padBot)*r))),Hd=Math.round(Wd/r),over=Wd>SW+1;
   w.style.width=Wd+"px";w.style.height=Hd+"px";w.style.aspectRatio="auto";w.style.maxWidth="none";w.style.flex="none";
-  w.style.margin=padTop+"px "+(over?"0":"auto")+" "+padBot+"px";
   let ot=1e9,ob=-1e9;const wr0=w.getBoundingClientRect();
   w.querySelectorAll(".island,.island *").forEach(n=>{const q=n.getBoundingClientRect();if(!q.width&&!q.height)return;ot=Math.min(ot,q.top);ob=Math.max(ob,q.bottom)});
   const topOver=ot<1e9?Math.max(0,Math.ceil(wr0.top-ot)):0,botOver=ob>-1e9?Math.max(0,Math.ceil(ob-wr0.bottom)):0;
@@ -32,7 +31,7 @@ function fit(){
   w.style.setProperty("--u",Math.max(.6,Math.min(1.2,Wd/480)).toFixed(3));
   st.classList.toggle("tight",Wd<320);
   try{if(window.GTWorld&&window.GTWorld.draw)window.GTWorld.draw()}catch(e){}
-  repet();
+  const key=[Wd,Hd,padTop,padBot,topOver,botOver,SW].join();if(key!==lastKey){lastKey=key;repet()}
 }
 function refit(){cancelAnimationFrame(raf);raf=requestAnimationFrame(fit)}
 function closeAll(v){
@@ -70,7 +69,7 @@ function organize(){
   const x=el("button","mv-x");x.type="button";x.setAttribute("aria-label","Close");x.textContent="✖";
   tp.appendChild(x);tp.appendChild(daily);
   v.appendChild(dock);v.appendChild(gp);v.appendChild(tp);
-  v.classList.add("mv-on");document.body.classList.add("mv-active");
+  lastKey="";v.classList.add("mv-on");document.body.classList.add("mv-active");
   dock.querySelector(".mv-glimbtn").onclick=()=>{if(gp.hidden)openPop(v,gp);else closeAll(v);clearTimeout(greetT)};
   dock.querySelector(".mv-trailbtn").onclick=()=>{if(tp.hidden)openPop(v,tp);else closeAll(v);clearTimeout(greetT)};
   x.onclick=()=>closeAll(v);
