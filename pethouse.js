@@ -14,6 +14,9 @@ const reduced=()=>document.body.classList.contains("reduce")||(window.matchMedia
 const WALLC={wall_sky:"#bfe6ff",wall_sun:"#ffe9a8",wall_pink:"#ffd1e6",wall_meadow:"#c9efc0",wall_night:"#2b2559"};
 const FLOORC={floor_wood:"#c8956a",floor_grass:"#7ccf6a",floor_rug:"#e8798a",floor_cloud:"#f4f8ff"};
 const N=3;
+const V=(k,d,c)=>{try{return window.GTVoice?window.GTVoice.line(k,c||{},d):d}catch(e){return d}};
+const SH=()=>window.GTSeasonHouse;
+const deco=(k,l)=>{try{return SH()&&SH().areas?SH().areas(k,l):l}catch(e){return l}};
 
 /* ---------- backdrops (400 x 300, drawn here) ---------- */
 const grad=(id,a,b)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -32,10 +35,10 @@ const AREAS={
  in:[
   {k:"play",n:"🧸 Playroom",svg:SVGS.play,props:[{e:"🧸",l:"Toys",x:.2,b:18,act:"play"},{e:"📚",l:"Stories",x:.5,b:18,act:"read"},{e:"🛏️",l:"Nap",x:.8,b:17,act:"nap"}]},
   {k:"home",n:"🏠 Home",svg:null,props:[{html:WARDROBE,l:"Closet",x:.3,b:15,act:"closet",cls:"pm-closet hot"}]},
-  {k:"kitchen",n:"🍎 Kitchen",svg:SVGS.kitchen,props:[{e:"🍎",l:"Snacks",x:.2,b:18,act:"feed"},{e:"🛁",l:"Bath",x:.5,b:17,act:"wash"},{e:"🚪",l:"Outside",x:.83,b:16,act:"out",cls:"hot"}]}
+  {k:"kitchen",n:"🍎 Kitchen",svg:SVGS.kitchen,props:[{e:"🍎",l:"Snacks",x:.2,b:18,act:"feed"},{e:"🛁",l:"Bath",x:.5,b:17,act:"wash"},{e:"🚪",l:"Outside",x:.83,b:16,act:"out",cls:"hot door"}]}
  ],
  out:[
-  {k:"yard",n:"🌻 Yard",svg:SVGS.yard,props:[{e:"🚪",l:"Home",x:.13,b:20,act:"in",cls:"hot"},{e:"🌻",l:"Flowers",x:.46,b:18,act:"flowers"},{e:"🛍️",l:"Shop",x:.8,b:18,act:"store"}]},
+  {k:"yard",n:"🌻 Yard",svg:SVGS.yard,props:[{e:"🚪",l:"Home",x:.13,b:20,act:"in",cls:"hot door"},{e:"🌻",l:"Flowers",x:.46,b:18,act:"flowers"},{e:"🛍️",l:"Shop",x:.8,b:18,act:"store"}]},
   {k:"park",n:"🌳 Park",svg:SVGS.park,props:[{e:"🌳",l:"Shade",x:.2,b:22,act:"shade",cls:"big"},{e:"⚽",l:"Kick",x:.55,b:15,act:"ball"},{e:"🦋",l:"Chase",x:.82,top:24,act:"fly",cls:"float"}]},
   {k:"pond",n:"🦆 Pond",svg:SVGS.pond,props:[{e:"🦆",l:"Ducks",x:.32,b:26,act:"duck"},{e:"🐸",l:"Frog",x:.66,b:20,act:"frog"},{e:"🌈",l:"Rainbow",x:.5,top:6,act:"rainbow",cls:"float"}]}
  ]
@@ -56,7 +59,7 @@ const FX={read:["📖","✨"],flowers:["🌼","💛","🌸"],shade:["🍃","🍃
 
 /* ---------- state ---------- */
 const S={place:"in",pf:{in:1.5,out:.32},cam:{in:null,out:null},tok:0,last:Date.now()};
-let rm=null,stage=null,ro=null,swipe=null;
+let rm=null,stage=null,ro=null,swipe=null,DA=null;
 const W=()=>rm?rm.clientWidth:0;
 const camFor=pf=>Math.max(0,Math.min((N-1)*W(),pf*W()-W()/2));
 const area=()=>{const w=W()||1;return Math.max(0,Math.min(N-1,Math.round((S.cam[S.place]==null?camFor(S.pf[S.place]):S.cam[S.place])/w)))};
@@ -121,21 +124,22 @@ function switchPlace(to){
     if(!rm||!rm.isConnected)return;
     S.place=to;rm.classList.toggle("pm-outside",to==="out");
     S.pf[to]=to==="out"?.3:2.6;S.cam[to]=camFor(S.pf[to]);
-    stage.classList.toggle("pm-flip",to==="in");place();say(rnd(LINES[to]));tone(660);
+    stage.classList.toggle("pm-flip",to==="in");place();say(V(to,rnd(LINES[to])));tone(660);
     setTimeout(()=>{const f2=$(".pm-fade",rm);if(f2)f2.classList.remove("on")},120);
   },reduced()?0:420);
 }
 function act(p){
   const a=p.act;
+  try{if(SH()&&SH().act&&SH().act(a,{say,fx,hop,tone,rm,p}))return}catch(e){}
   if(a==="closet"){const c=$(".pm-closet",rm);if(c)c.classList.add("open");setTimeout(()=>{openMenu("closet");if(c)setTimeout(()=>c.classList.remove("open"),400)},reduced()?0:380);return}
   if(a==="store")return openMenu("store");
   if(a==="out"||a==="in")return switchPlace(a);
   if(a==="feed"||a==="play"||a==="wash"||a==="nap")return dockAct(a);
-  if(LINES[a]){say(rnd(LINES[a]));fx(FX[a]||["✨"]);hop();tone(520+Math.random()*180)}
+  if(LINES[a]){say(V(a,rnd(LINES[a])));fx(FX[a]||["✨"]);hop();tone(520+Math.random()*180)}
 }
 function onProp(btn){
-  const i=+btn.dataset.i,p=AREAS[S.place][i%N].props[+btn.dataset.j];if(!p)return;
-  const tx=i+p.x,side=S.pf[S.place]<=tx?-1:1;walkTo(tx+side*.11,()=>act(p));
+  const i=+btn.dataset.i,p=(DA||AREAS)[S.place][i%N].props[+btn.dataset.j];if(!p)return;
+  const tx=i+p.x,side=S.pf[S.place]<=tx?-1:1;walkTo(tx+side*(/door/.test(p.cls||"")?.2:.11),()=>act(p));
 }
 
 /* ---------- building ---------- */
@@ -153,7 +157,8 @@ function enhance(){
   rm=r;stage=st;
   const h=(G()&&G().P&&G().P().home)||{},w=WALLC[h.wall]||"#bfe6ff",f=FLOORC[h.floor]||"#c8956a";
   const mk=(cls,list)=>{const d=document.createElement("div");d.className="pm-world "+cls;d.innerHTML=worldHTML(list,w,f);return d};
-  const inW=mk("in",AREAS.in),outW=mk("out",AREAS.out);
+  DA={in:deco("in",AREAS.in),out:deco("out",AREAS.out)};
+  const inW=mk("in",DA.in),outW=mk("out",DA.out);
   const home=$(".pm-home",inW),props=$(".pm-prop",home);
   $$(":scope > .ph-bgwrap,:scope > .ph-top,:scope > .ph-left,:scope > .ph-right,:scope > .ph-juke",r).forEach(n=>home.insertBefore(n,props));
   r.prepend(inW,outW);
@@ -162,6 +167,7 @@ function enhance(){
   while(ui.firstChild)r.appendChild(ui.firstChild);
   const shop=$(".pm-shop",r);if(shop)shop.onclick=()=>openMenu("store");
   r.classList.add("pm-on");r.classList.toggle("pm-outside",S.place==="out");stage.classList.add("pm-on");
+  try{if(SH()&&SH().built)SH().built(r)}catch(e){}
   r.addEventListener("click",ev=>{
     const p=ev.target.closest(".pm-prop");if(p){S.last=Date.now();onProp(p);return}
     const a=ev.target.closest(".pm-arrow");if(a){S.last=Date.now();step(a.classList.contains("l")?-1:1);return}

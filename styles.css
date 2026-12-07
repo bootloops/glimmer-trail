@@ -941,3 +941,21 @@ html[data-theme="contrast"] .card,html[data-theme="contrast"] .chip,html[data-th
 @keyframes snFall{from{transform:translate3d(0,0,0) rotate(0)}to{transform:translate3d(var(--dx,0),112vh,0) rotate(360deg)}}
 body.reduce #sn-fall{display:none}
 @media (prefers-reduced-motion:reduce){#sn-fall{display:none}}
+
+/* ---------- Seasonal Pet House, bigger doors, whiter snow ---------- */
+#ph-room.ph-room .pm-prop.door .pm-pe{font-size:clamp(5.4rem,23cqw,12rem)}
+#ph-room.ph-room .pm-prop.nolabel .pm-pl{display:none}
+#ph-room.ph-room .pm-prop.nolabel .pm-pe{font-size:clamp(2rem,7.5cqw,4.6rem)}
+.ph-room.sn-snowy .pm-world.out .pm-bg{filter:saturate(.4) brightness(1.1)}
+.ph-room.sn-snowy .pm-world.out .pm-panel::after{content:"";position:absolute;left:0;right:0;bottom:0;height:48%;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.88) 28%,#fff)}
+.sn-garland{position:absolute;left:0;right:0;top:0;height:clamp(20px,5cqw,34px);display:flex;justify-content:space-around;pointer-events:none;z-index:1}
+.sn-garland::before{content:"";position:absolute;left:0;right:0;top:2px;height:2px;background:#2f7d3a}
+.sn-garland i{width:clamp(7px,1.8cqw,12px);height:clamp(10px,2.6cqw,17px);margin-top:4px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--bc);box-shadow:0 0 8px var(--bc);animation:snBulb 1.8s ease-in-out infinite;animation-delay:calc(var(--n)*.21s)}
+@keyframes snBulb{0%,100%{opacity:.45}50%{opacity:1}}
+body.reduce .sn-garland i{animation:none}
+@media (prefers-reduced-motion:reduce){.sn-garland i{animation:none}}
+html[data-theme="winter"]{--sn-body:radial-gradient(circle at 15% 0%,#f4f9ff 0%,#d9e8f8 45%,#d3ecdf 100%)}
+#sn-fall i{color:#fff;filter:drop-shadow(0 0 1.5px #4f7fb8) drop-shadow(0 0 3px rgba(255,255,255,.95))}
+#sn-fall b{display:block;font-weight:400}
+#sn-fall b.sh{animation:snShimmer 1.9s ease-in-out infinite}
+@keyframes snShimmer{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1.3);filter:drop-shadow(0 0 5px #fff)}}

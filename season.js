@@ -46,7 +46,7 @@ const CEL=[
  {id:"halloween",name:"Halloween",emoji:"🎃",greet:"Happy Halloween!",theme:"spooky",fx:"spooky",day:y=>new Date(y,9,31),lead:14,len:1,tail:1},
  {id:"valentines",name:"Valentine's Day",emoji:"💗",greet:"Happy Valentine's Day!",theme:"candy",fx:"hearts",day:y=>new Date(y,1,14),lead:7,len:1,tail:1}
 ];
-const FX={snow:["❄","❅","❆","✨"],hearts:["💗","💕","✨"],spooky:["🎃","🦇","👻"],lights:["✨","🪔","🎇"]};
+const FX={snow:["\u2022","\u2744\uFE0E","\u2022","\u2745\uFE0E","\u2746\uFE0E","\u2728"],hearts:["💗","💕","✨"],spooky:["🎃","🦇","👻"],lights:["✨","🪔","🎇"]};
 const THEMES=[
  {id:"classic",name:"Classic",emoji:"🌈"},
  {id:"winter",name:"Winter Holidays",emoji:"❄️"},
@@ -83,6 +83,12 @@ function info(){
   const main=now[0]||upcoming[0]||list[0]||null;
   return {today:t,list,next:upcoming[0]||null,on:now,main};
 }
+function season(){
+  const m=today().getMonth(),south=!!st().south;
+  let s=m===11||m<2?"winter":m<5?"spring":m<8?"summer":"autumn";
+  if(south)s={winter:"summer",summer:"winter",spring:"autumn",autumn:"spring"}[s];
+  return s;
+}
 function xmas(){
   const t=today(),y=t.getMonth()===11||t.getMonth()===0?(t.getMonth()===0?t.getFullYear()-1:t.getFullYear()):t.getFullYear();
   const d=new Date(y,11,25),n=diff(d,t);
@@ -104,10 +110,10 @@ function applyFall(){
   let el=$("#sn-fall");if(el)el.remove();
   if(!chars)return;
   el=document.createElement("div");el.id="sn-fall";el.setAttribute("aria-hidden","true");
-  const n=window.innerWidth<600?14:24;let h="";
+  const n=window.innerWidth<600?16:28;let h="";
   for(let i=0;i<n;i++){
-    const dur=9+Math.random()*9,sz=14+Math.random()*16;
-    h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;font-size:${sz.toFixed(0)}px;animation-duration:${dur.toFixed(1)}s;animation-delay:-${(Math.random()*dur).toFixed(1)}s;--dx:${Math.round((Math.random()-.5)*90)}px;opacity:${(.5+Math.random()*.4).toFixed(2)}">${chars[i%chars.length]}</i>`;
+    const ch=chars[i%chars.length],dot=ch==="\u2022",dur=9+Math.random()*9,sz=(dot?8:14)+Math.random()*(dot?10:16),sh=i%4===1;
+    h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;font-size:${sz.toFixed(0)}px;animation-duration:${dur.toFixed(1)}s;animation-delay:-${(Math.random()*dur).toFixed(1)}s;--dx:${Math.round((Math.random()-.5)*90)}px;opacity:${(.6+Math.random()*.4).toFixed(2)}"><b${sh?` class="sh" style="animation-delay:-${(Math.random()*2).toFixed(1)}s"`:""}>${ch}</b></i>`;
   }
   el.innerHTML=h;document.body.appendChild(el);
 }
@@ -147,6 +153,7 @@ function openSeasons(){
   <h3>Pick a look</h3>
   <div class="chips sn-chips" id="sn-themes"><button type="button" class="chip ${g==="auto"?"on":""}" data-th="auto">✨ Auto (follows the season)</button>${THEMES.map(t=>`<button type="button" class="chip ${g===t.id?"on":""}" data-th="${t.id}">${t.emoji} ${esc(t.name)}</button>`).join("")}</div>
   <div class="switch"><span>Falling snow and sparkles</span><button type="button" id="sn-snow" class="${snowOn()?"on":""}">${snowOn()?"On":"Off"}</button></div>
+  <div class="switch"><span>I live in the southern hemisphere</span><button type="button" id="sn-south" class="${st().south?"on":""}">${st().south?"Yes":"No"}</button></div>
   <h3>Celebrations to show</h3>
   <div class="chips sn-chips" id="sn-cels">${CEL.map(c=>`<button type="button" class="chip ${celOn(c.id)?"on":""}" data-c="${c.id}">${c.emoji} ${esc(c.name)}</button>`).join("")}</div>
   <button type="button" class="big" id="sn-done">Done</button></div>`;
@@ -154,6 +161,7 @@ function openSeasons(){
   $$("#sn-themes .chip").forEach(b=>b.onclick=()=>{put("theme",b.dataset.th);applyTheme();$$("#sn-themes .chip").forEach(x=>x.classList.toggle("on",x===b))});
   $("#sn-snow").onclick=e=>{const v=!snowOn();put("snow",v);e.target.classList.toggle("on",v);e.target.textContent=v?"On":"Off";applyFall()};
   $$("#sn-cels .chip").forEach(b=>b.onclick=()=>{const s=st();s.cel=s.cel||{};s.cel[b.dataset.c]=!celOn(b.dataset.c);try{A().save()}catch(e){}b.classList.toggle("on",celOn(b.dataset.c));refresh();$$(".sn-lines").forEach(l=>l.innerHTML=lines().map(x=>`<p>${esc(x)}</p>`).join(""))});
+  $("#sn-south").onclick=e=>{const v=!st().south;put("south",v);e.target.classList.toggle("on",v);e.target.textContent=v?"Yes":"No";refresh()};
   $("#sn-done").onclick=closeSeasons;
 }
 
@@ -167,6 +175,6 @@ function start(){
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
   window.addEventListener("resize",()=>{fallKey="";applyFall()});
 }
-window.GTSeason={today,info,xmas,celebrations:CEL,themes:THEMES,theme:themeNow,refresh,open:openSeasons,setDate:s=>{try{if(s)sessionStorage.setItem("gt.date",s);else sessionStorage.removeItem("gt.date")}catch(e){}refresh()}};
+window.GTSeason={season,today,info,xmas,celebrations:CEL,themes:THEMES,theme:themeNow,refresh,open:openSeasons,setDate:s=>{try{if(s)sessionStorage.setItem("gt.date",s);else sessionStorage.removeItem("gt.date")}catch(e){}refresh()}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
