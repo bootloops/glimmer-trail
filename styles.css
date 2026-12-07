@@ -1018,3 +1018,9 @@ html[data-theme="winter"]{--sn-body:radial-gradient(circle at 15% 0%,#f4f9ff 0%,
 .tr-stars{font-size:1.4rem;letter-spacing:2px;min-height:1.6em}
 .tr-wrap{position:relative;width:min(100%,380px,max(220px,calc((100dvh - 430px)*.714)));aspect-ratio:100/140;margin:6px auto;border:3px solid var(--line);border-radius:var(--r);background:#fff;overflow:hidden;box-shadow:var(--shadow)}
 .tr-wrap canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+
+/* ---------- Trace & Write: course buttons, more numbers, wide numbers ---------- */
+.tr-course{margin:6px 0 4px}
+.tr-course .big{margin-top:0}
+.tr-key.wide{font-size:1.45rem}
+.tr-wrap{width:min(100%,calc(var(--tw,100)*3.8px),max(calc(var(--tw,100)*2.2px),calc((100dvh - 430px)*var(--tw,100)/140)))}
