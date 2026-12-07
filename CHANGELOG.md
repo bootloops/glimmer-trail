@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Fixed
+- Phones: the top bar (sound button) and bottom bar no longer run off the right edge, and the page no longer scrolls sideways
+
+### Fixed
 - Pet House: the long brown line under the Christmas tree and the shade tree is gone (the trees were picking up the orange button style)
 
 ### Added
