@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Pet House: Shop button in the room; quest results are read aloud when Read aloud is on
+
+### Added
 - Link preview: shared links show a Glimmer Trail picture card; PNG app icons for phones
 
 ### Added

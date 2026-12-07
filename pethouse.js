@@ -158,8 +158,9 @@ function enhance(){
   $$(":scope > .ph-bgwrap,:scope > .ph-top,:scope > .ph-left,:scope > .ph-right,:scope > .ph-juke",r).forEach(n=>home.insertBefore(n,props));
   r.prepend(inW,outW);
   const ui=document.createElement("div");
-  ui.innerHTML='<button type="button" class="pm-arrow l" hidden><span class="pm-ae"></span><span aria-hidden="true">◀</span></button><button type="button" class="pm-arrow r" hidden><span class="pm-ae"></span><span aria-hidden="true">▶</span></button><div class="pm-area" aria-live="polite"></div><div class="pm-fade"></div>';
+  ui.innerHTML='<button type="button" class="pm-arrow l" hidden><span class="pm-ae"></span><span aria-hidden="true">◀</span></button><button type="button" class="pm-arrow r" hidden><span class="pm-ae"></span><span aria-hidden="true">▶</span></button><button type="button" class="pm-shop" aria-label="Open the store">🛍️ Shop</button><div class="pm-area" aria-live="polite"></div><div class="pm-fade"></div>';
   while(ui.firstChild)r.appendChild(ui.firstChild);
+  const shop=$(".pm-shop",r);if(shop)shop.onclick=()=>openMenu("store");
   r.classList.add("pm-on");r.classList.toggle("pm-outside",S.place==="out");stage.classList.add("pm-on");
   r.addEventListener("click",ev=>{
     const p=ev.target.closest(".pm-prop");if(p){S.last=Date.now();onProp(p);return}

@@ -893,3 +893,7 @@ body.gd-sleep #glim-fly::after{content:"💤";position:absolute;right:-6px;top:-
 @keyframes gdUp{from{opacity:0;transform:translate(-50%,16px)}}
 @keyframes gdPulse{50%{transform:scale(1.04)}}
 @keyframes gdZ{50%{transform:translateY(-4px);opacity:.5}}
+
+/* ---------- Pet House: Shop button ---------- */
+.pm-shop{position:absolute;right:12px;top:10px;z-index:6;min-height:44px;padding:6px 14px;border:3px solid var(--line);border-radius:999px;background:var(--card);font-weight:900;box-shadow:var(--shadow)}
+.pm-shop:active{transform:translateY(2px)}
