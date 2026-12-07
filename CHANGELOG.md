@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Code Trail: ten new levels, a Repeat until wall block, and the Code Lab for free play (unlocked with a prize after level 10)
+
+### Added
 - Link preview: shared links show a Glimmer Trail picture card; PNG app icons for phones
 
 ### Added
