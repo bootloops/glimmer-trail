@@ -4,6 +4,7 @@
    - Warm-up shapes come first, in the order hands learn them: down, across, circle, cross, slide, square, triangle, zigzag, wave, hills.
    - Pick a letter from the groups handwriting teachers use (straight lines first), or run the whole alphabet A to Z, or count 0 to 20 in order.
    - "My name" traces the letters of a name one after another. Each letter comes with a picture word and each number with things to count.
+   - When a character is finished, a Next button floats over the bottom of the board, so the page never grows or scrolls.
    Finishing a new character gives a sticker. The first finish each day gives +1 star. Saved in d.trace (what is done, the last name, nothing else).
    The Trace tile shows on the Play tab for Seedlings and Sprouts (Explorers when "Show all games" is on). Loaded after snowday.js. */
 (function(){
@@ -144,8 +145,7 @@ function trace(ch){
   <div class="tr-wrap" style="--tw:${UW};aspect-ratio:${UW}/140"><canvas id="tr-cv" role="img" aria-label="Trace the ${pre?pre.n.toLowerCase()+" shape":num?"number "+ch:"letter "+ch}"></canvas></div>
   <p class="center muted" id="tr-msg" aria-live="polite" style="min-height:1.6em;margin:2px 0">${pre?esc(pre.tip):"Start at the dot"+(multi?" with the number 1":"")+"."}</p>
   <div class="row" style="justify-content:center"><button class="ghost" id="tr-hear" type="button">🔊 Hear</button><button class="ghost" id="tr-show" type="button">👆 Show me</button><button class="ghost" id="tr-again" type="button">↺ Again</button></div>
-  <div class="row" style="justify-content:center;margin-top:8px"><button class="ghost" id="tr-all" type="button">${pre?"All warm-ups":nm?"My name":num?"All numbers":"All letters"}</button><button class="ghost" id="tr-next" type="button">Next ▶</button></div>
-  <div id="tr-win"></div>`;
+  <div class="row" style="justify-content:center;margin-top:8px"><button class="ghost" id="tr-all" type="button">${pre?"All warm-ups":nm?"My name":num?"All numbers":"All letters"}</button><button class="ghost" id="tr-next" type="button">Next ▶</button></div>`;
   $("#pb").onclick=()=>A().go("play");
   const cv=$("#tr-cv"),ctx=cv.getContext("2d");
   const msg=t=>{const e=$("#tr-msg");if(e)e.textContent=t};
@@ -206,8 +206,8 @@ function trace(ch){
     let extra="";const t=realDay();if(d.trace.star!==t){d.trace.star=t;d.stars=(d.stars||0)+1;extra=" +1 ⭐";try{A().chrome()}catch(e){}}
     save();try{if(window.GTLog)window.GTLog.add("trace",ch,{first})}catch(e){}
     msg(lastOfName?`You wrote the whole name: ${nm.name}! 🎉${extra}`:`You wrote it! ✨${first&&!nm?" A new sticker!":""}${extra}`);
-    const wn=$("#tr-win"),nx=nextOf(ch);
-    if(wn){wn.innerHTML=`<button class="big" id="tr-go" type="button">${nx?(nm?"Next letter ▶":"Next ▶"):"All done! 🎉"}</button>`;$("#tr-go").onclick=nextCh}
+    const wrap=$(".tr-wrap"),nx=nextOf(ch);
+    if(wrap){wrap.insertAdjacentHTML("beforeend",`<button class="big tr-float" id="tr-go" type="button">${nx?(nm?"Next letter ▶":"Next ▶"):"All done! 🎉"}</button>`);$("#tr-go").onclick=nextCh}
     say(lastOfName?`You wrote the whole name, ${nm.name.split("").join(" ")}!`:`You wrote it! ${label(ch)}`);
   }
   function nextCh(){
