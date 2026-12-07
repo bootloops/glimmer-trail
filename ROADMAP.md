@@ -35,3 +35,5 @@ Status as of December 2026. Small patches, one pull request at a time. `main` is
 ## Ideas to keep in mind
 - Keep the project portable: everything needed to continue lives in the repo (`NOTES.md`), and Ollama can be used locally for help
 - Keep it free and private: no accounts, no analytics, no ads
+- Dev-only AI helper (kept outside the app, never in the child UI): the local model drafts patch scripts in the anchored-Python style for a developer to review and apply through the normal PR flow.
+- Quest and Game Maker: the local model fills in fixed game templates (quiz, sort, order, memory match, true or false, word builder) as data. The app validates and safety-checks it, a grown-up approves it, and it appears on the map or in the Game Room. The model never writes code that runs in the app.

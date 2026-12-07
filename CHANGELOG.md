@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Make a story: choose Pages (Auto, 4 to 20), reading level and shorter or longer sentences; sentences grow with age (Seedlings 1 short sentence, Sprouts 1 to 2, Explorers 2 to 3)
+### Fixed
+- Make a story: stories were cut to 8 pages and pages of 220+ characters were dropped; the app now checks the page count and page lengths, asks once more if needed, and keeps the calm ending
+
 ### Fixed
 - Phones: the top bar (sound button) and bottom bar no longer run off the right edge, and the page no longer scrolls sideways
 

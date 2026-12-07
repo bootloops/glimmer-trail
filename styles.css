@@ -1087,3 +1087,10 @@ html,body{max-width:100%;overflow-x:clip}
   .pills{gap:5px}
   .pill{padding:5px 8px;font-size:.86rem}
 }
+
+/* ---------- Story Maker choices (Grown-ups, Make a story) ---------- */
+.st-opts{margin:10px 0;text-align:left}
+.st-opts label{margin:8px 0 2px}
+.st-opts .chips{margin:4px 0;gap:8px}
+.st-opts .chip{min-height:44px;padding:6px 12px;font-size:.95rem}
+.st-sum{margin:6px 0 0;font-size:.9rem}

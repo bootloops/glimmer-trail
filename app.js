@@ -823,6 +823,7 @@ function makeAIStory(topic){
   const p=prof();if(!p)return;
   const ai=S.settings.ai||{};
   if(!ai.model){toast("Ask a grown-up to connect Ollama in Grown-ups first.");return}
+  if(window.GTStory&&window.GTStory.make)return window.GTStory.make(topic,{p,ai,fetch:ollamaFetch,open:openNookBook,clean:cleanScene,words:sceneWords,go,toast,view:$("#view")});
   const prompt=`Write a very short, gentle, original children's story for a child aged ${GT.BANDS[p.band].ages}. Topic: ${topic}. Use 6 very short pages, one simple sentence per page, and give each page a "scene" of 1 to 3 emoji that picture what happens on that page (animals, nature, objects, feelings only). Keep it kind, safe, hopeful, and free of violence, romance, scary events, brands, and adult themes. End with a calm, positive note. Return JSON only: {"title":"short title","pages":[{"text":"sentence","scene":"emoji"},{"text":"sentence","scene":"emoji"},{"text":"sentence","scene":"emoji"},{"text":"sentence","scene":"emoji"},{"text":"sentence","scene":"emoji"},{"text":"sentence","scene":"emoji"}]}`;
   const v=$("#view");v.innerHTML=`<div class="qbar"><button class="qbtn" id="pb" aria-label="Back">←</button><h2 style="margin:0;flex:1">Making a story…</h2></div><div class="card center"><div style="font-size:4rem">✨</div><p class="muted">Glim is writing a little story. This can take a minute.</p></div>`;
   $("#pb").onclick=()=>go("nook");
