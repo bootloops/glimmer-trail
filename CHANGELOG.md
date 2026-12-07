@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Pet House: closet in the scene with big picture tiles, a wider world (Playroom, Home, Kitchen), and Yard, Park and Pond outside
+
 ### Fixed
 - Glim chat: messages no longer squeezed into a tiny square; roomier panel
 
