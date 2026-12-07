@@ -2,6 +2,14 @@
 
 ## Unreleased
 ### Added
+- Winter Pet House: snowy yard, snowman, snowflakes and a frozen pond; Christmas tree with string lights and a countdown, three presents on Christmas Day, a menorah for Hanukkah, a kinara for Kwanzaa and New Year fireworks
+- The pet has many more things to say, shaped by the time of day, the season and the celebration
+- Southern-hemisphere switch in the Looks window
+### Changed
+- Pet House room now fills the screen; the Outside and Home doors are pet-sized
+- Falling snow is white with a soft glow and some flakes shimmer
+
+### Added
 - Seasons and looks: a celebration countdown pill, themes (Auto follows the season, plus Winter Holidays, Ocean, Forest, Candy, Spooky, Festival of Lights and High contrast), and falling snow or sparkles that can be turned off
 
 ### Changed

@@ -29,6 +29,8 @@ Everything lives in the repo root. Scripts are plain `<script>` files loaded by 
 | `mapdata.js`, `worldmap.js`, `mapfit.js` | Lantern layout, world map, fit-to-screen |
 | `grownups.js` | Grown-ups tabs |
 | `season.js` | Seasons: celebration calendar, countdown pill, themes, falling snow (`window.GTSeason`). Test a day with `?date=2026-12-25` |
+| `seasonhouse.js` | Seasonal Pet House: winter yard, tree, presents, menorah, kinara, New Year. Hooks into `pethouse.js` (`areas`, `built`, `act`). Presents saved in `d.seasonal` |
+| `petvoice.js` | Pet vocabulary by time of day, season and celebration (`GTVoice.line`). `pet.js` and `pethouse.js` call it and fall back to their own lines |
 | `glim.js`, `glimguide.js` | Glim companion and guided tours |
 | `jukebox.js`, `song.js`, `audio.js` | Music box, Song Studio, sounds (`window.GTAudio`) |
 | `readchoices.js` | Reads situations and answers aloud, one at a time |

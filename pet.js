@@ -5,6 +5,7 @@
 "use strict";
 const A=()=>window.GT_API;
 const now=()=>Date.now();
+const V=(k,d,c)=>{try{return window.GTVoice?window.GTVoice.line(k,c||{},d):d}catch(e){return d}};
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 
 const ITEMS=[
@@ -77,7 +78,7 @@ const stage=p=>p.days.length<3?{n:"Baby",s:.8}:p.days.length<10?{n:"Young",s:1}:
 const pips=v=>"●".repeat(Math.round(v/20))+"○".repeat(5-Math.round(v/20));
 function needMsg(p,name){
   const lows=[["tum",`My tummy is a little rumbly. Snack time, ${name}?`],["fun",`Want to play with me, ${name}?`],["cln",`A bubble bath would feel so nice!`],["rst",`I'm a little sleepy. Maybe a nap?`]].filter(x=>level(p,x[0])<60).sort((x,y)=>level(p,x[0])-level(p,y[0]));
-  return lows.length?lows[0][1]:`Hi ${name}! I'm so happy you're here! 💛`;
+  return lows.length?lows[0][1]:V("hello",`Hi ${name}! I'm so happy you're here! 💛`,{name});
 }
 
 function view(root,a,sub){
@@ -107,8 +108,8 @@ function view(root,a,sub){
     const H=Math.max(430,window.innerHeight-top-navH-26);
     wrap.style.height=H+"px";
     const used=[".ph-bar",".ph-meters-row",".ph-bubble",".ph-dock"].reduce((s,q)=>{const e=a.$(q,wrap);return s+(e?e.offsetHeight:0)},0)+4*8;
-    const w=Math.max(220,Math.min(box.clientWidth,560,(H-used)*4/3));
-    room.style.width=w+"px";room.style.height=(w*3/4)+"px";room.style.setProperty("--u",String(Math.min(1.4,w/368)));
+    const w=Math.max(220,box.clientWidth),h=Math.max(260,H-used);
+    room.style.width=w+"px";room.style.height=h+"px";room.style.setProperty("--u",String(Math.min(1.8,w/368)));
   }
   window.__phFit=fit;
   if(!window.__phFitBound){window.__phFitBound=1;window.addEventListener("resize",()=>{if(window.__phFit)window.__phFit()})}
@@ -155,7 +156,7 @@ function view(root,a,sub){
     const jb=a.$("#ph-juke");if(jb)jb.onclick=()=>{if(busy||play)return;if(window.GTJuke)window.GTJuke.open(jctx())};
     el.onclick=()=>{
       if(busy)return;anim("ph-love");fx(["💛","💗","💛"]);
-      if(!lastLove||now()-lastLove>8000){lastLove=now();const x=cared(1);say(`${a.prof().name}, I love you! 💛${x}`)}
+      if(!lastLove||now()-lastLove>8000){lastLove=now();const x=cared(1);say(V("love",`${a.prof().name}, I love you! 💛${x}`,{x}))}
       a.tone(520,.25,.08);
     };
   }
@@ -173,7 +174,7 @@ function view(root,a,sub){
     a.$(".ph-back",d).onclick=showDock;
     a.$$(".ph-it",d).forEach(b=>b.onclick=()=>{
       if(busy)return;const it=BY[b.dataset.id];
-      if(kind==="food"){p.t.tum=now();anim("ph-eat");fx([it.e,it.e,"💛"]);const x=cared(it.b);say(`Yum, yum! ${it.e} Thank you, ${a.prof().name}!${x}`)}
+      if(kind==="food"){p.t.tum=now();anim("ph-eat");fx([it.e,it.e,"💛"]);const x=cared(it.b);say(V("feed",`Yum, yum! ${it.e} Thank you, ${a.prof().name}!${x}`,{it,x}))}
       else if(it.id==="t_music"&&window.GTJuke){window.GTJuke.open(jctx());return}
       else{startPlay(it);return}
       a.save();refreshMeters();a.tone(600,.3,.08);showDock();
@@ -194,7 +195,7 @@ function view(root,a,sub){
       const t=a.$("#ph-toy");
       if(!play||play.tok!==tok||!t||t.dataset.tok!==tok){clearInterval(iv);return}
       play.n++;p.t.fun=now();moveToy(false);
-      if(play.n%3===0){fx([it.e,"✨"]);say(a.pick(PLAYSAY));refreshMeters();a.save()}
+      if(play.n%3===0){fx([it.e,"✨"]);say(V("playing",a.pick(PLAYSAY)));refreshMeters();a.save()}
     },2200);
     play.iv=iv;
   }
@@ -209,7 +210,7 @@ function view(root,a,sub){
     p.t.fun=now();a.save();refreshMeters();
     if(window.GTLog)window.GTLog.add("pet_play",it.id,{secs});
     if(silent)return;
-    showDock();say(`That was so fun! Thank you for playing, ${a.prof().name}! 💛`);
+    showDock();say(V("playdone",`That was so fun! Thank you for playing, ${a.prof().name}! 💛`));
   }
   const TOYMODE={t_balloon:"float",t_kite:"float",t_teddy:"sit",t_puzzle:"sit",t_paint:"sit",t_music:"sit"};
   const PLAYSAY=["Wheee!","Catch it!","Again, again!","So much fun!","Look at me go!"];
@@ -231,16 +232,16 @@ function view(root,a,sub){
     t.style.left=left+"%";t.style.bottom=bottom+"%";
     if(st)st.style.marginLeft=Math.round((left-50)/100*room.clientWidth*.55)+"px";
     anim("ph-play",1100);
-    if(tap){fx([play.it.e,"✨"]);say(a.pick(PLAYSAY));a.tone(520+Math.random()*200,.2,.07)}
+    if(tap){fx([play.it.e,"✨"]);say(V("playing",a.pick(PLAYSAY)));a.tone(520+Math.random()*200,.2,.07)}
   }
   function act(k){
     if(busy||play)return;
     if(k==="feed")return tray("food");
     if(k==="play")return tray("toy");
-    if(k==="wash"){p.t.cln=now();anim("ph-wash");fx(["🫧","🫧","✨","🫧"]);const x=cared(1);say("All clean and sparkly!"+x);a.tone(700,.3,.08)}
+    if(k==="wash"){p.t.cln=now();anim("ph-wash");fx(["🫧","🫧","✨","🫧"]);const x=cared(1);say(V("wash","All clean and sparkly!"+x,{x}));a.tone(700,.3,.08)}
     if(k==="nap"){
-      busy=true;bindDock(true);p.t.rst=now();anim("ph-sleep",3600);fx(["💤","💤","💤"]);const x=cared(1);say("Zzz… sweet dreams."+x);
-      a.later(()=>{busy=false;showDock();say("Ahh, that was a good nap!")},3600);
+      busy=true;bindDock(true);p.t.rst=now();anim("ph-sleep",3600);fx(["💤","💤","💤"]);const x=cared(1);say(V("nap","Zzz… sweet dreams."+x,{x}));
+      a.later(()=>{busy=false;showDock();say(V("wake","Ahh, that was a good nap!"))},3600);
     }
   }
 
