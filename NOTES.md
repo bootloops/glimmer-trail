@@ -28,6 +28,7 @@ Everything lives in the repo root. Scripts are plain `<script>` files loaded by 
 | `aiitems.js` | Pet Store Workshop (optional local AI) |
 | `mapdata.js`, `worldmap.js`, `mapfit.js` | Lantern layout, world map, fit-to-screen |
 | `grownups.js` | Grown-ups tabs |
+| `season.js` | Seasons: celebration calendar, countdown pill, themes, falling snow (`window.GTSeason`). Test a day with `?date=2026-12-25` |
 | `glim.js`, `glimguide.js` | Glim companion and guided tours |
 | `jukebox.js`, `song.js`, `audio.js` | Music box, Song Studio, sounds (`window.GTAudio`) |
 | `readchoices.js` | Reads situations and answers aloud, one at a time |

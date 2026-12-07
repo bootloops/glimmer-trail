@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Seasons and looks: a celebration countdown pill, themes (Auto follows the season, plus Winter Holidays, Ocean, Forest, Candy, Spooky, Festival of Lights and High contrast), and falling snow or sparkles that can be turned off
+
 ### Changed
 - Pet House: the room fills the screen and the pet and things scale with it; the pet stands beside what you tap so labels and doors stay visible
 
