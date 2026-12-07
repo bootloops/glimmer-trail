@@ -1070,3 +1070,20 @@ html[data-theme="winter"]{--sn-body:radial-gradient(circle at 15% 0%,#f4f9ff 0%,
 .pm-prop.big{width:auto;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;font-size:inherit;font-weight:inherit;transition:none}
 .pm-prop.big:hover,.pm-prop.big:active,.pm-prop.big:focus-visible{box-shadow:none;transform:translateX(-50%)}
 .pm-prop.big:disabled{background:none;box-shadow:none;color:inherit}
+
+/* ---------- Small phones: keep the top bar and bottom bar inside the screen ---------- */
+html,body{max-width:100%;overflow-x:clip}
+#top{gap:8px}
+.who{min-width:0;flex:0 1 auto;overflow:hidden}
+.who>:not(.av){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pills{flex:none}
+.pills>*{flex:none}
+#nav{gap:4px;padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px))}
+.nbtn{flex:1 1 0;min-width:0;padding:0 2px;font-size:clamp(.6rem,2.5vw,.72rem);line-height:1.15;text-align:center;overflow-wrap:anywhere}
+@media (max-width:440px){
+  #top{padding-left:10px;padding-right:10px}
+  .who{gap:6px;padding:4px 10px 4px 5px}
+  .who .av{width:34px;height:34px;font-size:20px}
+  .pills{gap:5px}
+  .pill{padding:5px 8px;font-size:.86rem}
+}
