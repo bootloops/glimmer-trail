@@ -137,10 +137,10 @@ function update(){
 function queue(){clearTimeout(upT);upT=setTimeout(update,140)}
 function schedule(){
   clearTimeout(wanderT);
-  const c=cfg();if(c.mode==="off"||c.mode==="still"||reduced()||ctxMode()!=="free")return;
+  const c=cfg();if(c.mode==="off"||c.mode==="still"||reduced()||ctxMode()!=="free"||document.body.classList.contains("gd-sleep")||document.body.classList.contains("gd-on"))return;
   const r=c.mode==="play"?[8000,15000]:[26000,48000];
   wanderT=setTimeout(async()=>{
-    if(!panelOpen()&&!document.hidden&&!modalOpen()&&Date.now()-lastTouch>3000)await flit(c.mode==="play"?2+Math.floor(Math.random()*3):1+Math.floor(Math.random()*2));
+    if(!panelOpen()&&!document.hidden&&!modalOpen()&&!document.body.classList.contains("gd-sleep")&&!document.body.classList.contains("gd-on")&&Date.now()-lastTouch>3000)await flit(c.mode==="play"?2+Math.floor(Math.random()*3):1+Math.floor(Math.random()*2));
     schedule();
   },rr(r[0],r[1]));
 }

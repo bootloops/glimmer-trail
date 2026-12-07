@@ -856,3 +856,40 @@ body.reduce #glim-fly{transition:opacity .2s}
 .ph-modal.pm-kid [data-use] .pm-n{font-size:.8rem;line-height:1.1;font-weight:800}
 .ph-modal.pm-kid .pm-hint{font-weight:800;color:var(--muted);margin:0 0 6px}
 body.reduce .pm-fade,body.reduce .pm-dl,body.reduce .pm-dr{transition:none}
+
+/* ---------- Glim guide (tours, highlights, first-visit offer, sleeping) ---------- */
+#gd-root{display:none}
+#gd-root.on{display:block}
+#gd-root .gd-b{position:fixed;z-index:90;background:transparent;width:0;height:0}
+#gd-root.nohole .gd-b[data-s="t"]{background:rgba(43,37,89,.62)}
+#gd-ring{position:fixed;z-index:91;border-radius:18px;box-shadow:0 0 0 9999px rgba(43,37,89,.62),0 0 0 4px #ffd54a,0 0 26px 6px rgba(255,213,74,.9);animation:gdRing 1.4s ease-in-out infinite;transition:left .25s,top .25s,width .25s,height .25s}
+#gd-ring.gd-shake{animation:gdShake .35s}
+#gd-hand{position:fixed;z-index:92;font-size:2rem;line-height:1;pointer-events:none;animation:gdPoint .8s ease-in-out infinite}
+#gd-card{position:fixed;z-index:93;background:#fffdf5;border:3px solid var(--gold,#ffd54a);border-radius:22px;padding:12px 14px;box-shadow:0 14px 44px rgba(20,10,60,.4)}
+.gd-top{display:flex;gap:10px;align-items:flex-start}
+.gd-ava{display:block;width:46px;height:46px;flex:none}
+.gd-ava svg{display:block;width:100%;height:100%}
+#gd-text{margin:0;font-weight:800;font-size:1.05rem;line-height:1.3}
+.gd-dots{display:flex;gap:6px;justify-content:center;margin:8px 0 6px}
+.gd-dots i{width:10px;height:10px;border-radius:50%;background:var(--line,#eadfc9)}
+.gd-dots i.on{background:var(--teal-d,#14b8a6)}
+.gd-dots i.now{background:var(--gold,#ffd54a);transform:scale(1.3)}
+.gd-btns{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.gd-btns .ghost{min-height:42px;padding:4px 12px}
+.gd-btns .ghost[hidden]{display:none}
+.gd-next{width:auto;min-height:46px;margin:0;padding:6px 18px;font-size:1.05rem}
+.gd-next.soft{background:#e9e4f5;color:var(--ink,#3b2f55);box-shadow:none}
+#gd-offer{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(var(--navh,74px) + env(safe-area-inset-bottom,0px) + 14px);width:min(380px,calc(100vw - 20px));display:flex;gap:10px;align-items:flex-start;background:#fffdf5;border:3px solid var(--gold,#ffd54a);border-radius:22px;padding:10px 12px;box-shadow:0 12px 36px rgba(60,40,0,.3);animation:gdUp .4s ease-out}
+#gd-offer p{margin:2px 0 8px;font-weight:800}
+body.no-nav #gd-offer{bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+.gd-pulse{box-shadow:0 0 0 5px rgba(255,213,74,.75),0 0 26px rgba(255,213,74,.95)!important;border-radius:18px;animation:gdPulse 1.1s ease-in-out infinite}
+body.gd-on #glim-fly,body.gd-on #glim-say,body.gd-on #glim-panel{opacity:0!important;pointer-events:none!important}
+body.gd-sleep #glim-fly{opacity:.5;filter:grayscale(.35) drop-shadow(0 3px 7px rgba(255,200,60,.4))}
+body.gd-sleep #glim-fly *{animation:none!important}
+body.gd-sleep #glim-fly::after{content:"💤";position:absolute;right:-6px;top:-12px;font-size:1rem;animation:gdZ 2.4s ease-in-out infinite!important}
+@keyframes gdRing{50%{box-shadow:0 0 0 9999px rgba(43,37,89,.62),0 0 0 6px #ffd54a,0 0 34px 10px rgba(255,213,74,1)}}
+@keyframes gdShake{20%{transform:translateX(-6px)}60%{transform:translateX(6px)}}
+@keyframes gdPoint{50%{transform:translateY(8px)}}
+@keyframes gdUp{from{opacity:0;transform:translate(-50%,16px)}}
+@keyframes gdPulse{50%{transform:scale(1.04)}}
+@keyframes gdZ{50%{transform:translateY(-4px);opacity:.5}}
