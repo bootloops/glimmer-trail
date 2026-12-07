@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Puzzle Cube in the Game Room: a 3D 2x2 and 3x3 cube to turn, scramble (Easy, Medium, Hard) and solve, with Undo, Hint and Solve for me; stars for solving it yourself
+### Fixed
+- Cards in Story Nook and the Game Room: title and subtitle on their own lines, and card contents lined up at the top
+
 ### Fixed
 - Trace & Write: the Next button now floats over the finished board, so the page does not grow or need scrolling
 
