@@ -893,3 +893,10 @@ body.gd-sleep #glim-fly::after{content:"💤";position:absolute;right:-6px;top:-
 @keyframes gdUp{from{opacity:0;transform:translate(-50%,16px)}}
 @keyframes gdPulse{50%{transform:scale(1.04)}}
 @keyframes gdZ{50%{transform:translateY(-4px);opacity:.5}}
+
+/* ---------- Code Trail: more levels, Repeat-until block, Code Lab (free play) ---------- */
+.ct-labtools{display:flex;flex-direction:column;gap:6px;margin:6px 0 2px}
+.ct-labtools .row{justify-content:center;gap:6px}
+.ct-labtools .chip{min-height:38px;padding:4px 10px;font-size:.9rem;border-width:2px;border-radius:14px}
+.ct-board.edit .ct-cell{cursor:pointer}
+.ct-labtab{font-size:1rem}
