@@ -610,6 +610,7 @@ function complete(){
   $("#mapb").onclick=()=>go("map");
   const n=$("#nxt");if(n)n.onclick=()=>go("quest",nq.id);
   $("#again").onclick=()=>go("quest",q.id);
+  if(readOn()){const parts=["Lantern lit! You practiced "+q.skill+".",dailyMsg,regMsg].concat(fresh.map(f=>"New treasure: "+f.t+"."));speak(parts.filter(Boolean).join(" "))}
 }
 
 /* ---------- play ---------- */

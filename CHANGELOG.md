@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Pet House: Shop button in the room; quest results are read aloud when Read aloud is on
+
 ### Fixed
 - Tap the Beat now checks the real rhythm pattern and speed, so random or even tapping no longer passes
 
