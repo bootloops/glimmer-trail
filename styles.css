@@ -1024,3 +1024,14 @@ html[data-theme="winter"]{--sn-body:radial-gradient(circle at 15% 0%,#f4f9ff 0%,
 .tr-course .big{margin-top:0}
 .tr-key.wide{font-size:1.45rem}
 .tr-wrap{width:min(100%,calc(var(--tw,100)*3.8px),max(calc(var(--tw,100)*2.2px),calc((100dvh - 430px)*var(--tw,100)/140)))}
+
+/* ---------- Trace & Write: warm-ups and names ---------- */
+.tr-tabs{flex-wrap:wrap;overflow:visible}
+.tr-grid.pre{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));margin-top:10px}
+.tr-key.pre{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:1.7rem;min-height:78px}
+.tr-key.pre small{font-size:.78rem;font-weight:800}
+.tr-name{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tr-name span{min-width:36px;padding:2px 8px;text-align:center;font-weight:900;font-size:1.3rem;border-radius:12px;border:3px solid var(--line);background:var(--card)}
+.tr-name span.done{background:#eafff1;border-color:#9be6b4}
+.tr-name span.now{border-color:var(--purple);background:#f1eaff}
+.tr-namecard input{max-width:320px;text-align:center;font-size:1.4rem;font-weight:800}

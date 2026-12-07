@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Trace & Write: a Warm-up tab with ten lines and shapes (down, across, circle, cross, slide, square, triangle, zigzag, wave, hills), and a My name tab to trace the letters of a name
+
+### Added
 - Trace & Write: a Trace A to Z course, a Count 0 to 20 course, and a More numbers button for 10 to 20 and counting by tens
 ### Fixed
 - Snow fort: the picture to copy showed empty for Seedlings and Sprouts
