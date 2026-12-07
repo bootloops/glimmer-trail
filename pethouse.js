@@ -123,7 +123,7 @@ function switchPlace(to){
   setTimeout(()=>{
     if(!rm||!rm.isConnected)return;
     S.place=to;rm.classList.toggle("pm-outside",to==="out");
-    S.pf[to]=to==="out"?.3:2.6;S.cam[to]=camFor(S.pf[to]);
+    S.pf[to]=to==="out"?.36:2.6;S.cam[to]=camFor(S.pf[to]);
     stage.classList.toggle("pm-flip",to==="in");place();say(V(to,rnd(LINES[to])));tone(660);
     setTimeout(()=>{const f2=$(".pm-fade",rm);if(f2)f2.classList.remove("on")},120);
   },reduced()?0:420);
