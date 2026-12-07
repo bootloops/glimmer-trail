@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Link preview: shared links show a Glimmer Trail picture card; PNG app icons for phones
+
+### Added
 - Glim guide: highlighted tours and show-me-how flows for each screen, a first-visit tour offer, and gentle tips that stop and let Glim sleep when nobody is touching the screen
 
 ### Added
