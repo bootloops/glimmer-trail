@@ -1,20 +1,37 @@
 # Roadmap
 
+Status as of December 2026. Small patches, one pull request at a time. `main` is the source of truth.
+
+## Recently shipped
+- Pet House rooms (Playroom, Home, Kitchen), Yard, Park and Pond, an in-scene Closet and a Shop button
+- Glim companion, Glim guide tours and a "show me how" flow for each screen
+- Code Trail: levels 11 to 20, a Repeat until wall block, and the Code Lab free-play sandbox (unlocked after level 10)
+- Link preview card and PNG app icons for shared links and phone home screens
+- Tap the Beat now checks the real rhythm and speed
+- Quest results page is read aloud when Read aloud is on
+
 ## Now
-- Establish a stable GitHub baseline
-- Add changelog and roadmap
-- Re-add Story Nook and Make a Story without removing existing features
-- Add age-appropriate Play-tab games in small, tested patches
+- Fix the `audio.js` "AudioContext was not allowed to start" warning (start sound on the first tap)
+- Phone check of Code Trail, Code Lab and the Glim guide on small screens
+- Review the Game Room games (`games.js`, `games2.js`, `arena.js`) for any place a wrong answer still advances. The trail quests in `app.js` were reviewed; Tap the Beat was the only one with this bug
+- Delete old merged feature branches on GitHub
 
 ## Next
-- Add more Story Nook books for every age band
+- Tap the Beat: add a count-in so children know when to start tapping
+- More Code Trail levels and Code Lab sharing ideas (save more than one board)
+- More Story Nook books for every age band
 - Improve Make a Story with topic suggestions and grown-up review
-- Add Play games for ages 0–3, then 3–5, 6–8, and 9–11
-- Improve accessibility: dyslexia-friendly font, high-contrast mode,
-  and screen-reader announcements
+- Play games for ages 0 to 3, then 3 to 5, 6 to 8 and 9 to 11
+- Accessibility: dyslexia-friendly font, high-contrast mode, screen-reader announcements
+- Read-aloud for the Pet House Shop and other new screens
 
 ## Later
-- Add more quests and seasonal activities
+- More quests and seasonal activities
 - Expand the Calm Corner toolbox
-- Add printable grown-up activity ideas
-- Improve offline support and update flow
+- Printable grown-up activity ideas
+- Better offline support and a clear "new version available" update flow
+- A small automated smoke test that loads the app, opens each screen and checks for console errors
+
+## Ideas to keep in mind
+- Keep the project portable: everything needed to continue lives in the repo (`NOTES.md`), and Ollama can be used locally for help
+- Keep it free and private: no accounts, no analytics, no ads
