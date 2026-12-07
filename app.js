@@ -550,11 +550,14 @@ RUN.beat=()=>{
       times.forEach((t,i)=>later(()=>{dotsEl[i].classList.add("on");hit()},500+t));
       later(()=>{ready=true;dotsEl.forEach(x=>x.classList.remove("on"));$("#nd").textContent=`Your turn! Tap ${N} beats.`},500+times[times.length-1]+600)};
     const evaluate=()=>{
-      const u=(taps[N-1]-taps[0])/sum;let good=true;
-      for(let i=1;i<N;i++){const exp=gaps[i-1]*u,act=taps[i]-taps[i-1];if(Math.abs(act-exp)>0.45*exp+90)good=false}
       ready=false;
+      const expGaps=gaps.map(g=>g*unit),actGaps=[];
+      for(let i=1;i<N;i++)actGaps.push(taps[i]-taps[i-1]);
+      const tempo=actGaps.reduce((a,c)=>a+c,0)/sum;
+      let good=tempo>=unit*.55&&tempo<=unit*1.7,tooFast=tempo<unit*.55,tooSlow=tempo>unit*1.7;
+      for(let i=0;i<actGaps.length;i++){const exp=expGaps[i],act=actGaps[i];if(Math.abs(act-exp)>Math.max(140,exp*.3))good=false}
       if(good){if(!tries)ok++;$("#nd").className="nudge ok";$("#nd").textContent="You matched the rhythm! 🎉";chime("done");$("#go").hidden=false;$("#go").onclick=r===R-1?()=>{record("beat",ok/R);next()}:next}
-      else{tries++;D().brave++;save();$("#nd").className="nudge";$("#nd").textContent="Not yet! Listen again, then try 💪";later(listen,1300)}
+      else{tries++;D().brave++;save();$("#nd").className="nudge";$("#nd").textContent=tooFast?"A little too fast. Listen again and keep the same speed. 🐢":tooSlow?"A little too slow. Listen again and keep the same speed. 🐇":"Not yet! Listen again for the pattern, then try 💪";later(listen,1300)}
     };
     pad.onpointerdown=e=>{e.preventDefault();if(!ready)return;hit();taps.push(performance.now());clearTimeout(idle);
       if(taps.length>=N)evaluate();else idle=later(()=>{taps=[];$("#nd").textContent=`Take your time. Tap all ${N} beats, then I will check!`},3200)};

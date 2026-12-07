@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Tap the Beat now checks the real rhythm pattern and speed, so random or even tapping no longer passes
+
 ### Added
 - Code Trail: ten new levels, a Repeat until wall block, and the Code Lab for free play (unlocked with a prize after level 10)
 
