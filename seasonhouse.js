@@ -23,8 +23,25 @@ const PRIZES=[
  {id:"d_stocking",cat:"home",slot:"right",e:"🧦",n:"Stocking"},
  {id:"d_bell",cat:"home",slot:"top",e:"🔔",n:"Jingle bell"}
 ].map(p=>Object.assign({p:0,prize:true},p));
+const GEAR=[
+ {id:"w_polar",cat:"wear",slot:"head",e:"🐻‍❄️",n:"Polar bear hat",p:12},
+ {id:"w_icecrown",cat:"wear",slot:"head",e:"🧊",n:"Ice crown",p:15},
+ {id:"w_goggles",cat:"wear",slot:"face",e:"🥽",n:"Snow goggles",p:10},
+ {id:"d_sled",cat:"home",slot:"left",e:"🛷",n:"Sled",p:10},
+ {id:"d_skates",cat:"home",slot:"left",e:"⛸️",n:"Ice skates",p:12},
+ {id:"d_cocoa",cat:"home",slot:"right",e:"☕",n:"Hot cocoa",p:8},
+ {id:"d_fire",cat:"home",slot:"right",e:"🔥",n:"Cozy fire",p:14},
+ {id:"d_snowcloud",cat:"home",slot:"top",e:"🌨️",n:"Snow cloud",p:12}
+];
+const gearOpen=()=>{try{return S().season()==="winter"||S().info().list.some(i=>["christmas","hanukkah","kwanzaa","newyear"].includes(i.c.id))}catch(e){return false}};
+/* Winter gear is for sale in the Store while it is winter (or a winter celebration is on). Owned gear stays in the Closet all year. */
 function register(){
-  try{const g=G();if(!g||!g.ITEMS)return;PRIZES.forEach(p=>{if(!g.BY[p.id]){g.ITEMS.push(p);g.BY[p.id]=p}})}catch(e){}
+  try{
+    const g=G();if(!g||!g.ITEMS)return;
+    PRIZES.forEach(p=>{if(!g.BY[p.id]){g.ITEMS.push(p);g.BY[p.id]=p}});
+    const open=gearOpen();
+    GEAR.forEach(p=>{if(!g.BY[p.id]){g.ITEMS.push(p);g.BY[p.id]=p}g.BY[p.id].prize=!open});
+  }catch(e){}
 }
 const WEAR=["w_santa","w_scarf","w_snowcrown","w_antlers"],HOME=["d_snowman","d_stocking","d_bell"];
 
@@ -138,7 +155,7 @@ function act(a,c){
   if(a==="fireworks"){c.say("Boom, sparkle! Happy New Year! Let's get 1% better each day. 🎆");c.fx(["🎆","✨","🎇","⭐"]);c.hop();return true}
   if(a==="party"){c.say("It's a New Year party! 🎉 What is one small thing you'd like to get better at?");c.fx(["🎊","🎉","✨"]);c.hop();return true}
   const line=(k,d)=>{try{return window.GTVoice?window.GTVoice.line(k,{},d):d}catch(e){return d}};
-  if(a==="snowman"){c.say(rnd(["Let's build a snowman! Roll a big snowball, then a medium one, then a small one. ⛄","A snowman needs a carrot nose and two button eyes!","Snowmen melt when it gets warm, so say hello while he's here!"]));c.fx(["⛄","❄️","✨"]);c.hop();return true}
+  if(a==="snowman"){c.say(rnd(["Let's build a snowman! Roll a big snowball, then a medium one, then a small one. ⛄","A snowman needs a carrot nose and two button eyes!","Snowmen melt when it gets warm, so say hello while he's here!","Want to build one? Open Play, then Snow Day! ⛄"]));c.fx(["⛄","❄️","✨"]);c.hop();return true}
   if(a==="snowcatch"){c.say(rnd(["I caught a snowflake on my nose! Every snowflake has six sides. ❄️","Snowflakes are tiny ice crystals. Look at them fall!","Catch one! They melt very fast."]));c.fx(["❄️","❄️","✨"]);c.hop();return true}
   if(a==="ice"){c.say("The pond is frozen! Brrr. Never walk on ice without a grown-up. 🧊");c.fx(["🧊","❄️"]);c.hop();return true}
   return false;

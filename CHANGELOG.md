@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Snow Day on the Play tab in winter: build a snowman (stack snowballs biggest first, decorate, count the buttons) and a snow fort (copy the wall), with levels for each age group
+- Winter gear in the Pet House Store while it is winter: hats, goggles, a sled, skates, hot cocoa, a cozy fire and a snow cloud
+
 ### Fixed
 - Pet House: things take taps only where they are drawn (no big invisible box under the tree), names no longer hide behind doors and trees, the pet arrives beside the yard door
 - The seasons pill shows a flask while a test date is active
