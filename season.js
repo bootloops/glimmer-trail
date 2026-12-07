@@ -131,7 +131,7 @@ function paintPill(){
   let b=$("#sn-pill");const p=pillInfo();
   if(!b){b=document.createElement("button");b.type="button";b.id="sn-pill";b.className="pill sn-pill";b.onclick=openSeasons;pills.prepend(b)}
   else if(b.parentNode!==pills)pills.prepend(b);
-  b.textContent=p.txt;b.setAttribute("aria-label",p.label+". Tap for looks and celebrations.");b.title=p.label;
+  b.textContent=(testing()?"🧪 ":"")+p.txt;b.setAttribute("aria-label",p.label+". Tap for looks and celebrations.");b.title=p.label;
 }
 
 /* ---------- the looks and celebrations window ---------- */

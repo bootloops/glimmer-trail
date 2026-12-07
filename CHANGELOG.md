@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Pet House: things take taps only where they are drawn (no big invisible box under the tree), names no longer hide behind doors and trees, the pet arrives beside the yard door
+- The seasons pill shows a flask while a test date is active
+
 ### Added
 - Winter Pet House: snowy yard, snowman, snowflakes and a frozen pond; Christmas tree with string lights and a countdown, three presents on Christmas Day, a menorah for Hanukkah, a kinara for Kwanzaa and New Year fireworks
 - The pet has many more things to say, shaped by the time of day, the season and the celebration
