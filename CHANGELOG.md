@@ -2,6 +2,11 @@
 
 ## Unreleased
 ### Added
+- Trace & Write: a Trace A to Z course, a Count 0 to 20 course, and a More numbers button for 10 to 20 and counting by tens
+### Fixed
+- Snow fort: the picture to copy showed empty for Seedlings and Sprouts
+
+### Added
 - Trace & Write on the Play tab: trace the capital letters A to Z and the numbers 0 to 9 with a finger or mouse, with numbered start dots, a helper hand, picture words and things to count
 
 ### Added

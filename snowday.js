@@ -126,7 +126,7 @@ function fort(){
     if(b==="e")peekT=setTimeout(()=>{peek=false;if(!won)paint()},4000);
   }
   function miniHTML(){
-    return `<div class="sd-cols mini ${peek?"":"hide"}" aria-label="Picture to copy">${T[r].map(h=>`<div class="sd-c">${Array.from({length:h},()=>'<i class="sd-blk"></i>').join("")}${b==="s"?`<b>${h}</b>`:""}</div>`).join("")}</div>`;
+    return `<div class="sd-cols mini ${b!=="e"||peek?"":"hide"}" aria-label="Picture to copy">${T[r].map(h=>`<div class="sd-c">${Array.from({length:h},()=>'<i class="sd-blk"></i>').join("")}${b==="s"?`<b>${h}</b>`:""}</div>`).join("")}</div>`;
   }
   function paint(msg){
     const t=T[r];
@@ -152,7 +152,7 @@ function fort(){
     $("#sd-undo").onclick=()=>{
       let i=-1;for(let k=cur.length-1;k>=0;k--){if(cur[k]>t[k]){i=k;break}}
       if(i<0)for(let k=cur.length-1;k>=0;k--){if(cur[k]>0){i=k;break}}
-      if(i>=0&&!won){cur[i]--;paint("Taken off.")}
+      if(i>=0&&!won){cur[i]--;paint("Taken off.")}else if(!won)say("There is nothing to take off yet.")
     };
     const nx=$("#sd-nx");if(nx)nx.onclick=()=>{if(r<2){r++;start()}else{open("fort")}};
     if(msg&&!msg.startsWith("The fort is finished"))say(msg);
