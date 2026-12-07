@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Trace & Write on the Play tab: trace the capital letters A to Z and the numbers 0 to 9 with a finger or mouse, with numbered start dots, a helper hand, picture words and things to count
+
+### Added
 - Snow Day on the Play tab in winter: build a snowman (stack snowballs biggest first, decorate, count the buttons) and a snow fort (copy the wall), with levels for each age group
 - Winter gear in the Pet House Store while it is winter: hats, goggles, a sled, skates, hot cocoa, a cozy fire and a snow cloud
 

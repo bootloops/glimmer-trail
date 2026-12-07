@@ -32,6 +32,7 @@ Everything lives in the repo root. Scripts are plain `<script>` files loaded by 
 | `seasonhouse.js` | Seasonal Pet House: winter yard, tree, presents, menorah, kinara, New Year. Hooks into `pethouse.js` (`areas`, `built`, `act`). Presents saved in `d.seasonal` |
 | `petvoice.js` | Pet vocabulary by time of day, season and celebration (`GTVoice.line`). `pet.js` and `pethouse.js` call it and fall back to their own lines |
 | `snowday.js` | Snow Day: snowman and snow fort activities (Play tab tile in winter, `window.GTSnow`). Counts saved in `d.snow` |
+| `trace.js` | Trace & Write: trace A-Z and 0-9 (Play tab tile for Seedlings and Sprouts, `window.GTTrace`). Letter shapes are SVG paths in `GL`; progress saved in `d.trace` |
 | `glim.js`, `glimguide.js` | Glim companion and guided tours |
 | `jukebox.js`, `song.js`, `audio.js` | Music box, Song Studio, sounds (`window.GTAudio`) |
 | `readchoices.js` | Reads situations and answers aloud, one at a time |
