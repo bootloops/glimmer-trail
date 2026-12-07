@@ -1,0 +1,87 @@
+# Project notes
+
+Everything someone needs to continue Glimmer Trail without any history. Keep this file up to date when you add a file or a convention.
+
+## Principles
+- Free, private, offline-capable. No accounts, ads, analytics or links out.
+- Stars reward effort, never speed. Wrong answers must not advance a game.
+- Small, safe changes. One pull request at a time. `main` is the source of truth.
+- Plain JavaScript, HTML and CSS. No build step, no dependencies.
+
+## Files
+Everything lives in the repo root. Scripts are plain `<script>` files loaded by `index.html`, most wrapped in an `(function(){ "use strict"; ... })();` so names do not leak.
+
+| File | What it does |
+|---|---|
+| `index.html` | Page shell, loads every script and `styles.css`, link-preview tags |
+| `styles.css` | All styles |
+| `data.js` | Content: bands, regions, quests, scenarios, stories text, game data (`GT.*`) |
+| `app.js` | Core app: state and saving, routing, map, quest runtime, completion, Play, Journal, Garden, Grown-ups base |
+| `games.js`, `games2.js` | Game Room games (Word Builder, Freeze Fireflies, Glim's Trail, Letter Blast, Story Order, Garden Math, Rule Switch Sort, Mirror Match, Counting Trail) |
+| `playlab.js` | Play tab tiles and extra games |
+| `codetrail.js` | Code Trail (20 levels) and the Code Lab |
+| `arena.js` | Glow Arena (snake-style arena game) |
+| `pet.js` | Pet, store items, meters, `window.GTPet` |
+| `petworld.js`, `petbuddy.js` | Pet on the map and as a companion during quests |
+| `pethouse.js` | Pet House rooms, Closet, Shop button, outside areas, `window.GTRooms` |
+| `activity.js`, `rewards.js` | Activity log, daily prize chest |
+| `aiitems.js` | Pet Store Workshop (optional local AI) |
+| `mapdata.js`, `worldmap.js`, `mapfit.js` | Lantern layout, world map, fit-to-screen |
+| `grownups.js` | Grown-ups tabs |
+| `glim.js`, `glimguide.js` | Glim companion and guided tours |
+| `jukebox.js`, `song.js`, `audio.js` | Music box, Song Studio, sounds (`window.GTAudio`) |
+| `readchoices.js` | Reads situations and answers aloud, one at a time |
+| `sw.js` | Service worker. Caches the files in `CORE` |
+| `manifest.json`, `icon*.png`, `apple-touch-icon.png`, `og-image.png`, `icon.svg` | App and link-preview icons |
+| `map_bg.png` | Optional map picture |
+| `CHANGELOG.md`, `ROADMAP.md`, `README.md`, `NOTES.md` | Docs |
+
+If a file in this table is missing from the repo or not listed here, trust the repo and fix the table.
+
+## How the pieces talk
+- `window.GT_API` is the bridge other scripts use: `D()` (current explorer's data), `save()`, `esc()`, `band()`, `prof()`, `go(view)`, `chrome()`, `confetti()`, `S()` (settings).
+- Other globals: `window.GTPet` (pet), `window.GTAudio` (sounds), `window.GTLog` (activity log), `window.GTRooms` (Pet House), `window.GTCode` (Code Trail).
+- `GT` holds content data from `data.js`.
+- Age bands are `s` (Seedlings 3-5), `p` (Sprouts 6-8), `e` (Explorers 9-11). `T({s,p,e})` picks text by band.
+- Read aloud: `readOn()` is true when the setting is On, or Auto and the band is Seedlings. `speak(text)` reads text.
+- Scripts that add to a screen usually watch `#view` with a `MutationObserver` and decorate after the screen renders.
+
+## Where data is saved
+- Browser `localStorage`, key `glimmerTrail.v1`. Per explorer: stars, done quests, skill levels, pet, journal, doodles, treasures and more.
+- Code Trail: `d.code.stars[level]`, `d.code.lab` (Code Lab unlocked), `d.code.labd` (Lab board and program), `d.code.finale`.
+- Backups are the Export and Import buttons in Grown-ups. Never rename saved keys without a migration.
+
+## Making a change
+1. `git checkout main && git pull origin main`, then check `git log --oneline -3` shows the PR you just merged.
+2. Make a branch with a new name. Never reuse a branch name: `git branch -a` first, delete old ones.
+3. Change the smallest thing that works. Bump the cache name in `sw.js` (for example `glimmer-trail-v3.45` to `v3.46`) whenever a cached file changes.
+4. Add a line under `## Unreleased` in `CHANGELOG.md`.
+5. Push, open a PR, check it says "No conflicts", merge, then `git pull origin main` and delete the branch.
+6. Do not start the next change until the previous PR is merged. Patches that touch `sw.js`, `CHANGELOG.md` or the end of `styles.css` will conflict if they overlap.
+
+Patches have been delivered as Python scripts that edit files by matching exact text ("anchors") and stop without changing anything if an anchor is missing or found more than once. Keep that habit.
+
+## Testing
+- Serve locally: `python -m http.server 8000`, open on desktop and on a phone on the same network.
+- Hard-refresh after a change: the service worker serves cached files.
+- Check the browser console for errors on every screen you touched.
+- A game must not advance on a wrong answer. Test the wrong path, not only the right one.
+- Test on a small phone width (about 360 px) and a wide desktop.
+
+## Pitfalls we have already hit
+- Reusing a branch name makes `apply.sh` stop ("a branch named ... already exists").
+- Starting a PR from an old `main` gives merge conflicts in `sw.js`, `CHANGELOG.md` and `styles.css`. Always pull first.
+- A script check with `node --check` needs a file ending in `.js`.
+- Style changes made by script in a loop (map pet position) can retrigger themselves and freeze a screen. Guard against loops.
+- Rhythm and timing checks must compare against the real pattern, not the player's own average.
+- Overlays that need to float and dim the screen are styled by id (for example `#ct-finale`). Reuse the id.
+- Auto read-aloud is on only for Seedlings. If a child above that is not hearing results, set Read aloud to On.
+
+## Optional local AI (Ollama)
+- Grown-ups, Create tab: set the address (default `http://localhost:11434`), connect, pick a model.
+- Serve the site over a local web server and allow its origin with `OLLAMA_ORIGINS`.
+- Generated items are validated and shown to a grown-up first. Nothing goes to a child unreviewed.
+- Without a hosted AI, a small local model is enough to draft and to help continue the project.
+
+## Ideas parked
+See `ROADMAP.md`.

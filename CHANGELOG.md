@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Docs: README and ROADMAP rewritten, and a new NOTES.md (file map, conventions, pitfalls) so the project can be continued by anyone
+
 ### Added
 - Pet House: Shop button in the room; quest results are read aloud when Read aloud is on
 
