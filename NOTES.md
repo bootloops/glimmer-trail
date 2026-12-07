@@ -24,6 +24,7 @@ Everything lives in the repo root. Scripts are plain `<script>` files loaded by 
 | `pet.js` | Pet, store items, meters, `window.GTPet` |
 | `petworld.js`, `petbuddy.js` | Pet on the map and as a companion during quests |
 | `pethouse.js` | Pet House rooms, Closet, Shop button, outside areas, `window.GTRooms` |
+| `dollhouse.js` | Dollhouse: animated SVG cutaway of the Pet House (Rooms button, `window.GTDollhouse`). Room list `ROOMS` holds each room's place, index and spot; tapping one calls `GTRooms.switchPlace` and `GTRooms.walkTo`. Add a room by adding a `ROOMS` entry and an art function |
 | `activity.js`, `rewards.js` | Activity log, daily prize chest |
 | `aiitems.js` | Pet Store Workshop (optional local AI) |
 | `mapdata.js`, `worldmap.js`, `mapfit.js` | Lantern layout, world map, fit-to-screen |

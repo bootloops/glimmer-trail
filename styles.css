@@ -1094,3 +1094,95 @@ html,body{max-width:100%;overflow-x:clip}
 .st-opts .chips{margin:4px 0;gap:8px}
 .st-opts .chip{min-height:44px;padding:6px 12px;font-size:.95rem}
 .st-sum{margin:6px 0 0;font-size:.9rem}
+
+/* ---------- Dollhouse (animated cutaway of the Pet House) ---------- */
+.pm-dh{position:absolute;top:58px;right:10px;z-index:6;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border:3px solid var(--line);border-radius:999px;background:#fff;font-weight:900;box-shadow:var(--shadow)}
+.pm-dh:active{transform:translateY(2px)}
+.dh{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(59,47,85,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:dhFade .25s}
+.dh.out{opacity:0;transition:opacity .2s}
+.dh-card{position:relative;width:min(100%,860px);display:flex;flex-direction:column;align-items:center;gap:8px}
+.dh-pic{width:100%;display:flex;justify-content:center}
+.dh-svg{width:min(100%,calc((100dvh - 120px)*1.0667));height:auto;aspect-ratio:640/600;display:block;filter:drop-shadow(0 12px 28px rgba(0,0,0,.35));animation:dhPop .55s cubic-bezier(.2,1.4,.4,1);touch-action:manipulation}
+.dh-x{position:absolute;top:-12px;right:-4px;z-index:2;width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:var(--ink);color:#fff;font-size:1.2rem;font-weight:900;box-shadow:var(--shadow)}
+.dh-cap{margin:0;padding:6px 18px;border-radius:999px;background:#fff;font-weight:900;text-align:center;min-height:2.3em;box-shadow:var(--shadow)}
+.dh-t{font:900 24px ui-rounded,"Nunito","Segoe UI",system-ui,sans-serif;fill:#3b2f55}
+.dh-lab,.dh-hl{pointer-events:none}
+.dh-room{cursor:pointer;outline:none;transform-box:fill-box;transform-origin:50% 100%;transition:transform .18s}
+.dh-room:hover,.dh-room:focus-visible{transform:translateY(-4px) scale(1.012)}
+.dh-room:active{transform:scale(.985)}
+.dh-hl{opacity:0;transition:opacity .18s}
+.dh-room:hover .dh-hl,.dh-room:focus-visible .dh-hl{opacity:1}
+.dh-room.here .dh-hl{opacity:.95;animation:dhHere 1.8s ease-in-out infinite}
+.dh-pop{cursor:pointer;outline:none}
+.dh-pop:focus-visible .dh-jg{filter:drop-shadow(0 0 6px #8b5cf6)}
+.dh-jg,.dh-fx,.dh-startw,.dh-rays,.dh-smoke,.dh-petb,.dh-flag,.dh-ball,.dh-cur,.dh-hrt,.dh-fl,.dh-tree,.dh-rip,.dh-duck,.dh-bush,.dh-bag,.dh-dl,.dh-dr,.dh-bird path{transform-box:fill-box;transform-origin:50% 50%}
+.dh-pop.jig .dh-jg{animation:dhJig .8s ease-in-out}
+.dh-rays{animation:dhSpin 40s linear infinite}
+.dh-cloud.cloud1{animation:dhDrift 14s ease-in-out infinite alternate}
+.dh-cloud.cloud2{animation:dhDrift 18s ease-in-out infinite alternate-reverse}
+.dh-bird{animation:dhFly 28s linear infinite}
+.dh-bird path{transform-origin:50% 100%;animation:dhFlap .45s ease-in-out infinite alternate}
+.dh-smoke{animation:dhSmoke 3.4s ease-out infinite}
+.dh-startw{animation:dhStar 2.6s ease-in-out infinite}
+.dh-tw,.dh-spark text,.dh-lt{animation:dhTw 2.2s ease-in-out infinite}
+.dh-lt{animation-duration:1.6s}
+.dh-spark .b{animation-delay:-1s}
+.dh-flag{transform-origin:50% 0;animation:dhSway 2.6s ease-in-out infinite alternate}
+.dh-rb{animation:dhShim 3s ease-in-out infinite}
+.dh-puff{animation:dhFloat 5s ease-in-out infinite alternate}
+.dh-puff.b{animation-delay:-2.5s}
+.dh-ball{transform-origin:50% 100%;animation:dhBounce 1.1s cubic-bezier(.3,0,.7,1) infinite}
+.dh-cur{transform-origin:0 0;animation:dhCur 4s ease-in-out infinite alternate}
+.dh-cur.r{transform-origin:100% 0}
+.dh-glow{animation:dhGlow 3s ease-in-out infinite}
+.dh-hrt{animation:dhBeat 1.4s ease-in-out infinite}
+.dh-dl{transform-origin:0 50%;transition:transform .3s}
+.dh-dr{transform-origin:100% 50%;transition:transform .3s}
+.dh-room:hover .dh-dl,.dh-room:focus-visible .dh-dl{transform:scaleX(.45)}
+.dh-room:hover .dh-dr,.dh-room:focus-visible .dh-dr{transform:scaleX(.45)}
+.dh-steam{animation:dhSteam 2.4s ease-in-out infinite}
+.dh-steam.b{animation-delay:-1.2s}
+.dh-pans{animation:dhSwing 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+.dh-fl{transform-origin:50% 100%;animation:dhSway 2.4s ease-in-out infinite alternate}
+.dh-bag{animation:dhBob 2s ease-in-out infinite}
+.dh-tree{transform-origin:50% 100%;animation:dhSway 4s ease-in-out infinite alternate}
+.dh-ballp{animation:dhRoll 2.6s ease-in-out infinite alternate}
+.dh-bfly{animation:dhFlutter 5s ease-in-out infinite}
+.dh-rip{animation:dhRip 2.8s ease-out infinite}
+.dh-rip.b{animation-delay:-1.4s}
+.dh-duck{animation:dhBob 2.2s ease-in-out infinite}
+.dh-bush{animation:dhSway 5s ease-in-out infinite alternate}
+.dh-petg{transition:transform .78s cubic-bezier(.45,.05,.3,1)}
+.dh-petb{transform-origin:50% 100%;animation:dhPetBob 1.8s ease-in-out infinite}
+.dh-petg.hop .dh-petb{animation:dhPetHop .78s ease-in-out}
+.dh-fx{animation:dhRise 1.5s ease-out forwards}
+.dh-snow{animation:dhSnow linear infinite}
+@keyframes dhFade{from{opacity:0}to{opacity:1}}
+@keyframes dhPop{0%{transform:scale(.82) translateY(24px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes dhHere{50%{stroke-opacity:.35}}
+@keyframes dhJig{0%,100%{transform:none}20%{transform:rotate(-12deg) scale(1.15)}45%{transform:rotate(10deg) scale(1.2)}70%{transform:rotate(-5deg) scale(1.08)}}
+@keyframes dhSpin{to{transform:rotate(360deg)}}
+@keyframes dhDrift{to{transform:translateX(28px)}}
+@keyframes dhFly{0%{transform:translate(-70px,150px)}50%{transform:translate(320px,86px)}100%{transform:translate(720px,140px)}}
+@keyframes dhFlap{to{transform:scaleY(.5)}}
+@keyframes dhSmoke{0%{transform:translate(0,0) scale(.5);opacity:.9}100%{transform:translate(22px,-58px) scale(1.8);opacity:0}}
+@keyframes dhStar{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.22) rotate(14deg)}}
+@keyframes dhTw{0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes dhSway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes dhShim{0%,100%{opacity:.78}50%{opacity:1}}
+@keyframes dhFloat{from{transform:translateX(-8px)}to{transform:translateX(8px)}}
+@keyframes dhBounce{0%,100%{transform:translateY(0) scale(1.1,.88)}45%{transform:translateY(-30px) scale(.95,1.06)}}
+@keyframes dhCur{from{transform:scaleX(1)}to{transform:scaleX(.8)}}
+@keyframes dhGlow{0%,100%{opacity:.3}50%{opacity:.62}}
+@keyframes dhBeat{0%,100%{transform:scale(1)}30%{transform:scale(1.25)}}
+@keyframes dhSteam{0%{transform:translateY(6px);opacity:0}50%{opacity:.85}100%{transform:translateY(-8px);opacity:0}}
+@keyframes dhSwing{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes dhBob{50%{transform:translateY(-5px)}}
+@keyframes dhRoll{from{transform:translateX(-10px)}to{transform:translateX(14px)}}
+@keyframes dhFlutter{0%{transform:translate(0,0)}25%{transform:translate(-16px,10px)}50%{transform:translate(-30px,-4px)}75%{transform:translate(-12px,14px)}100%{transform:translate(0,0)}}
+@keyframes dhRip{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+@keyframes dhPetBob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-5px) scale(.97,1.04)}}
+@keyframes dhPetHop{0%{transform:translateY(0) scale(1.1,.85)}40%{transform:translateY(-70px) scale(.92,1.1)}75%{transform:translateY(-12px)}100%{transform:translateY(0) scale(1.1,.88)}}
+@keyframes dhRise{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-54px) scale(1.2);opacity:0}}
+@keyframes dhSnow{from{transform:translate(var(--x),-12px)}to{transform:translate(calc(var(--x) + 28px),612px)}}
+@media (prefers-reduced-motion:reduce){.dh-svg,.dh,.dh-petg{animation:none!important;transition:none!important}}
