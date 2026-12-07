@@ -900,3 +900,7 @@ body.gd-sleep #glim-fly::after{content:"💤";position:absolute;right:-6px;top:-
 .ct-labtools .chip{min-height:38px;padding:4px 10px;font-size:.9rem;border-width:2px;border-radius:14px}
 .ct-board.edit .ct-cell{cursor:pointer}
 .ct-labtab{font-size:1rem}
+
+/* ---------- Pet House: Shop button ---------- */
+.pm-shop{position:absolute;right:12px;top:10px;z-index:6;min-height:44px;padding:6px 14px;border:3px solid var(--line);border-radius:999px;background:var(--card);font-weight:900;box-shadow:var(--shadow)}
+.pm-shop:active{transform:translateY(2px)}
