@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Glim guide: highlighted tours and show-me-how flows for each screen, a first-visit tour offer, and gentle tips that stop and let Glim sleep when nobody is touching the screen
+
+### Added
 - Pet House: closet in the scene with big picture tiles, a wider world (Playroom, Home, Kitchen), and Yard, Park and Pond outside
 
 ### Fixed
