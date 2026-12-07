@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Changed
+- Pet House: the room fills the screen and the pet and things scale with it; the pet stands beside what you tap so labels and doors stay visible
+
+### Changed
 - Docs: README and ROADMAP rewritten, and a new NOTES.md (file map, conventions, pitfalls) so the project can be continued by anyone
 
 ### Added

@@ -904,3 +904,18 @@ body.gd-sleep #glim-fly::after{content:"💤";position:absolute;right:-6px;top:-
 /* ---------- Pet House: Shop button ---------- */
 .pm-shop{position:absolute;right:12px;top:10px;z-index:6;min-height:44px;padding:6px 14px;border:3px solid var(--line);border-radius:999px;background:var(--card);font-weight:900;box-shadow:var(--shadow)}
 .pm-shop:active{transform:translateY(2px)}
+
+/* ---------- Pet House: bigger room ---------- */
+#view .ph-wrap .ph-roombox{flex:1 1 auto;min-height:0;display:flex;justify-content:stretch}
+#view .ph-wrap .ph-room{flex:1 1 auto;width:100%;max-width:none;height:auto;aspect-ratio:auto;min-height:clamp(280px,40dvh,560px);container-type:inline-size}
+#ph-room.ph-room .ph-pet{font-size:clamp(5rem,21cqw,11rem)}
+#ph-room.ph-room .ph-left,#ph-room.ph-room .ph-right{font-size:clamp(2.8rem,9cqw,6rem)}
+#ph-room.ph-room .ph-top{font-size:clamp(2.4rem,8cqw,5rem)}
+#ph-room.ph-room .ph-stage{bottom:clamp(24px,5cqw,48px)}
+#ph-room.ph-room .ph-toy{font-size:clamp(2.2rem,7cqw,4.5rem)}
+#ph-room.ph-room .ph-juke{font-size:clamp(2rem,6.5cqw,4rem)}
+#ph-room.ph-room .pm-pe{font-size:clamp(2.4rem,8.6cqw,5.4rem)}
+#ph-room.ph-room .pm-prop.big .pm-pe{font-size:clamp(4rem,15cqw,9rem)}
+#ph-room.ph-room .pm-pl{font-size:clamp(.7rem,2.1cqw,1rem)}
+#ph-room.ph-room .pm-wd{width:clamp(56px,13cqw,130px)}
+#ph-room.ph-room .pm-area,#ph-room.ph-room .pm-shop{font-size:clamp(.8rem,2.2cqw,1rem)}
