@@ -1035,3 +1035,6 @@ html[data-theme="winter"]{--sn-body:radial-gradient(circle at 15% 0%,#f4f9ff 0%,
 .tr-name span.done{background:#eafff1;border-color:#9be6b4}
 .tr-name span.now{border-color:var(--purple);background:#f1eaff}
 .tr-namecard input{max-width:320px;text-align:center;font-size:1.4rem;font-weight:800}
+
+/* ---------- Trace & Write: Next button floats over the finished board ---------- */
+.tr-wrap .tr-float{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:block;width:auto;min-width:min(190px,86%);min-height:52px;margin:0;padding:8px 24px;font-size:1.1rem;z-index:5;animation:pop .4s}

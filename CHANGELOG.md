@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Trace & Write: the Next button now floats over the finished board, so the page does not grow or need scrolling
+
 ### Added
 - Trace & Write: a Warm-up tab with ten lines and shapes (down, across, circle, cross, slide, square, triangle, zigzag, wave, hills), and a My name tab to trace the letters of a name
 
