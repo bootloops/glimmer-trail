@@ -31,6 +31,7 @@ Everything lives in the repo root. Scripts are plain `<script>` files loaded by 
 | `season.js` | Seasons: celebration calendar, countdown pill, themes, falling snow (`window.GTSeason`). Test a day with `?date=2026-12-25` |
 | `seasonhouse.js` | Seasonal Pet House: winter yard, tree, presents, menorah, kinara, New Year. Hooks into `pethouse.js` (`areas`, `built`, `act`). Presents saved in `d.seasonal` |
 | `petvoice.js` | Pet vocabulary by time of day, season and celebration (`GTVoice.line`). `pet.js` and `pethouse.js` call it and fall back to their own lines |
+| `snowday.js` | Snow Day: snowman and snow fort activities (Play tab tile in winter, `window.GTSnow`). Counts saved in `d.snow` |
 | `glim.js`, `glimguide.js` | Glim companion and guided tours |
 | `jukebox.js`, `song.js`, `audio.js` | Music box, Song Studio, sounds (`window.GTAudio`) |
 | `readchoices.js` | Reads situations and answers aloud, one at a time |
