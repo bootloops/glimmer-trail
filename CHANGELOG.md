@@ -2,6 +2,11 @@
 
 ## Unreleased
 ### Added
+- Pet House: a Washroom (aqua walls, tiles, mirror, towels) with the Bath, Soap and Mirror; the Kitchen gets a Mix bowl
+### Changed
+- Dollhouse: rooms are drawn like the real Pet House rooms, and the Washroom is a seventh place to visit
+
+### Added
 - Dollhouse: a Rooms button on the Pet House opens an animated cutaway of the whole house (Playroom, Home, Kitchen, Yard, Park, Pond). Tap a room and the pet hops over and walks there. Day and night sky, winter snow and lights, tappable sun, clouds, bird, chimney and star
 
 ### Added

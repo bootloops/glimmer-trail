@@ -13,7 +13,7 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const reduced=()=>document.body.classList.contains("reduce")||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const WALLC={wall_sky:"#bfe6ff",wall_sun:"#ffe9a8",wall_pink:"#ffd1e6",wall_meadow:"#c9efc0",wall_night:"#2b2559"};
 const FLOORC={floor_wood:"#c8956a",floor_grass:"#7ccf6a",floor_rug:"#e8798a",floor_cloud:"#f4f8ff"};
-const N=3;
+const NIN=4,NOUT=3;const nA=()=>S.place==="in"?NIN:NOUT;
 const V=(k,d,c)=>{try{return window.GTVoice?window.GTVoice.line(k,c||{},d):d}catch(e){return d}};
 const SH=()=>window.GTSeasonHouse;
 const deco=(k,l)=>{try{return SH()&&SH().areas?SH().areas(k,l):l}catch(e){return l}};
@@ -28,6 +28,7 @@ const SVGS={
  park:()=>`<defs>${grad("pS","#8fd3ff","#eaf9ff")}</defs><rect width="400" height="300" fill="url(#pS)"/><ellipse cx="330" cy="58" rx="40" ry="13" fill="#fff"/><path d="M0 160Q100 100 210 150T400 130V220H0Z" fill="#9ae09a"/><path d="M0 190Q120 150 260 190T400 180V240H0Z" fill="#6cc46a"/><rect y="212" width="400" height="88" fill="#5eb85c"/><rect x="58" y="120" width="22" height="96" rx="8" fill="#8b5a2b"/><circle cx="68" cy="100" r="52" fill="#3fae5a"/><circle cx="38" cy="124" r="34" fill="#4ade80"/><circle cx="100" cy="122" r="34" fill="#4ade80"/><path d="M200 300Q230 250 300 236T400 240V262Q330 262 290 272T260 300Z" fill="#e7cfa0"/><g fill="#ffd54a">${[[170,262],[220,284],[352,276],[130,288]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5"/>`).join("")}</g>`,
  pond:()=>`<defs>${grad("dS","#8fd3ff","#eaf9ff")}</defs><rect width="400" height="300" fill="url(#dS)"/><circle cx="330" cy="54" r="24" fill="#ffe27a"/><path d="M0 170Q100 120 220 165T400 150V230H0Z" fill="#8bd88a"/><rect y="222" width="400" height="78" fill="#5eb85c"/><ellipse cx="200" cy="232" rx="176" ry="46" fill="#4fb6e8"/><ellipse cx="200" cy="232" rx="176" ry="46" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/><path d="M110 226Q140 218 170 226M220 244Q256 234 290 244" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/><g fill="#2f9e44"><ellipse cx="100" cy="246" rx="20" ry="7"/><ellipse cx="300" cy="224" rx="18" ry="6"/></g><path d="M20 232V176M32 232V160M368 232V170M380 232V150" stroke="#2f9e44" stroke-width="5" stroke-linecap="round"/><ellipse cx="40" cy="288" rx="22" ry="9" fill="#9ca3af"/><ellipse cx="350" cy="280" rx="18" ry="7" fill="#9ca3af"/>`
 };
+SVGS.wash=(w,f)=>room(w,f,`<rect y="150" width="400" height="52" fill="#fff" opacity=".55"/><path d="M0 176H400M0 202H400M50 150V202M130 150V202M210 150V202M290 150V202M370 150V202" stroke="#000" stroke-opacity=".08" fill="none"/><g transform="translate(262 22)"><circle cx="48" cy="48" r="46" fill="#cbd5e1"/><circle cx="48" cy="48" r="38" fill="#e0f7ff"/><path d="M26 66Q40 30 70 28" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".8"/></g><g transform="translate(24 46)"><rect width="104" height="6" rx="3" fill="#94a3b8"/><rect x="10" y="6" width="34" height="46" rx="5" fill="#f9a8d4"/><rect x="56" y="6" width="34" height="40" rx="5" fill="#5eead4"/></g><g fill="#fff" opacity=".75">${[[60,118,9],[92,100,6],[336,128,7],[366,108,5],[214,64,6],[180,92,4]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="#bfe6ff" stroke-width="2"/>`).join("")}</g>${Array.from({length:10},(_,i)=>`<rect x="${i*40}" y="${i%2?252:228}" width="40" height="24" fill="#fff" opacity=".22"/>`).join("")}`);
 const WARDROBE='<svg class="pm-wd" viewBox="0 0 84 118" aria-hidden="true"><rect x="2" y="6" width="80" height="108" rx="8" fill="#9a6a3c"/><rect x="2" y="0" width="80" height="12" rx="6" fill="#b8814a"/><g class="pm-dl"><rect x="7" y="16" width="35" height="92" rx="5" fill="#c8915c"/><rect x="12" y="22" width="25" height="36" rx="4" fill="#d9a673"/><rect x="12" y="64" width="25" height="38" rx="4" fill="#d9a673"/><circle cx="36" cy="64" r="3.4" fill="#ffd54a"/></g><g class="pm-dr"><rect x="42" y="16" width="35" height="92" rx="5" fill="#c8915c"/><rect x="47" y="22" width="25" height="36" rx="4" fill="#d9a673"/><rect x="47" y="64" width="25" height="38" rx="4" fill="#d9a673"/><circle cx="48" cy="64" r="3.4" fill="#ffd54a"/></g><rect x="6" y="110" width="12" height="8" rx="2" fill="#6b4423"/><rect x="66" y="110" width="12" height="8" rx="2" fill="#6b4423"/></svg>';
 
 /* ---------- the places ---------- */
@@ -35,7 +36,8 @@ const AREAS={
  in:[
   {k:"play",n:"🧸 Playroom",svg:SVGS.play,props:[{e:"🧸",l:"Toys",x:.2,b:18,act:"play"},{e:"📚",l:"Stories",x:.5,b:18,act:"read"},{e:"🛏️",l:"Nap",x:.8,b:17,act:"nap"}]},
   {k:"home",n:"🏠 Home",svg:null,props:[{html:WARDROBE,l:"Closet",x:.3,b:15,act:"closet",cls:"pm-closet hot"}]},
-  {k:"kitchen",n:"🍎 Kitchen",svg:SVGS.kitchen,props:[{e:"🍎",l:"Snacks",x:.2,b:18,act:"feed"},{e:"🛁",l:"Bath",x:.5,b:17,act:"wash"},{e:"🚪",l:"Outside",x:.83,b:16,act:"out",cls:"hot door"}]}
+  {k:"kitchen",n:"🍎 Kitchen",svg:SVGS.kitchen,props:[{e:"🍎",l:"Snacks",x:.2,b:18,act:"feed"},{e:"🥣",l:"Mix",x:.5,b:17,act:"mix"},{e:"🚪",l:"Outside",x:.83,b:16,act:"out",cls:"hot door"}]},
+ {k:"wash",n:"🛁 Washroom",svg:SVGS.wash,props:[{e:"🛁",l:"Bath",x:.3,b:17,act:"wash"},{e:"🧼",l:"Soap",x:.58,b:18,act:"soap"},{e:"🪞",l:"Mirror",x:.84,b:18,act:"mirror"}]}
  ],
  out:[
   {k:"yard",n:"🌻 Yard",svg:SVGS.yard,props:[{e:"🚪",l:"Home",x:.13,b:20,act:"in",cls:"hot door"},{e:"🌻",l:"Flowers",x:.46,b:18,act:"flowers"},{e:"🛍️",l:"Shop",x:.8,b:18,act:"store"}]},
@@ -44,6 +46,9 @@ const AREAS={
  ]
 };
 const LINES={
+ soap:["Bubbles! So many bubbles!","Scrub, scrub, scrub! Squeaky clean!"],
+ mirror:["Look at you! You look wonderful.","Hello, mirror! Who is that cute face?"],
+ mix:["Stir, stir, stir! Yum!","Mixing a tasty snack."],
  read:["Story time! Once upon a time, a little pet found a glowing lantern…","Let's read about stars and fireflies!"],
  flowers:["So pretty! These flowers smell lovely.","A flower for you! 🌼"],
  shade:["Ahh, the shade feels nice.","What a big, friendly tree!"],
@@ -55,14 +60,14 @@ const LINES={
  out:["Fresh air! Let's explore.","Time for an adventure!"],
  in:["Home sweet home!","It's cozy being back home."]
 };
-const FX={read:["📖","✨"],flowers:["🌼","💛","🌸"],shade:["🍃","🍃"],ball:["⚽","💨","⭐"],fly:["🦋","🦋","✨"],duck:["💦","🦆","💦"],frog:["🐸","💦"],rainbow:["🌈","✨"]};
+const FX={soap:["🫧","🫧","✨"],mirror:["✨","💖"],mix:["🥣","✨"],read:["📖","✨"],flowers:["🌼","💛","🌸"],shade:["🍃","🍃"],ball:["⚽","💨","⭐"],fly:["🦋","🦋","✨"],duck:["💦","🦆","💦"],frog:["🐸","💦"],rainbow:["🌈","✨"]};
 
 /* ---------- state ---------- */
 const S={place:"in",pf:{in:1.5,out:.32},cam:{in:null,out:null},tok:0,last:Date.now()};
 let rm=null,stage=null,ro=null,swipe=null,DA=null;
 const W=()=>rm?rm.clientWidth:0;
-const camFor=pf=>Math.max(0,Math.min((N-1)*W(),pf*W()-W()/2));
-const area=()=>{const w=W()||1;return Math.max(0,Math.min(N-1,Math.round((S.cam[S.place]==null?camFor(S.pf[S.place]):S.cam[S.place])/w)))};
+const camFor=pf=>Math.max(0,Math.min((nA()-1)*W(),pf*W()-W()/2));
+const area=()=>{const w=W()||1;return Math.max(0,Math.min(nA()-1,Math.round((S.cam[S.place]==null?camFor(S.pf[S.place]):S.cam[S.place])/w)))};
 const name=()=>{try{return A().prof().name}catch(e){return"friend"}};
 function say(t){const e=$("#ph-say");if(e)e.textContent=t;try{if(A().readOn&&A().readOn())A().speak(String(t).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,""))}catch(e2){}}
 function fx(list){
@@ -82,12 +87,12 @@ function place(){
   const i=area(),def=AREAS[k],L=$(".pm-arrow.l",rm),R=$(".pm-arrow.r",rm),lab=$(".pm-area",rm);
   if(lab&&lab.dataset.i!==k+i){lab.dataset.i=k+i;lab.textContent=def[i].n}
   if(L){L.hidden=i<=0;if(i>0)$(".pm-ae",L).textContent=def[i-1].n.split(" ")[0];L.setAttribute("aria-label","Go to the "+(i>0?def[i-1].n.replace(/^\S+\s/,""):""))}
-  if(R){R.hidden=i>=N-1;if(i<N-1)$(".pm-ae",R).textContent=def[i+1].n.split(" ")[0];R.setAttribute("aria-label","Go to the "+(i<N-1?def[i+1].n.replace(/^\S+\s/,""):""))}
+  if(R){R.hidden=i>=nA()-1;if(i<nA()-1)$(".pm-ae",R).textContent=def[i+1].n.split(" ")[0];R.setAttribute("aria-label","Go to the "+(i<nA()-1?def[i+1].n.replace(/^\S+\s/,""):""))}
 }
 function walkTo(pfT,cb){
   if(!rm||!stage)return;
   const k=S.place,tok=++S.tok;S.last=Date.now();
-  pfT=Math.max(.07,Math.min(N-.07,pfT));
+  pfT=Math.max(.07,Math.min(nA()-.07,pfT));
   const d0=pfT-S.pf[k];if(Math.abs(d0)>.01)stage.classList.toggle("pm-flip",d0<0);
   if(reduced()){S.pf[k]=pfT;S.cam[k]=camFor(pfT);place();if(cb)cb();return}
   stage.classList.add("pm-walk");let t0=null;
@@ -105,7 +110,7 @@ function walkTo(pfT,cb){
   };
   requestAnimationFrame(step);
 }
-function step(dir){const i=area()+dir;if(i<0||i>=N)return;walkTo(i+.5)}
+function step(dir){const i=area()+dir;if(i<0||i>=nA())return;walkTo(i+.5)}
 
 /* ---------- what things do ---------- */
 function dockAct(a){
@@ -138,7 +143,7 @@ function act(p){
   if(LINES[a]){say(V(a,rnd(LINES[a])));fx(FX[a]||["✨"]);hop();tone(520+Math.random()*180)}
 }
 function onProp(btn){
-  const i=+btn.dataset.i,p=(DA||AREAS)[S.place][i%N].props[+btn.dataset.j];if(!p)return;
+  const i=+btn.dataset.i,p=(DA||AREAS)[S.place][i].props[+btn.dataset.j];if(!p)return;
   const tx=i+p.x,side=S.pf[S.place]<=tx?-1:1;walkTo(tx+side*(/door/.test(p.cls||"")?.2:.11),()=>act(p));
 }
 
@@ -162,6 +167,7 @@ function enhance(){
   const home=$(".pm-home",inW),props=$(".pm-prop",home);
   $$(":scope > .ph-bgwrap,:scope > .ph-top,:scope > .ph-left,:scope > .ph-right,:scope > .ph-juke",r).forEach(n=>home.insertBefore(n,props));
   r.prepend(inW,outW);
+  [[inW,NIN],[outW,NOUT]].forEach(([wd,n])=>{wd.style.width=n*100+"%";$$(":scope > .pm-panel",wd).forEach(p=>{p.style.flex="0 0 "+100/n+"%";p.style.width=100/n+"%";p.style.minWidth="0"})});
   const ui=document.createElement("div");
   ui.innerHTML='<button type="button" class="pm-arrow l" hidden><span class="pm-ae"></span><span aria-hidden="true">◀</span></button><button type="button" class="pm-arrow r" hidden><span class="pm-ae"></span><span aria-hidden="true">▶</span></button><button type="button" class="pm-shop" aria-label="Open the store">🛍️ Shop</button><div class="pm-area" aria-live="polite"></div><div class="pm-fade"></div>';
   while(ui.firstChild)r.appendChild(ui.firstChild);
@@ -180,7 +186,7 @@ function enhance(){
     if(!swipe)return;const dx=ev.clientX-swipe.x,dy=ev.clientY-swipe.y;swipe=null;
     if(Math.abs(dx)>55&&Math.abs(dy)<45){S.last=Date.now();step(dx<0?1:-1);ev.stopPropagation()}
   },true);
-  ro=new ResizeObserver(()=>{S.cam.in=S.cam.in==null?null:Math.min(S.cam.in,(N-1)*W());S.cam.out=S.cam.out==null?null:Math.min(S.cam.out,(N-1)*W());place()});
+  ro=new ResizeObserver(()=>{S.cam.in=S.cam.in==null?null:Math.min(S.cam.in,(NIN-1)*W());S.cam.out=S.cam.out==null?null:Math.min(S.cam.out,(NOUT-1)*W());place()});
   ro.observe(r);
   place();
 }

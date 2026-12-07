@@ -1,7 +1,8 @@
 /* Glimmer Trail: Dollhouse. A drawn, animated cutaway of the whole Pet House. Tap a room and the pet hops over and walks there.
    - Open it with the "Rooms" button on the Pet House picture (or window.GTDollhouse.open()).
    - Everything is SVG drawn in this file: no pictures to download, sharp at any size, works offline.
-   - Rooms: Playroom, Home and Kitchen inside; Yard, Park and Pond outside. It uses window.GTRooms (pethouse.js) to switch place and walk.
+   - Rooms are drawn to match the real Pet House rooms (sky-blue walls, wood floors, the same windows, rainbow, shelves and doors).
+   - Inside: Playroom, Washroom, Home and Kitchen. Outside: Yard, Park and Pond. It uses window.GTRooms (pethouse.js) to switch place and walk.
    - Small things in the sky are tappable too (sun or moon, clouds, bird, chimney, rooftop star). They only giggle and sparkle.
    - It follows the clock (night sky after 7 pm and before 6 am) and the season (snow, roof lights and a snowy roof in winter).
    - Keyboard: Tab to a room, Enter or Space to visit, Esc to close. Reduce motion turns the animation off. Nothing new is saved.
@@ -14,9 +15,10 @@ const reduced=()=>document.body.classList.contains("reduce")||(window.matchMedia
 const tone=f=>{try{A().tone(f,.2,.07)}catch(e){}};
 const say=t=>{try{if(A().readOn&&A().readOn())A().speak(String(t).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,""))}catch(e){}};
 
-/* where things are, in a 640 x 600 picture */
+/* where things are, in a 640 x 600 picture. "i" is the room's place in the Pet House (left to right). */
 const ROOMS=[
-  {k:"play",place:"in",i:0,n:"Playroom",e:"🧸",x:76,y:216,w:488,h:118,pet:[400,332]},
+  {k:"play",place:"in",i:0,n:"Playroom",e:"🧸",x:76,y:216,w:296,h:118,pet:[300,332]},
+  {k:"wash",place:"in",i:3,n:"Washroom",e:"🛁",x:380,y:216,w:184,h:118,pet:[486,332]},
   {k:"home",place:"in",i:1,n:"Home",e:"🏠",x:76,y:344,w:240,h:120,pet:[216,462]},
   {k:"kitchen",place:"in",i:2,n:"Kitchen",e:"🍎",x:324,y:344,w:240,h:120,pet:[430,462]},
   {k:"yard",place:"out",i:0,n:"Yard",e:"🌻",x:36,y:492,w:168,h:90,pet:[120,560]},
@@ -31,39 +33,52 @@ const POPS={
   chimney:{say:"Puff, puff! Smoke from the chimney. 💨",fx:["💨","💨","✨"],f:360,x:482,y:112,r:34},
   star:{say:"A twinkly star on the roof! ⭐",fx:["⭐","✨","⭐"],f:880,x:320,y:50,r:30}
 };
-const c=(n,a)=>`<${n} ${a}/>`;
 function pill(r){
-  const w=Math.round((r.n.length+2)*14.5+26);
-  return `<g class="dh-lab" transform="translate(12 10)"><rect width="${w}" height="38" rx="19" fill="#fff" fill-opacity=".94" stroke="#eadfc9" stroke-width="2"/><text x="${w/2}" y="27" text-anchor="middle" class="dh-t">${r.e} ${r.n}</text></g>`;
+  const small=r.w<200,fs=small?20:24,w=Math.round((r.n.length+2)*fs*.64+30);
+  return `<g class="dh-lab" transform="translate(10 8)"><rect width="${w}" height="36" rx="18" fill="#fff" fill-opacity=".94" stroke="#eadfc9" stroke-width="2"/><text x="${w/2}" y="26" text-anchor="middle" class="dh-t${small?" sm":""}">${r.e} ${r.n}</text></g>`;
 }
-/* ---------- the rooms ---------- */
-function playArt(night){
-  const flags=["#f472b6","#fbbf24","#34d399","#60a5fa","#a78bfa","#fb923c","#f472b6","#fbbf24"].map((col,i)=>`<path class="dh-flag" style="animation-delay:${-i*.35}s" d="M${40+i*58} 6l22 0-11 30z" fill="${col}"/>`).join("");
-  const arcs=[[66,"#ef4444"],[56,"#fb923c"],[46,"#facc15"],[36,"#4ade80"],[26,"#60a5fa"]].map(([r,col],i)=>`<path class="dh-rb" style="animation-delay:${-i*.4}s" d="M${244-r} 118A${r} ${r} 0 0 1 ${244+r} 118" fill="none" stroke="${col}" stroke-width="10"/>`).join("");
-  return `<rect width="488" height="118" fill="#ffe3f1"/><rect y="80" width="488" height="38" fill="#fbcfe8"/><path d="M0 80H488" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>
-  <path d="M0 6H488" stroke="#fff" stroke-width="3"/>${flags}
-  ${arcs}<g class="dh-puff"><ellipse cx="170" cy="114" rx="30" ry="12" fill="#fff"/><ellipse cx="190" cy="108" rx="20" ry="10" fill="#fff"/></g><g class="dh-puff b"><ellipse cx="318" cy="114" rx="30" ry="12" fill="#fff"/><ellipse cx="298" cy="108" rx="20" ry="10" fill="#fff"/></g>
-  <ellipse cx="244" cy="112" rx="150" ry="7" fill="#a78bfa" opacity=".4"/>
-  <g class="dh-ball"><circle cx="64" cy="98" r="15" fill="#ef4444"/><path d="M50 98h28" stroke="#fff" stroke-width="5"/><circle cx="59" cy="92" r="4" fill="#fff" opacity=".6"/></g>
-  <g transform="translate(396 62)"><rect x="0" y="30" width="30" height="26" rx="4" fill="#60a5fa"/><rect x="32" y="30" width="30" height="26" rx="4" fill="#4ade80"/><rect x="14" y="2" width="30" height="26" rx="4" fill="#facc15"/><text x="29" y="23" text-anchor="middle" font-size="20" font-weight="900" fill="#fff">A</text><text x="15" y="50" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">B</text><text x="47" y="50" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">C</text></g>
-  <g class="dh-spark"><text x="440" y="46" font-size="22">✨</text><text x="96" y="62" font-size="18" class="b">✨</text></g>`;
+/* ---------- the rooms (drawn like the Pet House rooms: sky-blue walls, a pale stripe, wood floors) ---------- */
+const floor=(w,y)=>`<rect y="${y}" width="${w}" height="${120-y}" fill="#c8956a"/><path d="M0 ${y+14}H${w}M0 ${y+26}H${w}" stroke="#000" stroke-opacity=".12" stroke-width="2"/><rect y="${y-2}" width="${w}" height="4" fill="#000" opacity=".15"/>`;
+function playArt(){
+  const cols=["#f9a8d4","#ffd54a","#5eead4","#a78bfa","#fb923c","#4ade80"];
+  const flags=cols.map((c,i)=>`<path class="dh-flag" style="animation-delay:${-i*.4}s" d="M${16+i*50} 3h26l-13 28z" fill="${c}"/>`).join("");
+  const arcs=[[46,"#ef4444"],[37,"#fb923c"],[28,"#facc15"],[19,"#4ade80"]].map(([r,c],i)=>`<path class="dh-rb" style="animation-delay:${-i*.5}s" d="M${148-r} 82A${r} ${r} 0 0 1 ${148+r} 82" fill="none" stroke="${c}" stroke-width="9"/>`).join("");
+  return `<rect width="296" height="118" fill="#bfe6ff"/><rect y="56" width="296" height="10" fill="#fff" opacity=".35"/>${floor(296,86)}
+  <path d="M0 3H296" stroke="#fff" stroke-width="3"/>${flags}${arcs}
+  <ellipse cx="148" cy="106" rx="100" ry="10" fill="#a78bfa" opacity=".55"/><ellipse cx="148" cy="106" rx="68" ry="6" fill="#f9a8d4" opacity=".6"/>
+  <text class="dh-toy" x="44" y="106" font-size="30" text-anchor="middle">🧸</text><text class="dh-toy b" x="148" y="104" font-size="30" text-anchor="middle">📚</text><text class="dh-toy c" x="252" y="106" font-size="30" text-anchor="middle">🛏️</text>
+  <g class="dh-spark"><text x="236" y="52" font-size="16">✨</text><text x="52" y="56" font-size="14" class="b">✨</text></g>`;
+}
+function washArt(){
+  const cells=Array.from({length:8},(_,i)=>Array.from({length:2},(_,j)=>(i+j)%2?`<rect x="${i*23}" y="${86+j*17}" width="23" height="17" fill="#fff" opacity=".4"/>`:"").join("")).join("");
+  const grid=Array.from({length:7},(_,i)=>`M${(i+1)*23} 44V86`).join("")+"M0 65H184";
+  return `<rect width="184" height="118" fill="#cdeffb"/><rect y="44" width="184" height="42" fill="#fff" opacity=".6"/><path d="${grid}" stroke="#000" stroke-opacity=".08" fill="none"/>
+  <rect y="86" width="184" height="32" fill="#e6f7ff"/>${cells}<rect y="84" width="184" height="4" fill="#000" opacity=".12"/>
+  <g transform="translate(112 6)"><circle cx="26" cy="26" r="26" fill="#cbd5e1"/><circle cx="26" cy="26" r="21" fill="#e0f7ff"/><path d="M12 36Q20 16 38 14" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"/><text class="dh-tw" x="30" y="22" font-size="12">✨</text></g>
+  <g transform="translate(10 14)"><rect width="56" height="5" rx="2.5" fill="#94a3b8"/><rect class="dh-towel" x="6" y="5" width="18" height="26" rx="3" fill="#f9a8d4"/><rect class="dh-towel b" x="32" y="5" width="18" height="22" rx="3" fill="#5eead4"/></g>
+  <g transform="translate(20 56)"><rect x="8" y="30" width="7" height="10" rx="3" fill="#94a3b8"/><rect x="82" y="30" width="7" height="10" rx="3" fill="#94a3b8"/><path d="M0 10H100V26Q100 38 86 38H14Q0 38 0 26Z" fill="#fff" stroke="#bae6fd" stroke-width="3"/>
+   <g class="dh-bub"><circle cx="18" cy="6" r="7" fill="#fff" stroke="#bae6fd" stroke-width="2"/><circle cx="34" cy="0" r="9" fill="#fff" stroke="#bae6fd" stroke-width="2"/><circle cx="52" cy="6" r="6" fill="#fff" stroke="#bae6fd" stroke-width="2"/></g>
+   <g class="dh-bub b"><circle cx="70" cy="4" r="5" fill="#fff" stroke="#bae6fd" stroke-width="2"/><circle cx="26" cy="-10" r="4" fill="#fff" stroke="#bae6fd" stroke-width="2"/></g>
+   <text class="dh-duck2" x="80" y="12" font-size="22">🦆</text></g>`;
 }
 function homeArt(night){
-  return `<rect width="240" height="120" fill="#d6ecff"/><rect y="90" width="240" height="30" fill="#c8956a"/><path d="M0 90H240" stroke="#fff" stroke-opacity=".6" stroke-width="3"/><path d="M0 104H240" stroke="#000" stroke-opacity=".1"/>
-  <g transform="translate(14 22)"><rect width="64" height="58" rx="8" fill="#fff"/><rect x="5" y="5" width="54" height="48" rx="5" fill="${night?"#2b2559":"#9fdcff"}"/>${night?`<circle cx="42" cy="20" r="8" fill="#ffe27a"/><circle class="dh-tw" cx="18" cy="16" r="2" fill="#fff"/>`:`<circle cx="44" cy="20" r="8" fill="#ffe27a"/><ellipse cx="22" cy="34" rx="14" ry="6" fill="#fff"/>`}<path d="M32 5v48M5 29h54" stroke="#fff" stroke-width="3"/>
-   <path class="dh-cur" d="M-4 -2h20v62h-8q-4-30-12-30z" fill="#f9a8d4"/><path class="dh-cur r" d="M68 -2H48v62h8q4-30 12-30z" fill="#f9a8d4"/></g>
-  <g class="dh-lamp" transform="translate(98 40)"><circle class="dh-glow" cx="12" cy="14" r="28" fill="#ffe27a" opacity=".45"/><path d="M0 22L6 0H18L24 22Z" fill="#fde68a" stroke="#f59e0b" stroke-width="2"/><rect x="10" y="22" width="4" height="22" fill="#8b5a2b"/><rect x="2" y="44" width="20" height="5" rx="2" fill="#8b5a2b"/></g>
-  <g transform="translate(170 20)"><rect width="56" height="80" rx="7" fill="#9a6a3c"/><rect y="0" width="56" height="9" rx="4" fill="#b8814a"/><rect class="dh-dl" x="4" y="12" width="23" height="64" rx="4" fill="#c8915c"/><rect class="dh-dr" x="29" y="12" width="23" height="64" rx="4" fill="#c8915c"/><circle cx="24" cy="46" r="3" fill="#ffd54a"/><circle cx="32" cy="46" r="3" fill="#ffd54a"/></g>
-  <ellipse cx="120" cy="108" rx="84" ry="7" fill="#e8798a" opacity=".55"/><g transform="translate(84 18)"><rect width="24" height="20" rx="3" fill="#fff" stroke="#f59e0b" stroke-width="2"/><path class="dh-hrt" d="M12 15C4 9 5 4 9 4c2 0 3 1 3 3 0-2 1-3 3-3 4 0 5 5-3 11z" fill="#f43f5e"/></g>`;
+  return `<rect width="240" height="120" fill="#bfe6ff"/><rect y="60" width="240" height="9" fill="#fff" opacity=".35"/>${floor(240,88)}
+  <g transform="translate(10 8)"><rect width="70" height="58" rx="4" fill="#9a7550"/><rect x="5" y="5" width="60" height="48" rx="2" fill="${night?"#2b2559":"#9fdcff"}"/>${night?`<circle cx="46" cy="18" r="7" fill="#ffe27a"/><circle class="dh-tw" cx="18" cy="14" r="2" fill="#fff"/>`:`<ellipse cx="24" cy="34" rx="14" ry="6" fill="#fff"/><circle cx="48" cy="18" r="6" fill="#ffe27a"/>`}<path d="M35 5V53" stroke="#9a7550" stroke-width="4"/>
+   <path class="dh-cur" d="M-4 -2h22v62h-8q-4-30-14-30z" fill="#f9a8d4"/><path class="dh-cur r" d="M74 -2H52v62h8q4-30 14-30z" fill="#f9a8d4"/></g>
+  <g transform="translate(90 34)"><rect width="42" height="58" rx="6" fill="#9a6a3c"/><rect width="42" height="8" rx="4" fill="#b8814a"/><rect class="dh-dl" x="3" y="11" width="17" height="43" rx="3" fill="#c8915c"/><rect class="dh-dr" x="22" y="11" width="17" height="43" rx="3" fill="#c8915c"/><circle cx="18" cy="34" r="2.6" fill="#ffd54a"/><circle cx="24" cy="34" r="2.6" fill="#ffd54a"/></g>
+  <g transform="translate(142 14)"><rect width="34" height="32" rx="3" fill="#c2652f"/><rect x="3" y="3" width="28" height="26" fill="${night?"#2b2559":"#9fdcff"}"/><path d="M17 3V29M3 16H31" stroke="#fff" stroke-width="2.5"/></g>
+  <g transform="translate(184 62)"><rect width="52" height="5" rx="2" fill="#9a7550"/><rect x="4" y="-26" width="9" height="26" rx="2" fill="#ef4444"/><rect x="15" y="-22" width="9" height="22" rx="2" fill="#3b82f6"/><rect x="26" y="-28" width="9" height="28" rx="2" fill="#4ade80"/><rect x="37" y="-24" width="9" height="24" rx="2" fill="#facc15"/></g>
+  <ellipse cx="130" cy="108" rx="62" ry="6" fill="#e8798a" opacity=".5"/>`;
 }
 function kitchenArt(night){
-  const tiles=Array.from({length:9},(_,i)=>Array.from({length:2},(_,j)=>`<rect x="${6+i*26}" y="${46+j*18}" width="24" height="16" rx="3" fill="#fff" opacity=".55"/>`).join("")).join("");
-  return `<rect width="240" height="120" fill="#fef3c7"/>${tiles}<rect y="94" width="240" height="26" fill="#d9b38c"/><path d="M0 94H240" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>
-  <g transform="translate(14 12)"><rect width="52" height="38" rx="6" fill="#fff"/><rect x="4" y="4" width="44" height="30" rx="4" fill="${night?"#2b2559":"#9fdcff"}"/><circle cx="36" cy="14" r="6" fill="${night?"#ffe27a":"#ffd54a"}"/><path d="M26 4v30" stroke="#fff" stroke-width="3"/></g>
-  <g transform="translate(8 62)"><rect width="150" height="40" rx="6" fill="#5eead4"/><rect width="150" height="9" rx="4" fill="#99f6e4"/><path d="M50 9v31M100 9v31" stroke="#0d9488" stroke-opacity=".5" stroke-width="2"/><circle cx="44" cy="26" r="2.5" fill="#0f766e"/><circle cx="56" cy="26" r="2.5" fill="#0f766e"/></g>
-  <g transform="translate(24 40)"><rect width="46" height="22" rx="6" fill="#94a3b8"/><rect x="-4" y="2" width="6" height="6" rx="3" fill="#64748b"/><rect x="48" y="2" width="6" height="6" rx="3" fill="#64748b"/><rect x="14" y="-4" width="18" height="6" rx="3" fill="#cbd5e1"/><path class="dh-steam" d="M14 -8q-6-10 0-18q6-8 0-18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path class="dh-steam b" d="M30 -8q-6-10 0-18q6-8 0-18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
-  <g transform="translate(176 8)"><rect width="52" height="94" rx="8" fill="#e0f2fe"/><rect y="38" width="52" height="3" fill="#7dd3fc"/><rect x="8" y="14" width="4" height="16" rx="2" fill="#7dd3fc"/><rect x="8" y="52" width="4" height="26" rx="2" fill="#7dd3fc"/><text x="32" y="30" font-size="16">⭐</text><text x="30" y="64" font-size="14">🍓</text></g>
-  <g class="dh-pans"><circle cx="96" cy="22" r="11" fill="#64748b"/><circle cx="96" cy="22" r="6" fill="#94a3b8"/><circle cx="126" cy="26" r="9" fill="#f87171"/><circle cx="126" cy="26" r="4.5" fill="#fecaca"/></g>`;
+  const grid="M0 68H240"+Array.from({length:7},(_,i)=>`M${(i+1)*30} 52V86`).join("");
+  const tiles=Array.from({length:6},(_,i)=>`<rect x="${i*40}" y="${i%2?108:96}" width="40" height="12" fill="#fff" opacity=".18"/>`).join("");
+  return `<rect width="240" height="120" fill="#bfe6ff"/><rect y="52" width="240" height="34" fill="#fff" opacity=".55"/><path d="${grid}" stroke="#000" stroke-opacity=".08" fill="none"/>${floor(240,88)}${tiles}
+  <g transform="translate(84 6)"><rect width="72" height="56" rx="6" fill="#9a7550"/><rect x="5" y="5" width="62" height="46" rx="4" fill="${night?"#2b2559":"#9fdcff"}"/><circle cx="50" cy="20" r="8" fill="${night?"#fff7c2":"#ffe27a"}"/><ellipse cx="24" cy="32" rx="14" ry="6" fill="${night?"#8b8fd6":"#fff"}"/><rect x="34" y="5" width="3" height="46" fill="#9a7550"/></g>
+  <g transform="translate(8 48)"><rect width="62" height="5" rx="2" fill="#9a7550"/><rect x="6" y="-20" width="14" height="20" rx="4" fill="#ef4444"/><rect x="24" y="-24" width="13" height="24" rx="4" fill="#facc15"/><rect x="41" y="-18" width="16" height="18" rx="4" fill="#4ade80"/></g>
+  <g transform="translate(192 26)"><rect width="40" height="66" rx="3" fill="#b0603f"/><rect x="5" y="6" width="30" height="24" rx="2" fill="#c8764f"/><rect x="5" y="36" width="30" height="24" rx="2" fill="#c8764f"/><circle cx="32" cy="34" r="3" fill="#e5e7eb"/></g>
+  <text class="dh-toy" x="46" y="112" font-size="28" text-anchor="middle">🍎</text><text class="dh-toy b" x="132" y="112" font-size="28" text-anchor="middle">🥣</text>
+  <path class="dh-steam" d="M128 92q-5-8 0-14q5-6 0-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path class="dh-steam b" d="M138 92q-5-8 0-14q5-6 0-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
 }
 /* ---------- the places outside ---------- */
 function yardArt(){
@@ -82,9 +97,9 @@ function pondArt(){
   <ellipse cx="84" cy="62" rx="68" ry="22" fill="#4fb6e8"/><ellipse cx="84" cy="62" rx="68" ry="22" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>
   <ellipse class="dh-rip" cx="60" cy="64" rx="12" ry="4" fill="none" stroke="#fff" stroke-width="2"/><ellipse class="dh-rip b" cx="112" cy="58" rx="12" ry="4" fill="none" stroke="#fff" stroke-width="2"/>
   <ellipse cx="38" cy="70" rx="10" ry="4" fill="#2f9e44"/><ellipse cx="126" cy="68" rx="9" ry="3.5" fill="#2f9e44"/><path d="M14 66V40M24 66V30M148 66V42" stroke="#2f9e44" stroke-width="3" stroke-linecap="round"/>
-  <text class="dh-duck" x="84" y="64" font-size="26" text-anchor="middle">🦆</text><path d="M120 20q30-30 40 0" fill="none" stroke="#ef4444" stroke-width="3" opacity=".0"/>`;
+  <text class="dh-duck" x="84" y="64" font-size="26" text-anchor="middle">🦆</text>`;
 }
-const ART={play:playArt,home:homeArt,kitchen:kitchenArt,yard:yardArt,park:parkArt,pond:pondArt};
+const ART={play:playArt,wash:washArt,home:homeArt,kitchen:kitchenArt,yard:yardArt,park:parkArt,pond:pondArt};
 
 function svg(o){
   const night=!!o.night,winter=!!o.winter,pet=o.pet||"🐾",cur=o.cur||"home";
@@ -95,7 +110,7 @@ function svg(o){
   const cloud=(k,x,y,s)=>`<g class="dh-pop" data-pop="${k}" tabindex="0" role="button" aria-label="A cloud" transform="translate(${x} ${y}) scale(${s})"><g class="dh-jg"><g class="dh-cloud ${k}"><circle cx="0" cy="0" r="48" fill="transparent"/><ellipse cx="0" cy="8" rx="40" ry="14" fill="${night?"#8b8fd6":"#fff"}"/><ellipse cx="-14" cy="-4" rx="20" ry="14" fill="${night?"#8b8fd6":"#fff"}"/><ellipse cx="14" cy="-8" rx="18" ry="16" fill="${night?"#8b8fd6":"#fff"}"/></g></g></g>`;
   const lights=winter?`<path d="M44 206Q320 244 596 206" fill="none" stroke="#166534" stroke-width="3"/>${Array.from({length:14},(_,i)=>{const x=60+i*38.5,y=206+Math.sin(i/13*Math.PI)*17;return `<circle class="dh-lt" style="animation-delay:${-(i%5)*.3}s" cx="${x}" cy="${y+4}" r="6" fill="${["#ef4444","#fbbf24","#34d399","#60a5fa","#f472b6"][i%5]}"/>`}).join("")}`:"";
   const snowcap=winter?`<path d="M52 188L320 62L588 188" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 15" opacity=".95"/>`:"";
-  const flakes=winter?Array.from({length:22},(_,i)=>`<circle class="dh-snow" style="left:0;animation-delay:${-(i*.73)%9}s;animation-duration:${7+(i%5)}s;--x:${(i*53)%620+10}px" cx="0" cy="0" r="${2+(i%3)}" fill="#fff"/>`).join(""):"";
+  const flakes=winter?Array.from({length:22},(_,i)=>`<circle class="dh-snow" style="animation-delay:${-(i*.73)%9}s;animation-duration:${7+(i%5)}s;--x:${(i*53)%620+10}px" cx="0" cy="0" r="${2+(i%3)}" fill="#fff"/>`).join(""):"";
   const lit=night?"#ffe27a":"#bfe6ff";
   const rooms=ROOMS.map(r=>{
     const outdoor=r.place==="out";
@@ -103,8 +118,8 @@ function svg(o){
       <g class="dh-rin" transform="translate(${r.x} ${r.y})"><clipPath id="dhc-${r.k}"><rect width="${r.w}" height="${r.h}" rx="${outdoor?22:12}"/></clipPath><g clip-path="url(#dhc-${r.k})">${ART[r.k](night)}${winter&&outdoor?`<rect y="${r.h-34}" width="${r.w}" height="34" fill="#fff" opacity=".78"/>`:""}</g>
       ${pill(r)}<rect class="dh-hl" width="${r.w}" height="${r.h}" rx="${outdoor?22:12}" fill="none" stroke="#ffd54a" stroke-width="6"/></g></g>`;
   }).join("");
-  const home=ROOMS.find(r=>r.k===cur)||ROOMS[1];
-  return `<svg class="dh-svg" viewBox="0 0 640 600" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="The dollhouse with six places to visit" focusable="false">
+  const home=ROOMS.find(r=>r.k===cur)||ROOMS[2];
+  return `<svg class="dh-svg" viewBox="0 0 640 600" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="The dollhouse with seven places to visit" focusable="false">
   <defs><linearGradient id="dhSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night?"#1f2a5c":"#8fd3ff"}"/><stop offset="1" stop-color="${night?"#5b4aa0":"#eaf9ff"}"/></linearGradient>
   <linearGradient id="dhRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c084fc"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
   <linearGradient id="dhGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${winter?"#f3f8ff":"#7ccf6a"}"/><stop offset="1" stop-color="${winter?"#dbe8f7":"#4faf55"}"/></linearGradient>
@@ -120,7 +135,7 @@ function svg(o){
    <rect x="46" y="190" width="548" height="16" rx="8" fill="#fde68a" stroke="#f59e0b" stroke-width="3"/>
    <circle cx="320" cy="132" r="26" fill="#fff" stroke="#fde68a" stroke-width="6"/><circle cx="320" cy="132" r="19" fill="${lit}"/><path d="M320 113v38M301 132h38" stroke="#fff" stroke-width="3"/>${night?`<circle class="dh-glow" cx="320" cy="132" r="30" fill="#ffe27a" opacity=".35"/>`:""}
    <g class="dh-pop" data-pop="star" tabindex="0" role="button" aria-label="A star on the roof"><g class="dh-jg"><circle cx="320" cy="50" r="30" fill="transparent"/><text class="dh-startw" x="320" y="62" text-anchor="middle" font-size="34">⭐</text></g></g>
-   <rect x="64" y="204" width="512" height="272" rx="18" fill="#fbbf8a" stroke="#e07a4f" stroke-width="5"/><rect x="76" y="334" width="488" height="10" fill="#e07a4f" opacity=".55"/><rect x="316" y="344" width="8" height="120" fill="#e07a4f" opacity=".55"/>
+   <rect x="64" y="204" width="512" height="272" rx="18" fill="#fbbf8a" stroke="#e07a4f" stroke-width="5"/><rect x="76" y="334" width="488" height="10" fill="#e07a4f" opacity=".55"/><rect x="372" y="216" width="8" height="118" fill="#e07a4f" opacity=".55"/><rect x="316" y="344" width="8" height="120" fill="#e07a4f" opacity=".55"/>
    <rect x="52" y="468" width="536" height="18" rx="9" fill="#a16207"/>
   </g>${lights}
   ${[[40,470],[600,472]].map(([x,y],i)=>`<g class="dh-bush" style="animation-delay:${-i*1.3}s;transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="18" fill="${winter?"#e6f0fb":"#3fae5a"}"/><circle cx="${x+(i?-16:16)}" cy="${y+4}" r="14" fill="${winter?"#f3f8ff":"#4ade80"}"/></g>`).join("")}
@@ -135,7 +150,7 @@ function petEmoji(){
   const m=(cl.textContent||"").match(/\p{Extended_Pictographic}/u);return m?m[0]:"🐾";
 }
 function current(){
-  try{const S=R().state,pf=S.pf[S.place];return {place:S.place,i:Math.max(0,Math.min(2,Math.floor(pf)))}}catch(e){return {place:"in",i:1}}
+  try{const S=R().state,pf=S.pf[S.place],top=S.place==="in"?3:2;return {place:S.place,i:Math.max(0,Math.min(top,Math.floor(pf)))}}catch(e){return {place:"in",i:1}}
 }
 const night=()=>{const h=new Date().getHours();return h>=19||h<6};
 const winter=()=>document.documentElement.dataset.theme==="winter";
@@ -192,7 +207,7 @@ function visit(r){
 }
 function open(){
   if($("#dh"))return;
-  const cur=current(),here=ROOMS.find(r=>r.place===cur.place&&r.i===cur.i)||ROOMS[1];
+  const cur=current(),here=ROOMS.find(r=>r.place===cur.place&&r.i===cur.i)||ROOMS[2];
   lastFocus=document.activeElement;busy=false;
   const d=document.createElement("div");d.id="dh";d.className="dh";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","The dollhouse");
   d.innerHTML=`<div class="dh-card"><button class="dh-x" type="button" aria-label="Close the dollhouse">✕</button><div class="dh-pic">${svg({night:night(),winter:winter(),pet:petEmoji(),cur:here.k})}</div><p class="dh-cap" id="dh-cap" aria-live="polite">Tap a room to visit it!</p></div>`;

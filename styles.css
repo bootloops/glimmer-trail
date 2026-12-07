@@ -1186,3 +1186,16 @@ html,body{max-width:100%;overflow-x:clip}
 @keyframes dhRise{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-54px) scale(1.2);opacity:0}}
 @keyframes dhSnow{from{transform:translate(var(--x),-12px)}to{transform:translate(calc(var(--x) + 28px),612px)}}
 @media (prefers-reduced-motion:reduce){.dh-svg,.dh,.dh-petg{animation:none!important;transition:none!important}}
+
+/* ---------- Dollhouse: rooms drawn like the Pet House, plus the Washroom ---------- */
+.dh-t.sm{font-size:20px}
+.dh-toy,.dh-duck2,.dh-towel,.dh-bub{transform-box:fill-box;transform-origin:50% 100%}
+.dh-toy{animation:dhBob 2.8s ease-in-out infinite}
+.dh-toy.b{animation-delay:-.9s}
+.dh-toy.c{animation-delay:-1.8s}
+.dh-duck2{animation:dhBob 2.2s ease-in-out infinite}
+.dh-towel{transform-origin:50% 0;animation:dhSway 3.2s ease-in-out infinite alternate}
+.dh-towel.b{animation-delay:-1.6s}
+.dh-bub{animation:dhBubble 3.2s ease-in-out infinite}
+.dh-bub.b{animation-delay:-1.6s}
+@keyframes dhBubble{0%{transform:translateY(6px) scale(.9);opacity:.5}50%{opacity:1}100%{transform:translateY(-14px) scale(1.08);opacity:.2}}
