@@ -37,3 +37,4 @@ Status as of December 2026. Small patches, one pull request at a time. `main` is
 - Keep it free and private: no accounts, no analytics, no ads
 - Dev-only AI helper (kept outside the app, never in the child UI): the local model drafts patch scripts in the anchored-Python style for a developer to review and apply through the normal PR flow.
 - Quest and Game Maker: the local model fills in fixed game templates (quiz, sort, order, memory match, true or false, word builder) as data. The app validates and safety-checks it, a grown-up approves it, and it appears on the map or in the Game Room. The model never writes code that runs in the app.
+- Dollhouse plan: (1) overview screen, done. (2) Kitchen activity (follow a recipe in order, count ingredients) and a daily mailbox gift. (3) Music room using the beat game. (4) Outfits unlocked by room activities. (5) Craft room and garden room. Every room stays free, with original characters and no random-chance prizes.
