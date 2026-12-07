@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Pet House: the long brown line under the Christmas tree and the shade tree is gone (the trees were picking up the orange button style)
+
 ### Added
 - Puzzle Cube in the Game Room: a 3D 2x2 and 3x3 cube to turn, scramble (Easy, Medium, Hard) and solve, with Undo, Hint and Solve for me; stars for solving it yourself
 ### Fixed
