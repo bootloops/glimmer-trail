@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Grown-ups, Local AI card: it no longer shows green just because a model name is saved. It checks Ollama and shows connected, checking, model missing, cannot reach, or not set up
+
 ### Changed
 - Grown-ups, Create: a Local AI card at the top to connect Ollama and pick a model (no more hunting in Idea Workshop), a tidier Make a Story card, and Map layout moved to Settings
 
