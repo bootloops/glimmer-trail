@@ -1199,3 +1199,25 @@ html,body{max-width:100%;overflow-x:clip}
 .dh-bub{animation:dhBubble 3.2s ease-in-out infinite}
 .dh-bub.b{animation-delay:-1.6s}
 @keyframes dhBubble{0%{transform:translateY(6px) scale(.9);opacity:.5}50%{opacity:1}100%{transform:translateY(-14px) scale(1.08);opacity:.2}}
+
+/* ---------- Grown-ups: Local AI card and tidier Make a Story card ---------- */
+.ai-hub{margin:0 0 14px;padding:14px 16px}
+.ai-hub-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ai-dot{width:14px;height:14px;border-radius:50%;flex:none;background:#cbd5e1;box-shadow:0 0 0 4px rgba(203,213,225,.4)}
+.ai-hub.ok .ai-dot{background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.25)}
+.ai-hub-txt{flex:1;min-width:170px;display:flex;flex-direction:column;gap:2px}
+.ai-hub-body{margin-top:12px;display:flex;flex-direction:column;gap:6px;border-top:2px dashed var(--line);padding-top:12px}
+.ai-hub-body label{font-weight:800;margin-top:6px}
+.ai-hub-body input,.ai-hub-body select{width:100%;max-width:100%;box-sizing:border-box}
+.ai-hub-msg{min-height:1.2em}
+.ai-hub-https{margin:0}
+.ai-help{margin-top:6px}
+.ai-help summary{cursor:pointer;font-weight:800}
+.ai-help ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.ai-story{text-align:left}
+.ai-story h2{margin:0 0 4px;font-size:1.3rem}
+.ai-story .ai-lab{display:block;font-weight:800;margin:10px 0 6px}
+.ai-story #mktopic{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border:2px solid var(--line);border-radius:14px;font:inherit;font-weight:700;background:#fff;color:var(--ink)}
+.ai-story #mktopic:focus{outline:3px solid #c4b5fd;outline-offset:1px}
+.ai-story .row{justify-content:flex-start}
+.ai-story-hint{margin:8px 0 0}
