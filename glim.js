@@ -307,7 +307,7 @@ async function send(raw,silent){
 const MODES=[["off","Off (no floating Glim)"],["still","Still (rests in a corner)"],["calm","Calm (gentle flutters)"],["play","Playful (more flutters)"]];
 function cardHTML(){
   const c=cfg(),ai=aiCfg(),s=S(),log=(s&&Array.isArray(s.glimLog)?s.glimLog:[]).slice(-10).reverse();
-  const status=ai.model?"Local AI: "+esc(ai.model)+" (connect and test it in the Idea Workshop).":"No local AI is connected yet. Glim still works with built-in hints, check-ins, fun facts and breathing.";
+  const status=ai.model?"Local AI: "+esc(ai.model)+" (connect and test it in Grown-ups, Create, Local AI).":"No local AI is connected yet. Glim still works with built-in hints, check-ins, fun facts and breathing.";
   return '<div class="card" id="gl-sec"><div class="switch"><span>Floating Glim</span><select id="gl-mode" aria-label="Floating Glim">'+MODES.map(([k,l])=>'<option value="'+k+'"'+(c.mode===k?" selected":"")+">"+l+"</option>").join("")+'</select></div>'
    +'<div class="switch"><span>Let children chat with Glim</span><button type="button" id="gl-chat" class="'+(c.chat?"on":"")+'" aria-pressed="'+c.chat+'">'+(c.chat?"On":"Off")+"</button></div>"
    +'<p class="muted" id="gl-ai">'+status+'</p><p class="muted">Chat is off unless you switch it on, and it needs your own local AI (Ollama). When it is on, what a child types and a few words about their current screen go only to your Ollama. The nickname is never sent. Replies are checked, and anything unsafe is swapped for a gentle built-in answer. Private details and worrying messages are not sent to the AI at all. Idea Workshop ideas are still always reviewed by you.</p>'

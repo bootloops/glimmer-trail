@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Grown-ups, Create: a Local AI card at the top to connect Ollama and pick a model (no more hunting in Idea Workshop), a tidier Make a Story card, and Map layout moved to Settings
+
 ### Added
 - Pet House: a Washroom (aqua walls, tiles, mirror, towels) with the Bath, Soap and Mirror; the Kitchen gets a Mix bowl
 ### Changed

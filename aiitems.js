@@ -44,7 +44,7 @@ function validate(list,cat){
 }
 async function generate(cat,theme,count){
   const S=A().S(),ai=S.settings.ai||{};
-  if(!ai.model)throw new Error("Connect Ollama and pick a model in the Idea Workshop first.");
+  if(!ai.model)throw new Error("Connect Ollama and pick a model in the Local AI card (Grown-ups, Create) first.");
   const [lo,hi]=LIM[cat],t=cleanTheme(theme);
   const spec={food:"healthy-looking foods or snacks a pet could eat",toy:"toys a pet could play with",wear:"things a pet could wear (hats, glasses, scarves, costume pieces)",home:"decorations for a pet's room"}[cat];
   const extra=cat==="wear"?' Add "where": "hat" or "glasses".':cat==="home"?' Add "where": "left", "right" or "top" (top means on the wall).':"";
