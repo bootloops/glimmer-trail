@@ -1221,3 +1221,7 @@ html,body{max-width:100%;overflow-x:clip}
 .ai-story #mktopic:focus{outline:3px solid #c4b5fd;outline-offset:1px}
 .ai-story .row{justify-content:flex-start}
 .ai-story-hint{margin:8px 0 0}
+
+/* ---------- Grown-ups: Local AI card status colours ---------- */
+.ai-hub.warn .ai-dot{background:#f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,.25)}
+.ai-hub.bad .ai-dot{background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.25)}

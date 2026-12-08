@@ -1,9 +1,9 @@
 /* Glimmer Trail: Local AI card for Grown-ups. One place, at the top of the Create tab, to connect the local AI (Ollama) and pick a model.
-   - Before: you had to open "Idea Workshop" (further down) to connect anything, even for Make a Story.
-   - Now: a "Local AI" card shows whether it is ready and holds the address box, Connect button and Model list.
    - It MOVES the existing controls (#aiurl, #aiconn, #aimodel); their saved settings and behaviour are unchanged.
-   - Connect messages are copied up to the card, so you see them where you pressed the button.
-   - A short "Can't connect?" help explains the usual causes (allowed origin, network address, secure-page rules).
+   - The status dot is LIVE: with a saved model it asks your Ollama (GET /api/tags, nothing else is sent) and shows
+     green = connected, amber = checking or the saved model is not installed, red = cannot reach it, grey = not set up.
+   - A saved model alone never counts as connected. If the model list is empty it is filled from what Ollama reports.
+   - Connect messages are copied up to the card. "Can't connect?" lists the usual fixes.
    - It also tidies the Make a Story card: left-aligned, a labelled full-width idea box, no oversized icon.
    Loaded after grownups.js. Nothing new is saved. */
 (function(){
@@ -11,18 +11,52 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const cfg=()=>{try{return window.GT_API.S().settings.ai||{}}catch(e){return {}}};
 const lab=el=>{const p=el&&el.previousElementSibling;return p&&p.tagName==="LABEL"?p:null};
-let last="";
+const base=()=>String(cfg().url||"http://localhost:11434").replace(/\/+$/,"");
+const local=u=>/^https?:\/\/(localhost|127\.\d+\.\d+\.\d+|\[::1\])(:|\/|$)/i.test(String(u||""));
+let last="",st="unset",tok=0;
 
+const TXT={
+  unset:["Local AI is not set up yet",()=>"Add your Ollama address, press Connect, then pick a model."],
+  reach:["Ollama found. Pick a model",()=>"Choose a model below."],
+  checking:["Checking the local AI…",()=>"Saved model: "+cfg().model+"  ·  "+base()],
+  ok:["Local AI is connected",()=>"Model: "+cfg().model+"  ·  "+base()],
+  missing:["Connected, but the saved model is not installed",()=>"Saved: "+cfg().model+". Pick another model below."],
+  down:["Cannot reach the local AI",()=>"Address: "+base()+". Press Connect, or open Can't connect? below."]
+};
 function paint(hub){
-  const c=cfg(),ok=!!c.model;
-  hub.classList.toggle("ok",ok);
-  $("#ai-hub-t",hub).textContent=ok?"Local AI is ready":"Local AI is not set up yet";
-  $("#ai-hub-s",hub).textContent=ok?"Model: "+c.model+(c.url?"  ·  "+c.url:""):"Add your Ollama address, press Connect, then pick a model.";
-  const tg=$("#ai-hub-toggle",hub);
-  if(tg&&!tg.dataset.touched){const open=!ok;$("#ai-hub-body",hub).hidden=!open;tg.setAttribute("aria-expanded",String(open));tg.textContent=open?"Hide":(ok?"Change":"Set up")}
-  const secure=location.protocol==="https:"&&/^http:\/\//i.test(String(c.url||""));
+  const saved=!!cfg().model;
+  if(!saved&&(st==="ok"||st==="checking"||st==="missing"))st="unset";
+  const [t,s]=TXT[st]||TXT.unset;
+  hub.classList.toggle("ok",st==="ok");
+  hub.classList.toggle("bad",st==="down");
+  hub.classList.toggle("warn",st==="checking"||st==="missing"||st==="reach");
+  $("#ai-hub-t",hub).textContent=t;$("#ai-hub-s",hub).textContent=s();
+  const tg=$("#ai-hub-toggle",hub),body=$("#ai-hub-body",hub);
+  if(tg&&!tg.dataset.touched){const open=st!=="ok";body.hidden=!open;tg.setAttribute("aria-expanded",String(open));tg.textContent=open?"Hide":"Change"}
+  const secure=location.protocol==="https:"&&/^http:\/\//i.test(String(cfg().url||""))&&!local(cfg().url);
   $("#ai-hub-https",hub).hidden=!secure;
-  const st=$("#ai-story-hint");if(st)st.hidden=ok;
+  const hint=$("#ai-story-hint");if(hint){hint.hidden=st==="ok";hint.textContent=st==="down"?"The local AI cannot be reached right now. Check the Local AI card above.":"The local AI is not ready yet. Use the Local AI card above first."}
+}
+function fill(names){
+  const sel=$("#aimodel"),c=cfg();if(!sel||!names.length||sel.options.length>1)return;
+  sel.innerHTML="";
+  if(!(c.model&&names.includes(c.model))){const p=document.createElement("option");p.value="";p.textContent="Pick a model…";sel.appendChild(p)}
+  names.forEach(n=>{const o=document.createElement("option");o.value=o.textContent=n;sel.appendChild(o)});
+  sel.value=c.model&&names.includes(c.model)?c.model:"";
+}
+async function ping(hub){
+  const c=cfg(),my=++tok;
+  if(!c.model){st=st==="down"?"down":"unset";paint(hub);return}
+  st="checking";paint(hub);
+  try{
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),3500);
+    const r=await fetch(base()+"/api/tags",{signal:ctl.signal,cache:"no-store"});clearTimeout(t);
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const j=await r.json(),names=(j.models||[]).map(m=>m&&m.name).filter(Boolean);
+    if(my!==tok)return;
+    fill(names);st=names.includes(c.model)?"ok":"missing";
+  }catch(e){if(my!==tok)return;st="down"}
+  paint(hub);
 }
 function tidyStory(gu){
   const inp=$("#mktopic",gu);if(!inp)return;
@@ -33,7 +67,6 @@ function tidyStory(gu){
   const h=$("h2",card);if(h&&!/✨/.test(h.textContent))h.textContent="✨ "+h.textContent;
   if(!card.querySelector("label.ai-lab")){const l=document.createElement("label");l.className="ai-lab";l.htmlFor="mktopic";l.textContent="Story idea";inp.before(l)}
   const hint=document.createElement("p");hint.id="ai-story-hint";hint.className="muted ai-story-hint";hint.hidden=true;
-  hint.textContent="The local AI is not set up yet. Use the Local AI card above first.";
   const mkg=$("#mkg",card);if(mkg)mkg.before(hint);
 }
 function build(gu){
@@ -49,11 +82,17 @@ function build(gu){
   const slot=$("#ai-hub-slot",hub);
   [lab(url),url,(conn.parentElement&&conn.parentElement!==conn.closest(".card")&&!conn.parentElement.querySelector("#aigen,#aimodel,#aiurl"))?conn.parentElement:conn,lab(model),model].forEach(n=>{if(n)slot.appendChild(n)});
   panel.prepend(hub);
-  $("#ai-hub-toggle",hub).onclick=e=>{const b=e.currentTarget,body=$("#ai-hub-body",hub),open=body.hidden;b.dataset.touched="1";body.hidden=!open;b.setAttribute("aria-expanded",String(open));b.textContent=open?"Hide":(cfg().model?"Change":"Set up")};
-  gu.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="aiconn")last="conn";else if(b.id==="aigen"||b.id==="aiweek")last="gen";else return;if(last==="conn"){$("#ai-hub-msg",hub).textContent="";$("#ai-hub-toggle",hub).dataset.touched="1"}},true);
-  if(aist)new MutationObserver(()=>{if(last==="conn")$("#ai-hub-msg",hub).textContent=aist.textContent;paint(hub)}).observe(aist,{childList:true,characterData:true,subtree:true});
-  model.addEventListener("change",()=>setTimeout(()=>paint(hub),50));
-  paint(hub);
+  $("#ai-hub-toggle",hub).onclick=e=>{const b=e.currentTarget,body=$("#ai-hub-body",hub),open=body.hidden;b.dataset.touched="1";body.hidden=!open;b.setAttribute("aria-expanded",String(open));b.textContent=open?"Hide":"Change"};
+  gu.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="aiconn")last="conn";else if(b.id==="aigen"||b.id==="aiweek")last="gen";else return;if(last==="conn"){$("#ai-hub-msg",hub).textContent="";$("#ai-hub-toggle",hub).dataset.touched="1";tok++;st=cfg().model?"checking":"unset";paint(hub)}},true);
+  if(aist)new MutationObserver(()=>{
+    const t=aist.textContent||"";
+    if(last==="conn"){$("#ai-hub-msg",hub).textContent=t;
+      if(/^Cannot reach/i.test(t)){tok++;st="down"}
+      else if(/^Connected/i.test(t)){setTimeout(()=>ping(hub),150)}
+      paint(hub)}
+  }).observe(aist,{childList:true,characterData:true,subtree:true});
+  model.addEventListener("change",()=>setTimeout(()=>ping(hub),80));
+  paint(hub);ping(hub);
 }
 function run(){
   const v=$("#view"),gu=v&&v.querySelector(".gu");
@@ -65,6 +104,6 @@ function start(){
   new MutationObserver(()=>setTimeout(run,40)).observe(v,{childList:true});
   setTimeout(run,60);
 }
-window.GTAIHub={run,paint};
+window.GTAIHub={run,paint,ping};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
