@@ -1310,3 +1310,16 @@ body.ls-has-bar #view{padding-bottom:72px}
 @keyframes tmPop{0%{transform:scale(.6)}100%{transform:scale(1)}}
 @keyframes tmHint{50%{transform:scale(1.07);border-color:#f59e0b}}
 @media (prefers-reduced-motion:reduce){.tm-joined.pop,.tm-card.hint{animation:none}.tm-card.hint{border-color:#f59e0b}}
+
+/* ---------- Learning Path Workshop ---------- */
+#pb-sec label{display:block;margin:10px 0 4px;font-weight:700}
+#pb-sec input[type=text],#pb-sec select{width:100%;max-width:100%;min-height:44px;padding:8px 10px;border:2px solid var(--line,#eadfc9);border-radius:12px;font:inherit;background:#fff;color:inherit}
+.pb-grid{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.pb-ed{margin-top:14px;padding:12px;border:2px dashed var(--line,#eadfc9);border-radius:16px;background:#fffdf6}
+.pb-steps{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:6px}
+.pb-step{display:flex;align-items:center;gap:8px;padding:6px 8px;border:2px solid var(--line,#eadfc9);border-radius:14px;background:#fff}
+.pb-step b{flex:1;min-width:0}
+.pb-btns{display:flex;gap:4px}
+.pb-btns .ghost{min-width:40px;min-height:40px;padding:0}
+.pb-em .chip{min-width:44px}
+@media (max-width:420px){.pb-grid{grid-template-columns:1fr}}

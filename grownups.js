@@ -7,7 +7,7 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const TABS=[["progress","📊","Progress"],["create","🎨","Create"],["settings","⚙️","Settings"],["data","🔐","Data & about"]];
 const RULES=[
-  ["create",/idea workshop|approved ideas|pet store workshop|kept stories|make a story/i],
+  ["create",/idea workshop|approved ideas|pet store workshop|learning path|kept stories|make a story/i],
   ["settings",/^\W*(settings|sound|games|map layout)\b/i],
   ["data",/your data|privacy|about glimmer/i],
   ["progress",/adapts|progress|skills|activity|heart cove|mind meadow|body hills/i]
