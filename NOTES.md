@@ -38,6 +38,8 @@ Everything lives in the repo root. Scripts are plain `<script>` files loaded by 
 | `cube.js` | Puzzle Cube: 3D 2x2 and 3x3 cube (Game Room tile, `window.GTCube`). Stickers have a position and a facing; a move turns the stickers of one layer. Counts saved in `d.cube` |
 | `storymaker.js` | Story Maker: page count, reading level and sentence length for "Make a story" (hooked from `makeAIStory` in `app.js`, `window.GTStory`). Checks page count and page length, retries once, drops unsuitable stories. Choices in `settings.story` |
 | `lessons.js` | The Lessons tab: learning paths made of lessons (steps). `GTLessons.addStep/addPath` lets other files add lessons and paths. Has a no-AI "Just for me" fallback path. Saves d.lessons |
+| `clocks.js` | Shared analog and digital clock drawing and wording (`window.GTClock`: svg, digital, words, rnd). Hands: short red = hour, long blue = minutes |
+| `timematch.js` | Time Match (Game Room tile, `window.GTTimeMatch`): match clocks to times or words, five levels. Registers the Time Teller path with `GTLessons`. Saves d.time |
 | `glim.js`, `glimguide.js` | Glim companion and guided tours |
 | `jukebox.js`, `song.js`, `audio.js` | Music box, Song Studio, sounds (`window.GTAudio`) |
 | `readchoices.js` | Reads situations and answers aloud, one at a time |
