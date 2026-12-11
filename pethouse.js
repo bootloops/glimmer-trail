@@ -40,7 +40,7 @@ const AREAS={
  {k:"wash",n:"🛁 Washroom",svg:SVGS.wash,props:[{e:"🛁",l:"Bath",x:.3,b:17,act:"wash"},{e:"🧼",l:"Soap",x:.58,b:18,act:"soap"},{e:"🪞",l:"Mirror",x:.84,b:18,act:"mirror"}]}
  ],
  out:[
-  {k:"yard",n:"🌻 Yard",svg:SVGS.yard,props:[{e:"🚪",l:"Home",x:.13,b:20,act:"in",cls:"hot door"},{e:"🌻",l:"Flowers",x:.46,b:18,act:"flowers"},{e:"🛍️",l:"Shop",x:.8,b:18,act:"store"}]},
+  {k:"yard",n:"🌻 Yard",svg:SVGS.yard,props:[{e:"🚪",l:"Home",x:.13,b:20,act:"in",cls:"hot door"},{e:"📬",l:"Mailbox",x:.3,b:18,act:"mail",cls:"pm-mail"},{e:"🌻",l:"Flowers",x:.46,b:18,act:"flowers"},{e:"🛍️",l:"Shop",x:.8,b:18,act:"store"}]},
   {k:"park",n:"🌳 Park",svg:SVGS.park,props:[{e:"🌳",l:"Shade",x:.2,b:22,act:"shade",cls:"big"},{e:"⚽",l:"Kick",x:.55,b:15,act:"ball"},{e:"🦋",l:"Chase",x:.82,top:24,act:"fly",cls:"float"}]},
   {k:"pond",n:"🦆 Pond",svg:SVGS.pond,props:[{e:"🦆",l:"Ducks",x:.32,b:26,act:"duck"},{e:"🐸",l:"Frog",x:.66,b:20,act:"frog"},{e:"🌈",l:"Rainbow",x:.5,top:6,act:"rainbow",cls:"float"}]}
  ]
@@ -136,6 +136,7 @@ function switchPlace(to){
 function act(p){
   const a=p.act;
   try{if(SH()&&SH().act&&SH().act(a,{say,fx,hop,tone,rm,p}))return}catch(e){}
+  try{if(window.GTRoomAct&&window.GTRoomAct(a,{say,fx,hop,tone,rm,p}))return}catch(e){}
   if(a==="closet"){const c=$(".pm-closet",rm);if(c)c.classList.add("open");setTimeout(()=>{openMenu("closet");if(c)setTimeout(()=>c.classList.remove("open"),400)},reduced()?0:380);return}
   if(a==="store")return openMenu("store");
   if(a==="out"||a==="in")return switchPlace(a);
