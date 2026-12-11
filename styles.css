@@ -1225,3 +1225,8 @@ html,body{max-width:100%;overflow-x:clip}
 /* ---------- Grown-ups: Local AI card status colours ---------- */
 .ai-hub.warn .ai-dot{background:#f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,.25)}
 .ai-hub.bad .ai-dot{background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.25)}
+
+/* Free Pet (experimental) */
+.pb-src{font-size:.78rem;margin:0 6px;white-space:nowrap}
+#pb-toggle{font-size:.85rem}
+#pb-toggle.on{outline:2px solid currentColor;outline-offset:1px}
