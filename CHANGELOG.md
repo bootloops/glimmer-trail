@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Lessons tab: open learning paths (Heart & Calm, Curious Mind, Moving Body, Letters & Numbers, Thinking Games) and a built-in "Just for me" path that needs no AI. Progress comes from saved data, a Path / Next lesson bar appears inside lessons, finishing a path gives +2 stars once
+
 ### Fixed
 - Service worker: new versions now win when online (network first, offline copy kept), install can no longer be blocked by one file, and requests to other sites such as Ollama are left to the browser
 
