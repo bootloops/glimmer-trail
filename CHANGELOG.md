@@ -2,6 +2,10 @@
 
 ## Unreleased
 ### Added
+- Time Match (Game Room): match analog clocks to digital times or words, five levels, tap or drag, reads the time aloud, no timer. Time Teller path in Lessons
+- Shared clocks.js for analog and digital clock drawing and wording
+
+### Added
 - Lessons tab: open learning paths (Heart & Calm, Curious Mind, Moving Body, Letters & Numbers, Thinking Games) and a built-in "Just for me" path that needs no AI. Progress comes from saved data, a Path / Next lesson bar appears inside lessons, finishing a path gives +2 stars once
 
 ### Fixed
