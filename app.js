@@ -69,7 +69,7 @@ function chrome(){
   document.body.classList.toggle("view-map",view==="map");
   const p=prof(),top=$("#top");
   if(p&&!bare){const d=D();top.innerHTML=`<button class="who" id="whochip" aria-label="Switch explorer"><span class="av">${p.avatar}</span>${esc(p.name)}</button><div class="pills"><span class="pill" title="Stars">⭐ ${d.stars-(d.spent||0)}</span><span class="pill" title="Glow days">✨ ${d.visits.length}</span></div>`;$("#whochip").onclick=()=>go("who")}else top.innerHTML="";
-  const items=[["map","🗺️","Map"],["play","🎈","Play"],["nook","📚","Story Nook"],["journal","📖","Journal"],["pet","🐾","Pet House"],["grown","🔒","Grown-ups"]];
+  const items=[["map","🗺️","Map"],["lessons","🎓","Lessons"],["play","🎈","Play"],["nook","📚","Story Nook"],["journal","📖","Journal"],["pet","🐾","Pet House"],["grown","🔒","Grown-ups"]];
   $("#nav").innerHTML=items.map(([id,e,l])=>`<button class="nbtn ${(view===id||(id==="pet"&&view==="garden"))?"on":""}" data-v="${id}" aria-label="${l}"><span>${e}</span>${l}</button>`).join("");
   $$("#nav .nbtn").forEach(b=>b.onclick=()=>{b.dataset.v==="grown"?gate():go(b.dataset.v)});
 }
@@ -79,7 +79,7 @@ function go(v,p){
   if(!prof()&&v!=="who")v="who";
   view=v;window.scrollTo(0,0);
   chrome();
-  const fn={who:viewWho,map:viewMap,play:viewPlay,nook:viewNook,journal:viewJournal,garden:viewGarden,pet:viewPet,grown:viewGrown,quest:startQuest}[v]||viewMap;
+  const fn={who:viewWho,map:viewMap,play:viewPlay,nook:viewNook,journal:viewJournal,garden:viewGarden,lessons:p=>window.GTLessons?window.GTLessons.view(p):viewMap(),pet:viewPet,grown:viewGrown,quest:startQuest}[v]||viewMap;
   fn(p);
   const m=$("#view");if(m)m.focus({preventScroll:true});
 }
