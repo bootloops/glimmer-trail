@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Free pet: its own lines are now read aloud when Read aloud is on
+
 ### Added
 - Pet House: an experimental Free Pet switch. The pet explores by itself (think, listen, dance, sleep, visit things by tag) with feelings and remembered likes. It uses the local AI (Ollama) when a model is set, and a built-in fallback brain otherwise. The model only picks an action; it never writes what the child reads
 

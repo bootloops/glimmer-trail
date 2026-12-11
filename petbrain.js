@@ -140,7 +140,15 @@ async function askModel(b,ps){
 }
 
 /* ---------- doing things ---------- */
-function say(t){const e=$("#ph-say");if(e)e.textContent=t}
+function say(t){
+  const e=$("#ph-say");if(e)e.textContent=t;
+  try{
+    const a=A();
+    if(!a||!a.readOn||!a.readOn()||!a.speak)return;
+    if(window.speechSynthesis&&window.speechSynthesis.speaking)return;
+    a.speak(String(t).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,"").trim());
+  }catch(err){}
+}
 function fx(list){
   const r=$("#ph-room");if(!r)return;
   list.forEach((e,i)=>{const s=document.createElement("span");s.className="ph-fx";s.textContent=e;s.style.left=(34+Math.random()*32)+"%";s.style.animationDelay=(i*.12)+"s";r.appendChild(s);setTimeout(()=>s.remove(),1800)});
