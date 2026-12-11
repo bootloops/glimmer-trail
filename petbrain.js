@@ -180,7 +180,7 @@ const brainOn=()=>{const b=B();return !!(b&&b.on)};
 brain.on=brainOn;
 function busy(){
   if(document.hidden||!roomOK())return true;
-  if($("#overlay .modal,#overlay .ph-modal,.kc,#dh"))return true;
+  if($("#overlay .modal,#overlay .ph-modal"))return true;
   if($("#ph-dock.tray,#ph-dock.playing,#ph-toy"))return true;
   const pet=$("#ph-pet"),st=$(".ph-stage");
   if(pet&&pet.classList.contains("ph-sleep"))return true;

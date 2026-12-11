@@ -24,8 +24,6 @@ Everything lives in the repo root. Scripts are plain `<script>` files loaded by 
 | `pet.js` | Pet, store items, meters, `window.GTPet` |
 | `petworld.js`, `petbuddy.js` | Pet on the map and as a companion during quests |
 | `pethouse.js` | Pet House rooms, Closet, Shop button, outside areas, `window.GTRooms` |
-| `clocks.js` | Shared analog and digital clock drawing and wording (`window.GTClock`: svg, digital, words, rnd). Used by Kitchen recipes and Time Match |
-| `kitchen.js` | Kitchen Recipe Book (data-driven `RECIPES`) and the daily Mailbox. Hooks `window.GTRoomAct` from pethouse.js. Saves d.kitchen and d.mail |
 | `dollhouse.js` | Dollhouse: animated SVG cutaway of the Pet House (Rooms button, `window.GTDollhouse`). Room list `ROOMS` holds each room's place, index and spot; tapping one calls `GTRooms.switchPlace` and `GTRooms.walkTo`. Add a room by adding a `ROOMS` entry and an art function |
 | `activity.js`, `rewards.js` | Activity log, daily prize chest |
 | `aiitems.js` | Pet Store Workshop (optional local AI) |

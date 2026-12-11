@@ -2,10 +2,6 @@
 
 ## Unreleased
 ### Added
-- Pet House Kitchen: a Recipe Book (Fruit Bowl, Sandwich Stack, Pancake Party) with counting, stirring, ordering, fractions and clock reading; the dish feeds the pet. A daily Mailbox in the Yard with a postcard from Glim
-- Shared clocks.js for analog and digital time (used by the recipes, and by Time Match next)
-
-### Added
 - Pet House: an experimental Free Pet switch. The pet explores by itself (think, listen, dance, sleep, visit things by tag) with feelings and remembered likes. It uses the local AI (Ollama) when a model is set, and a built-in fallback brain otherwise. The model only picks an action; it never writes what the child reads
 
 ### Fixed
