@@ -134,7 +134,7 @@ function openPath(id){try{A().go("lessons",{path:id})}catch(e){}}
 const head=t=>`<div class="qbar"><button class="qbtn" id="ls-back" type="button" aria-label="Back">←</button><h2 style="margin:0;flex:1">${t}</h2></div>`;
 function card(p,showTier){
   const pr=progress(p),pct=pr.total?Math.round(pr.n/pr.total*100):0;
-  return `<button type="button" class="ls-card" data-p="${esc(p.id)}" style="--c:${esc(p.color)}" aria-label="${esc(p.title)}. ${pr.n} of ${pr.total} lessons done"><span class="ls-e" aria-hidden="true">${p.e}</span><span class="ls-t"><b>${esc(p.title)}</b><small>${esc(p.blurb)}</small>${showTier?`<small class="ls-tier">For ${p.tiers.map(tierLabel).join(", ")}</small>`:""}<i class="ls-prog" aria-hidden="true"><b style="width:${pct}%"></b></i></span><em class="ls-n">${pr.n}/${pr.total}</em></button>`;
+  return `<button type="button" class="ls-card" data-p="${esc(p.id)}" style="--c:${esc(p.color)}" aria-label="${esc(p.title)}. ${pr.n} of ${pr.total} lessons done"><span class="ls-e" aria-hidden="true">${p.e}</span><span class="ls-t"><b>${esc(p.title)}</b><small>${esc(p.blurb)}</small>${p.custom?'<small class="ls-tier">Made by a grown-up ✨</small>':""}${showTier?`<small class="ls-tier">For ${p.tiers.map(tierLabel).join(", ")}</small>`:""}<i class="ls-prog" aria-hidden="true"><b style="width:${pct}%"></b></i></span><em class="ls-n">${pr.n}/${pr.total}</em></button>`;
 }
 function home(){
   const v=$("#view"),t=tier(),l=L();
@@ -198,7 +198,8 @@ function wire(){
   return true;
 }
 function start(){let n=0;const t=setInterval(()=>{if(wire()||++n>50)clearInterval(t)},100);wire()}
+function removePath(id){const i=PATHS.findIndex(p=>p.id===id&&p.custom);if(i<0)return false;PATHS.splice(i,1);return true}
 addBuiltInSteps();addBuiltInPaths();
-window.GTLessons={view,addStep,addPath,steps:()=>Object.values(STEPS).map(s=>({id:s.id,title:s.title,e:s.e,dom:s.dom,tiers:s.tiers||null})),paths:()=>PATHS.slice(),personal,progress,launch,_STEPS:STEPS};
+window.GTLessons={view,addStep,addPath,removePath,steps:()=>Object.values(STEPS).filter(s=>!s.avail||s.avail()).map(s=>({id:s.id,title:s.title,e:s.e,dom:s.dom,tiers:s.tiers||null})),paths:()=>PATHS.slice(),personal,progress,launch,_STEPS:STEPS};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

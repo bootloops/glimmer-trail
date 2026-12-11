@@ -40,6 +40,7 @@ Everything lives in the repo root. Scripts are plain `<script>` files loaded by 
 | `lessons.js` | The Lessons tab: learning paths made of lessons (steps). `GTLessons.addStep/addPath` lets other files add lessons and paths. Has a no-AI "Just for me" fallback path. Saves d.lessons |
 | `clocks.js` | Shared analog and digital clock drawing and wording (`window.GTClock`: svg, digital, words, rnd). Hands: short red = hour, long blue = minutes |
 | `timematch.js` | Time Match (Game Room tile, `window.GTTimeMatch`): match clocks to times or words, five levels. Registers the Time Teller path with `GTLessons`. Saves d.time |
+| `pathbuilder.js` | Learning Path Workshop in Grown-ups, Create: build paths for the Lessons tab by AI suggestion (local Ollama, picks lesson ids only), a built-in no-AI helper, or by hand. Saved in `settings.lessonPaths`; registered with `GTLessons.addPath` |
 | `glim.js`, `glimguide.js` | Glim companion and guided tours |
 | `jukebox.js`, `song.js`, `audio.js` | Music box, Song Studio, sounds (`window.GTAudio`) |
 | `readchoices.js` | Reads situations and answers aloud, one at a time |

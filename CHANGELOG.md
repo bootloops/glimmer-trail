@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Learning Path Workshop (Grown-ups, Create): build learning paths for the Lessons tab with AI help, with a built-in no-AI helper, or by hand. Paths only use lessons that exist; a grown-up reviews before anything shows to a child
+
+### Added
 - Time Match (Game Room): match analog clocks to digital times or words, five levels, tap or drag, reads the time aloud, no timer. Time Teller path in Lessons
 - Shared clocks.js for analog and digital clock drawing and wording
 
