@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Service worker: new versions now win when online (network first, offline copy kept), install can no longer be blocked by one file, and requests to other sites such as Ollama are left to the browser
+
 ### Added
 - Pet House Kitchen: a Recipe Book (Fruit Bowl, Sandwich Stack, Pancake Party) with counting, stirring, ordering, fractions and clock reading; the dish feeds the pet. A daily Mailbox in the Yard with a postcard from Glim
 - Shared clocks.js for analog and digital time (used by the recipes, and by Time Match next)

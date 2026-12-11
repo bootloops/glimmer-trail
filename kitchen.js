@@ -208,7 +208,7 @@ const hasMail=()=>M().day!==today();
 function paintBox(){
   try{const w=window.GTPetBrain&&window.GTPetBrain.world;if(w&&w.tags&&!w.tags.Mailbox)w.tags.Mailbox=["wonder","curious"]}catch(e){}
   const b=$('.pm-prop[aria-label="Mailbox"]');if(!b)return;
-  const e=$(".pm-pe",b);if(e)e.textContent=hasMail()?"📬":"📭";
+  const e=$(".pm-pe",b);const want=hasMail()?"📬":"📭";if(e&&e.textContent!==want)e.textContent=want;
   b.classList.toggle("has",hasMail());
 }
 function mail(){
