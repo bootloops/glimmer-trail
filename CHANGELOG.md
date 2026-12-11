@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Fixed
+- Service worker: new versions now win when online (network first, offline copy kept), install can no longer be blocked by one file, and requests to other sites such as Ollama are left to the browser
+
+### Fixed
 - Free pet: its own lines are now read aloud when Read aloud is on
 
 ### Added
