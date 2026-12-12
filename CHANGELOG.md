@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Changed
+- Trace & Write moves on by itself after every character (with a time bar, Stay and Next), flows through sections, never loops, and lessons open on the first unfinished character. Grown-ups switch covers lessons and tracing
+
+### Changed
 - Trace & Write: +1 star for each new shape, letter or number, +1 for each finished section, +2 for the whole alphabet and for 0 to 20, +1 for your first 5 names. Progress per section is shown in the picker
 
 ### Changed
