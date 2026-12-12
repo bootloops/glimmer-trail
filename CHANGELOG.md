@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Lessons move on by themselves: a Lesson complete card shows what is next and goes there after 5 seconds (Go / Stay here; switch in Grown-ups, Settings). Time Match lessons keep their level, show Board 1 of 2 and start the next board automatically. Just for me keeps its order
+
 ### Fixed
 - Drawn pets: the eyes follow the pointer correctly when the pet is turned to face left
 

@@ -1357,3 +1357,15 @@ body.reduce .pa *,body.reduce .pa{animation:none!important;transition:none!impor
 @keyframes paEarR{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(8deg)}94%{transform:rotate(-3deg)}}
 @keyframes paChew{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.55)}}
 @keyframes paBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+
+/* ---------- Lesson complete card and Time Match lesson banner ---------- */
+.ls-done{position:fixed;inset:0;z-index:75;display:grid;place-items:center;padding:16px;background:rgba(59,47,85,.38)}
+.ls-dc{width:min(100%,380px);text-align:center;background:var(--card,#fff);border:4px solid var(--gold,#ffd54a);border-radius:28px;padding:18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:lsPop .35s cubic-bezier(.3,1.5,.5,1)}
+.ls-de{font-size:3.4rem;line-height:1.1}
+.ls-dc b{display:block;font-size:1.3rem;margin:4px 0}
+.ls-dc span{display:block;color:var(--muted,#7a6e94);font-weight:700;margin-bottom:6px}
+.ls-dr{display:flex;flex-direction:column;gap:8px}
+.ls-dr .big{margin-top:6px}
+.tm-lesson{text-align:center;font-weight:700;background:#f1eaff;border:2px solid #ddd6fe;border-radius:16px;padding:8px 12px}
+@keyframes lsPop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.ls-dc{animation:none}}
