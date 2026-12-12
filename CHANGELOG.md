@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Changed
+- Pattern Lab: confetti and +1 star for each solved puzzle (first 10 a day), +1 for a level-up, and the next puzzle opens by itself with a time bar, Stay and Next puzzle
+
+### Changed
 - Trace & Write moves on by itself after every character (with a time bar, Stay and Next), flows through sections, never loops, and lessons open on the first unfinished character. Grown-ups switch covers lessons and tracing
 
 ### Changed
