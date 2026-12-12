@@ -20,9 +20,11 @@ const tone=f=>{try{A().tone(f,.15,.07)}catch(e){}};
 const say=t=>{try{if(A().readOn&&A().readOn())A().speak(String(t).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,""))}catch(e){}};
 const realDay=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let PEND=null,CUR=null;
 const LEVELS=[[1,"o'clock"],[2,"half past"],[3,"quarters"],[4,"5 minutes"],[5,"any minute"]];
 const T=()=>{const d=D();const t=d.time=d.time||{};if(!t.lvl)t.lvl={s:1,p:2,e:3}[band()]||2;if(!t.mode)t.mode="d";t.hi=t.hi||0;t.lo=t.lo||0;t.boards=t.boards||0;t.done=t.done||{};return t};
 
+function lessonCtx(){const L=window.GTLessons,c=L&&L.current&&L.current();return c&&PEND&&c.s===PEND&&!c.was?c:null}
 /* ---------- making a board (always correct, never two the same) ---------- */
 function gen(lvl,n,mode){
   const c=C(),out=[],seen=new Set();let guard=0;
@@ -43,7 +45,7 @@ function hintFor(p){
 /* ---------- the screen ---------- */
 const head=t=>`<div class="qbar"><button class="qbtn" id="pb" type="button" aria-label="Back">←</button><h2 style="margin:0;flex:1">${t}</h2><button class="qbtn" id="tm-help" type="button" aria-label="How to read a clock" title="How to read a clock">?</button></div>`;
 function open(o){
-  o=o||{};
+  o=o||{};PEND=o.step||null;
   const v=$("#view");if(!v||!C())return;
   const t=T();
   if(o.lvl>=1&&o.lvl<=5)t.lvl=o.lvl;
@@ -52,9 +54,9 @@ function open(o){
   newBoard();
 }
 function newBoard(){
-  const v=$("#view"),t=T(),c=C();
+  const v=$("#view"),t=T(),c=C(),lc=lessonCtx();
   const n=band()==="s"?3:4,pairs=gen(t.lvl,n,t.mode);
-  const S={pairs,matched:new Set(),sel:null,miss:0,tries:0,finished:false,top:pairs.map(p=>p.id),bot:shuf(pairs.map(p=>p.id)),dragged:false};
+  const S={pairs,matched:new Set(),sel:null,miss:0,tries:0,finished:false,top:pairs.map(p=>p.id),bot:shuf(pairs.map(p=>p.id)),dragged:false};CUR=S;
   v.innerHTML=head("Time Match 🕐")+`
   <div class="tm-top"><div class="chips tm-lv" role="group" aria-label="Level">${LEVELS.map(([l,n2])=>`<button type="button" class="chip ${l===t.lvl?"on":""}" data-l="${l}" aria-label="Level ${l}, ${n2}">${l}<small> ${n2}</small></button>`).join("")}</div>
   <div class="chips tm-md" role="group" aria-label="Match with"><button type="button" class="chip ${t.mode==="d"?"on":""}" data-m="d">🔢 Numbers</button><button type="button" class="chip ${t.mode==="w"?"on":""}" data-m="w">💬 Words</button></div></div>
@@ -66,6 +68,7 @@ function newBoard(){
   <div class="row tm-acts"><button class="ghost" id="tm-hint" type="button">💡 Hint</button><button class="ghost" id="tm-new" type="button">↻ New clocks</button></div>`;
   $("#pb").onclick=()=>A().go("play");
   $("#tm-help").onclick=()=>{const b=$("#tm-helpbox");b.hidden=!b.hidden};
+  if(lc){const tp=$(".tm-top"),st=(window.GTLessons._STEPS||{})[lc.s]||{title:"Lesson"};if(tp)tp.innerHTML=`<div class="tm-lesson">🎓 <b>${esc(st.title)}</b> · Board ${Math.min((t.done[t.lvl+"-"+t.mode]||0)+1,2)} of 2</div>`}
   $$(".tm-lv .chip",v).forEach(b=>b.onclick=()=>{t.lvl=+b.dataset.l;t.hi=0;t.lo=0;save();newBoard()});
   $$(".tm-md .chip",v).forEach(b=>b.onclick=()=>{t.mode=b.dataset.m;save();newBoard()});
   $("#tm-new").onclick=newBoard;
@@ -124,14 +127,21 @@ function finish(S){
   t.boards++;t.done[key]=(t.done[key]||0)+1;
   const clean=S.miss<=1,hard=S.miss>=4;
   let extra="";
-  if(clean){t.hi++;t.lo=0}else if(hard){t.lo++;t.hi=0}else{t.hi=0;t.lo=0}
+  const lc=lessonCtx();
+  if(lc){}else if(clean){t.hi++;t.lo=0}else if(hard){t.lo++;t.hi=0}else{t.hi=0;t.lo=0}
   let lvlMsg="";
-  if(t.hi>=3&&t.lvl<5){t.lvl++;t.hi=0;lvlMsg=` Level up! Now level ${t.lvl}: ${LEVELS[t.lvl-1][1]}.`}
-  else if(t.lo>=3&&t.lvl>1){t.lvl--;t.lo=0;lvlMsg=" Glim made the clocks a little easier. Mistakes help brains grow!"}
+  if(!lc&&t.hi>=3&&t.lvl<5){t.lvl++;t.hi=0;lvlMsg=` Level up! Now level ${t.lvl}: ${LEVELS[t.lvl-1][1]}.`}
+  else if(!lc&&t.lo>=3&&t.lvl>1){t.lvl--;t.lo=0;lvlMsg=" Glim made the clocks a little easier. Mistakes help brains grow!"}
   const day=realDay();
   if(t.star!==day){t.star=day;d.stars=(d.stars||0)+1;extra=" +1 ⭐";try{A().chrome()}catch(e){}}
   save();try{if(window.GTLog)window.GTLog.add("time_match",key,{miss:S.miss})}catch(e){}
   try{A().confetti()}catch(e){}
+  if(lc){
+    const need=2,n=t.done[key]||0;
+    if(n>=need){msg(`You matched them all!${extra} Lesson complete! ✨`);say("You matched them all! Lesson complete!");try{window.GTLessons.complete(lc.s)}catch(e){}}
+    else{msg(`Board ${n} of ${need} done!${extra} The next clocks are coming up…`);say("Great! Here are the next clocks.");const my=S;setTimeout(()=>{if(PEND===lc.s&&CUR===my&&$("#tm-top"))newBoard()},2300)}
+    return;
+  }
   msg(`You matched them all!${extra}${lvlMsg}`);say("You matched them all!");
   const tray=$("#tm-tray");
   tray.insertAdjacentHTML("afterend",`<div class="center"><button class="big" id="tm-next" type="button">Next clocks ▶</button></div>`);
@@ -177,7 +187,7 @@ let reg=false;
 function regLessons(){
   const Ls=window.GTLessons;if(reg||!Ls||!Ls.addStep)return reg;
   const n=(l,m)=>(((D().time||{}).done)||{})[l+"-"+m]||0;
-  const st=(id,title,e,lvl,m,tiers,why)=>Ls.addStep({id,title,e,why,dom:"mind",tiers,prog:()=>[Math.min(2,n(lvl,m)),2],done:()=>n(lvl,m)>=2,go:()=>open({lvl,mode:m}),avail:()=>!!C()});
+  const st=(id,title,e,lvl,m,tiers,why)=>Ls.addStep({id,title,e,why,dom:"mind",tiers,prog:()=>[Math.min(2,n(lvl,m)),2],done:()=>n(lvl,m)>=2,go:()=>open({lvl,mode:m,step:id}),avail:()=>!!C()});
   st("t_oclock","O'clock","🕐",1,"d",null,"Match clocks to times on the hour.");
   st("t_half","Half past","🕧",2,"d",null,"The long hand on the 6 means half past.");
   st("t_quarter","Quarter past and to","🕒",3,"d",["p","e"],"The long hand on 3 or 9.");

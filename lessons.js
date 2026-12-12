@@ -104,28 +104,64 @@ function personal(){
 const PATH=id=>id==="me"?personal():PATHS.find(p=>p.id===id);
 
 /* ---------- opening a lesson ---------- */
-let CTX=null,launching=false;
-function clearCtx(){CTX=null;const b=$("#ls-bar");if(b)b.remove();document.body.classList.remove("ls-has-bar")}
-function launch(path,s){
+let CTX=null,launching=false,doneT=0,cdT=0;
+const CFG={secs:5,gap:900};
+const autoOn=()=>{try{return A().S().settings.autoNext!==false}catch(e){return true}};
+function clearCtx(){if(CTX&&CTX.iv)clearInterval(CTX.iv);clearTimeout(doneT);clearInterval(cdT);const d=$("#ls-done");if(d)d.remove();CTX=null;const b=$("#ls-bar");if(b)b.remove();document.body.classList.remove("ls-has-bar")}
+function launch(path,s,keep){
   const l=L();l.last={p:path.id,s:s.id};save();log("lesson",s.id,{p:path.id});
   if(/^q_/.test(s.id)){clearCtx();s.go();return}
-  launching=true;
-  CTX={path:path.id,s:s.id};
+  launching=true;clearTimeout(doneT);clearInterval(cdT);if(CTX&&CTX.iv)clearInterval(CTX.iv);{const o=$("#ls-done");if(o)o.remove()}
+  const ids=keep?keep.slice():progress(path).steps.map(x=>x.id);if(!ids.includes(s.id))ids.push(s.id);
+  let was=false;try{was=!!s.done()}catch(e){}
+  CTX={path:path.id,title:path.title,s:s.id,ids,was,fired:false,iv:setInterval(watch,700)};
   try{s.go()}catch(e){clearCtx();launching=false;try{A().toast("That lesson is not available right now.")}catch(e2){}return}
   Promise.resolve().then(()=>{launching=false});
   showBar(path,s);
 }
+function nextOf(){
+  if(!CTX)return null;
+  const list=CTX.ids.map(id=>STEPS[id]).filter(x=>x&&(!x.avail||x.avail()));
+  const i=list.findIndex(x=>x.id===CTX.s),open=x=>{try{return !x.done()}catch(e){return true}};
+  return list.slice(i+1).find(open)||list.slice(0,Math.max(0,i)).find(open)||null;
+}
+function watch(){
+  if(!CTX||launching||CTX.fired||CTX.was)return;
+  const s=STEPS[CTX.s];let d=false;try{d=!!(s&&s.done())}catch(e){}
+  if(d)finish(CTX.s);
+}
+function finish(id){
+  if(!CTX||CTX.s!==id||CTX.fired||CTX.was)return;
+  CTX.fired=true;const c=CTX;
+  doneT=setTimeout(()=>{if(CTX===c)showDone()},CFG.gap);
+}
+function showDone(){
+  const c=CTX;if(!c)return;
+  const path=PATH(c.path)||{id:c.path,title:c.title||"this path",steps:c.ids},nx=nextOf();
+  const old=$("#ls-done");if(old)old.remove();
+  const el=document.createElement("div");el.id="ls-done";el.className="ls-done";el.setAttribute("role","alertdialog");el.setAttribute("aria-live","assertive");el.setAttribute("aria-label","Lesson complete");
+  el.innerHTML=`<div class="ls-dc"><div class="ls-de" aria-hidden="true">🎉</div><b>${nx?"Lesson complete!":"You finished the path!"}</b><span>${nx?"Up next: "+nx.e+" "+esc(nx.title):esc(c.title||"")}</span><div class="ls-dr"><button type="button" class="big" id="ls-go"></button><button type="button" class="ghost" id="ls-stay">${nx?"Stay here":"Keep playing"}</button></div></div>`;
+  document.body.appendChild(el);
+  let left=autoOn()?CFG.secs:0;
+  const label=()=>{$("#ls-go").textContent=(nx?"Go ▶":"See my path")+(left>0?" ("+left+")":"")};
+  const go=()=>{clearInterval(cdT);el.remove();if(nx)launch(path,nx,c.ids);else{clearCtx();openPath(c.path)}};
+  label();$("#ls-go").onclick=go;
+  $("#ls-stay").onclick=()=>{clearInterval(cdT);el.remove()};
+  say(nx?"Lesson complete! Up next: "+nx.title:"You finished the path!");
+  try{$("#ls-go").focus({preventScroll:true})}catch(e){}
+  if(left>0)cdT=setInterval(()=>{left--;if(left<=0)go();else label()},1000);
+}
 function showBar(path,s){
-  const pr=progress(path),i=pr.steps.findIndex(x=>x.id===s.id);
+  const total=CTX?CTX.ids.length:progress(path).total,i=CTX?CTX.ids.indexOf(s.id):0;
   let b=$("#ls-bar");if(b)b.remove();
   b=document.createElement("div");b.id="ls-bar";b.className="ls-pathbar";b.setAttribute("role","region");b.setAttribute("aria-label","Learning path");
-  b.innerHTML=`<button type="button" class="ls-pb" data-a="path" aria-label="Back to the path">☰</button><span class="ls-pt"><b>${esc(s.title)}</b><small>Lesson ${Math.max(1,i+1)} of ${pr.total} · ${esc(path.title)}</small></span><button type="button" class="ls-pb next" data-a="next">${i>=0&&i<pr.steps.length-1?"Next ▶":"Finish ✓"}</button>`;
+  b.innerHTML=`<button type="button" class="ls-pb" data-a="path" aria-label="Back to the path">☰</button><span class="ls-pt"><b>${esc(s.title)}</b><small>Lesson ${Math.max(1,i+1)} of ${total} · ${esc(path.title)}</small></span><button type="button" class="ls-pb next" data-a="next">${nextOf()?"Next ▶":"Finish ✓"}</button>`;
   document.body.appendChild(b);document.body.classList.add("ls-has-bar");
   const nav=document.getElementById("nav"),h=nav&&getComputedStyle(nav).display!=="none"?nav.offsetHeight:0;b.style.bottom=h+"px";
   $('[data-a="path"]',b).onclick=()=>{clearCtx();openPath(path.id)};
   $('[data-a="next"]',b).onclick=()=>{
-    const nx=i>=0?pr.steps[i+1]:null;
-    if(nx)launch(path,nx);else{clearCtx();openPath(path.id)}
+    const nx=nextOf(),keep=CTX&&CTX.ids;
+    if(nx)launch(path,nx,keep);else{clearCtx();openPath(path.id)}
   };
 }
 function openPath(id){try{A().go("lessons",{path:id})}catch(e){}}
@@ -183,6 +219,13 @@ function view(p){
 }
 
 /* ---------- wiring ---------- */
+function injectSwitch(){
+  const sec=$("#pl-sec");if(!sec||$("#ls-auto",sec)||!A()||!A().S)return;
+  const on=autoOn();
+  sec.insertAdjacentHTML("beforeend",`<div class="switch" style="margin-top:8px"><span>Go to the next lesson by itself</span><button id="ls-auto" class="${on?"on":""}" type="button">${on?"On":"Off"}</button></div>`);
+  $("#ls-auto").onclick=e=>{const s=A().S().settings;s.autoNext=s.autoNext===false;A().save();const o=s.autoNext!==false,b=e.currentTarget;b.textContent=o?"On":"Off";b.classList.toggle("on",o)};
+}
+
 function wire(){
   const a=A();if(!a||!a.go||a.__ls)return false;
   const orig=a.go;
@@ -197,9 +240,9 @@ function wire(){
   ["nav","top"].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener("click",()=>{if(CTX&&!launching)clearCtx()},true)});
   return true;
 }
-function start(){let n=0;const t=setInterval(()=>{if(wire()||++n>50)clearInterval(t)},100);wire()}
+function start(){const vw=$("#view");if(vw)new MutationObserver(injectSwitch).observe(vw,{childList:true});let n=0;const t=setInterval(()=>{if(wire()||++n>50)clearInterval(t)},100);wire()}
 function removePath(id){const i=PATHS.findIndex(p=>p.id===id&&p.custom);if(i<0)return false;PATHS.splice(i,1);return true}
 addBuiltInSteps();addBuiltInPaths();
-window.GTLessons={view,addStep,addPath,removePath,steps:()=>Object.values(STEPS).filter(s=>!s.avail||s.avail()).map(s=>({id:s.id,title:s.title,e:s.e,dom:s.dom,tiers:s.tiers||null})),paths:()=>PATHS.slice(),personal,progress,launch,_STEPS:STEPS};
+window.GTLessons={view,addStep,addPath,removePath,complete:finish,current:()=>CTX?{p:CTX.path,s:CTX.s,was:CTX.was}:null,_cfg:CFG,steps:()=>Object.values(STEPS).filter(s=>!s.avail||s.avail()).map(s=>({id:s.id,title:s.title,e:s.e,dom:s.dom,tiers:s.tiers||null})),paths:()=>PATHS.slice(),personal,progress,launch,_STEPS:STEPS};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
