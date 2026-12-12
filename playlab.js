@@ -14,6 +14,26 @@ const showAll=()=>{try{return !!A().S().settings.showAllGames}catch(e){return fa
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 let dbg={};
+let autoT=0;
+const LAB={perSolve:1,perDay:10,levelUp:1};
+const autoOn=()=>{try{return A().S().settings.autoNext!==false}catch(e){return true}};
+const speaking=()=>{try{return !!(window.speechSynthesis&&window.speechSynthesis.speaking)}catch(e){return false}};
+const dayKey=()=>{const t=new Date();return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")};
+/* after a solved puzzle: show a time bar on Next puzzle, then move on by itself (Stay holds it) */
+function schedule(go,stay,ms,next){
+  if(!autoOn())return;
+  go.classList.add("pl-auto");go.style.setProperty("--auto",ms+"ms");
+  const stop=()=>{clearTimeout(autoT);go.classList.remove("pl-auto");if(stay)stay.hidden=true};
+  if(stay){stay.hidden=false;stay.onclick=stop}
+  let waited=0;
+  const tryGo=()=>{
+    if(!go.isConnected)return;
+    if($("#ls-done")){stop();return}
+    if(speaking()&&waited<6000){waited+=300;autoT=setTimeout(tryGo,300);return}
+    next();
+  };
+  autoT=setTimeout(tryGo,ms);
+}
 
 /* ---------- Play home: age-aware tiles ---------- */
 function decoratePlay(){
@@ -49,23 +69,31 @@ function genPat(L){
 function labView(){
   const v=$("#view"),d=D();d.lab=d.lab||{lvl:1,hi:0,lo:0,solved:0};const lab=d.lab;
   const draw=()=>{
-    const pz=genPat(lab.lvl);let tries=0,done=false;dbg.pz=pz;
+    clearTimeout(autoT);const pz=genPat(lab.lvl);let tries=0,done=false;dbg.pz=pz;
     v.innerHTML=head("Pattern Lab 🔬")+`<div class="center" style="margin-bottom:6px"><span class="pill">🎚️ Level ${lab.lvl}</span> <span class="pill">🧩 ${lab.solved} solved</span></div>
     <div class="q-card"><p class="center" style="font-weight:800;margin:0 0 4px">What comes next?</p><div class="pzseq">${pz.show.map(x=>`<b>${x}</b>`).join("")}<b class="q">?</b></div>
     <div class="chips" id="pc" style="justify-content:center">${pz.opts.map(o=>`<button class="chip lg" type="button" data-v="${o}">${o}</button>`).join("")}</div><div id="pn"></div>
-    <button class="ghost" id="hint" type="button">💡 Hint</button><button class="big" id="go" hidden type="button">Next puzzle</button></div>`;
+    <button class="ghost" id="hint" type="button">💡 Hint</button><button class="big" id="go" hidden type="button">Next puzzle</button><button class="ghost" id="stay" hidden type="button">⏸ Stay</button></div>`;
     $("#pb").onclick=()=>A().go("play");
     $("#hint").onclick=()=>{$("#pn").innerHTML=`<div class="nudge">${esc(pz.hint)}</div>`};
     $$("#pc .chip").forEach(c=>c.onclick=()=>{
       if(done)return;
       if(+c.dataset.v===pz.ans){
         done=true;$$("#pc .chip").forEach(x=>x.disabled=true);c.classList.add("on");
-        $("#pn").innerHTML=`<div class="nudge ok">Yes! The rule: ${esc(pz.rule)}. 💡</div>`;sfx("cue","done");
+        sfx("cue","done");try{A().confetti()}catch(e){}
         lab.solved++;
         if(!tries){lab.hi++;lab.lo=0}else{lab.hi=0}
         let msg="";if(lab.hi>=3&&lab.lvl<7){lab.lvl++;lab.hi=0;msg="Level up! ⭐ Pattern Lab is now level "+lab.lvl}
+        let earn=0;const dk=dayKey();if(lab.sd!==dk){lab.sd=dk;lab.sn=0}
+        if((lab.sn||0)<LAB.perDay){lab.sn=(lab.sn||0)+1;earn+=LAB.perSolve}
+        if(msg)earn+=LAB.levelUp;
+        if(earn){const dd=D();dd.stars=(dd.stars||0)+earn;try{A().chrome()}catch(e){}}
         save();if(msg)A().toast(msg);
-        const go=$("#go");go.hidden=false;go.onclick=draw;
+        const note=(earn?" +"+earn+" ⭐":"")+(lab.sn>=LAB.perDay?" That is all the stars for today, but keep playing for fun!":"");
+        $("#pn").innerHTML=`<div class="nudge ok">Yes! The rule: ${esc(pz.rule)}. 💡${note}</div>`;
+        try{if(A().readOn&&A().readOn())A().speak("Yes! The rule: "+pz.rule)}catch(e){}
+        const go=$("#go"),stay=$("#stay");go.hidden=false;go.onclick=()=>{clearTimeout(autoT);draw()};
+        schedule(go,stay,3200+(msg?1500:0)+(earn?400:0),draw);
       }else{
         tries++;c.classList.add("shake");c.disabled=true;lab.hi=0;lab.lo++;
         if(lab.lo>=3&&lab.lvl>1){lab.lvl--;lab.lo=0;A().toast("Glim made it a little easier. Mistakes help brains grow!")}

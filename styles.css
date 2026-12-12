@@ -1374,3 +1374,8 @@ body.reduce .pa *,body.reduce .pa{animation:none!important;transition:none!impor
 .tr-float.auto{overflow:hidden}
 .tr-float.auto::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.85);transform-origin:left center;animation:trAuto var(--auto,2.4s) linear forwards}
 @keyframes trAuto{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+/* ---------- Pattern Lab: auto-next countdown ---------- */
+.big.pl-auto{position:relative;overflow:hidden}
+.big.pl-auto::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.85);transform-origin:left center;animation:plAuto var(--auto,3.2s) linear forwards}
+@keyframes plAuto{from{transform:scaleX(1)}to{transform:scaleX(0)}}
