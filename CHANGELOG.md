@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Pet Art: the Fox, Panda and Unicorn are drawn, animated pictures (blink, breathe, ear twitch, eyes that follow a finger, faces for eating, cuddling, sleeping, hungry and sleepy). Other pets keep their emoji. Switch in Grown-ups, Settings
+
+### Added
 - Learning Path Workshop (Grown-ups, Create): build learning paths for the Lessons tab with AI help, with a built-in no-AI helper, or by hand. Paths only use lessons that exist; a grown-up reviews before anything shows to a child
 
 ### Added

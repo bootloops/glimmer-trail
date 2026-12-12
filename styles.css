@@ -1323,3 +1323,37 @@ body.ls-has-bar #view{padding-bottom:72px}
 .pb-btns .ghost{min-width:40px;min-height:40px;padding:0}
 .pb-em .chip{min-width:44px}
 @media (max-width:420px){.pb-grid{grid-template-columns:1fr}}
+
+/* ---------- Pet Art ---------- */
+.ph-body[data-art]{display:inline-block;line-height:0;position:relative}
+.ph-body .pa{display:block;width:1em;height:1em;overflow:visible}
+.pa-emo{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pa *{transform-box:fill-box}
+.pa-head{transform-origin:50% 100%;animation:paBreath 3.8s ease-in-out infinite}
+.pa-ear{transform-origin:50% 90%}
+.pa-ear.l{animation:paEarL 7s ease-in-out infinite;animation-delay:var(--ed,0s)}
+.pa-ear.r{animation:paEarR 8.3s ease-in-out infinite;animation-delay:calc(var(--ed,0s) - 2s)}
+.pa-lid{transform:scaleY(0);transform-origin:50% 0;animation:paBlink 5.4s linear infinite;animation-delay:var(--bd,0s)}
+.pa-pup{transform:translate(calc(var(--ex,0) * 1px),calc(var(--ey,0) * 1px));transition:transform .28s ease-out}
+.pa-closed,.pa-heart,.m-sad,.m-open{display:none}
+.pa[data-mood="sad"] .m-smile,.pa[data-mood="sleepy"] .m-smile{display:none}
+.pa[data-mood="sad"] .m-sad{display:block}
+.pa[data-mood="sleepy"] .m-sad{display:block}
+.pa[data-mood="sad"] .pa-lid{animation:none;transform:scaleY(.28)}
+.pa[data-mood="sleepy"] .pa-lid{animation:none;transform:scaleY(.52)}
+.pa[data-mood="sleepy"] .pa-head{animation-duration:6s}
+.ph-pet.ph-eat .pa .m-smile,.ph-pet.ph-eat .pa .m-sad{display:none}
+.ph-pet.ph-eat .pa .m-open{display:block;transform-origin:50% 0;animation:paChew .38s ease-in-out infinite}
+.ph-pet.ph-love .pa .pa-ball,.ph-pet.ph-sleep .pa .pa-ball,.ph-pet.ph-wash .pa .pa-ball{display:none}
+.ph-pet.ph-love .pa .pa-heart{display:block;transform-origin:50% 50%;animation:paBeat .7s ease-in-out infinite}
+.ph-pet.ph-sleep .pa .pa-closed,.ph-pet.ph-wash .pa .pa-closed{display:block}
+.ph-pet.ph-love .pa .pa-blush{opacity:1}
+.ph-pet.ph-love .pa .pa-blush ellipse{opacity:.8}
+body.reduce .pa *,body.reduce .pa{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.pa *,.pa{animation:none!important;transition:none!important}}
+@keyframes paBreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.025)}}
+@keyframes paBlink{0%,92%,100%{transform:scaleY(0)}94%,97%{transform:scaleY(1)}}
+@keyframes paEarL{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(-8deg)}94%{transform:rotate(3deg)}}
+@keyframes paEarR{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(8deg)}94%{transform:rotate(-3deg)}}
+@keyframes paChew{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.55)}}
+@keyframes paBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
