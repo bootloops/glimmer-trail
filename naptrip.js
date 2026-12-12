@@ -44,8 +44,16 @@ const still=e=>{
 };
 ["click","pointerdown","pointerup"].forEach(t=>document.addEventListener(t,still,true));
 document.addEventListener("keydown",e=>{if(asleep()&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.stopImmediatePropagation();e.preventDefault()}},true);
+/* the bed prop, drawn bigger. Set inline so animations and other rules cannot undo it. Live test: document.documentElement.style.setProperty("--bed-scale","4") */
+function bigBed(){
+  const el=$('#ph-room .pm-panel.pm-play .pm-prop[aria-label="Nap"] .pm-pe')||$('#ph-room .pm-prop[aria-label="Nap"] .pm-pe');
+  if(!el)return;
+  const v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bed-scale"))||2.4;
+  if(el.dataset.bed!==String(v)){el.dataset.bed=String(v);el.style.display="inline-block";el.style.zoom=String(v)}
+}
 /* lie on the bed while asleep */
 setInterval(()=>{
+  bigBed();
   const st=$(".ph-stage");if(!st)return;
   const on=roomsOn()&&asleep()&&onBed();
   if(st.classList.contains("pm-onbed")!==on)st.classList.toggle("pm-onbed",on);
