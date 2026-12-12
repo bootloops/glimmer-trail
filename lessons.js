@@ -37,7 +37,7 @@ function addTrace(id,title,e,chars,why){
   addStep({id,title,e,why,dom:"skills",
     prog:()=>{const m=trMap();return [chars.filter(c=>m[c]).length,chars.length]},
     done:()=>{const m=trMap();return chars.every(c=>m[c])},
-    go:()=>window.GTTrace.open(),avail:()=>!!(window.GTTrace&&window.GTTrace.open)});
+    go:()=>window.GTTrace.run?window.GTTrace.run(chars):window.GTTrace.open(),avail:()=>!!(window.GTTrace&&window.GTTrace.open)});
 }
 function addBuiltInSteps(){
   addQuestSteps();
@@ -222,7 +222,7 @@ function view(p){
 function injectSwitch(){
   const sec=$("#pl-sec");if(!sec||$("#ls-auto",sec)||!A()||!A().S)return;
   const on=autoOn();
-  sec.insertAdjacentHTML("beforeend",`<div class="switch" style="margin-top:8px"><span>Go to the next lesson by itself</span><button id="ls-auto" class="${on?"on":""}" type="button">${on?"On":"Off"}</button></div>`);
+  sec.insertAdjacentHTML("beforeend",`<div class="switch" style="margin-top:8px"><span>Move on by itself (lessons and tracing)</span><button id="ls-auto" class="${on?"on":""}" type="button">${on?"On":"Off"}</button></div>`);
   $("#ls-auto").onclick=e=>{const s=A().S().settings;s.autoNext=s.autoNext===false;A().save();const o=s.autoNext!==false,b=e.currentTarget;b.textContent=o?"On":"Off";b.classList.toggle("on",o)};
 }
 

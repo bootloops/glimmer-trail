@@ -5,6 +5,7 @@
    - Pick a letter from the groups handwriting teachers use (straight lines first), or run the whole alphabet A to Z, or count 0 to 20 in order.
    - "My name" traces the letters of a name one after another. Each letter comes with a picture word and each number with things to count.
    - When a character is finished, a Next button floats over the bottom of the board, so the page never grows or scrolls.
+   - After each character, the board moves on by itself after a short pause (a thin bar on the Next button shows the time left, Stay holds it, Next goes now). It waits for read-aloud to finish, never loops, and flows on into the next section; it can be turned off in Grown-ups, Settings.
    Stars: +1 for each new character (shape, letter or number) the first time, +1 for finishing a section (warm-ups, each letter group, 0-9, 10-20, tens), +2 for the whole alphabet and for 0 to 20,
    +1 for each of your first 5 different names, and the first finish each day still gives +1. Repeats never earn more. Saved in d.trace (what is done, sections, stars earned, the last name).
    The Trace tile shows on the Play tab for Seedlings and Sprouts (Explorers when "Show all games" is on). Loaded after snowday.js. */
@@ -21,6 +22,8 @@ const sfx=(k,...a)=>{try{if(window.GTAudio&&window.GTAudio[k])window.GTAudio[k](
 const tick=f=>{try{A().tone(f,.08,.05)}catch(e){}};
 const realDay=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const dist=(x,y,p)=>Math.hypot(x-p[0],y-p[1]);
+const autoOn=()=>{try{return A().S().settings.autoNext!==false}catch(e){return true}};
+const speaking=()=>{try{return !!(window.speechSynthesis&&window.speechSynthesis.speaking)}catch(e){return false}};
 
 /* Each character is a list of strokes, drawn in a 100 x 140 box. The first point of a stroke is where to start.
    Numbers with more than one digit put the digits side by side. Warm-up shapes start with ~. */
@@ -54,9 +57,11 @@ const SEQ={
   tens:["30","40","50","60","70","80","90","100"]
 };
 const ENDS=["az","n20","pre"];
+const CHAIN={n9:"teen",teen:"tens"};
+const END_MSG={az:"You traced every letter from A to Z! 🎉",fam:"You traced all the letter groups! 🎉",n20:"You traced every number from 0 to 20! 🎉",tens:"You counted all the way to 100! 🎉",pre:"You finished all the warm-ups! 🎉",lesson:"You finished this lesson! 🎉"};
 const STAR={char:1,sect:1,name:1,names:5};
 const SECT=[{id:"pre",n:"Warm-ups",keys:SEQ.pre}].concat(GROUPS.map((g,i)=>({id:"g"+i,n:g[0],keys:[...g[1]]})),[{id:"n9",n:"Numbers 0 to 9",keys:SEQ.n9},{id:"teen",n:"Numbers 10 to 20",keys:SEQ.teen},{id:"tens",n:"Counting by tens",keys:SEQ.tens},{id:"az",n:"The whole alphabet",keys:SEQ.az,bonus:2},{id:"n20",n:"Counting 0 to 20",keys:SEQ.n20,bonus:2}]);
-let tab=null,cur=null,seqName="fam",moreNums=false,nameCtx=null,raf=0;
+let tab=null,cur=null,seqName="fam",moreNums=false,nameCtx=null,raf=0,autoT=0,lessonList=null,lessonReplay=false;
 
 const say=t=>{try{if(A().readOn&&A().readOn())A().speak(String(t).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,""))}catch(e){}};
 const isNum=c=>/^\d+$/.test(c);
@@ -69,7 +74,7 @@ const myName=()=>{let n="";try{n=(D().trace||{}).name||A().prof().name||""}catch
 /* ---------- picking a character ---------- */
 const head=t=>`<div class="qbar"><button class="qbtn" id="pb" type="button" aria-label="Back">←</button><h2 style="margin:0;flex:1">${t}</h2></div>`;
 function pick(){
-  cancelAnimationFrame(raf);cur=null;nameCtx=null;
+  cancelAnimationFrame(raf);clearTimeout(autoT);cur=null;nameCtx=null;
   const v=$("#view"),done=doneMap();
   if(tab===null)tab=(band()==="s"&&!SEQ.pre.some(k=>done[k]))?"pre":"abc";
   const key=(c,s)=>`<button type="button" class="tr-key ${isNum(c)&&c.length>1?"wide":""} ${done[c]?"done":""}" data-c="${c}" data-s="${s}" aria-label="${isNum(c)?"Number "+c:"Letter "+c}${done[c]?", done":""}">${c}${done[c]?"<i>⭐</i>":""}</button>`;
@@ -130,13 +135,14 @@ function sampleStrokes(ch){
 }
 function nextOf(ch){
   if(seqName==="name"&&nameCtx)return nameCtx.i+1<nameCtx.letters.length?nameCtx.letters[nameCtx.i+1]:null;
+  if(seqName==="lesson"&&lessonList){const li=lessonList.indexOf(ch),dm=doneMap();if(li<0)return lessonList[0];const rest=lessonList.slice(li+1);return lessonReplay?(rest[0]||null):(rest.find(c=>!dm[c])||null)}
   const list=SEQ[seqName]||SEQ.fam,i=list.indexOf(ch);
   if(i<0)return list[0];
   if(i+1<list.length)return list[i+1];
-  return ENDS.includes(seqName)?null:list[0];
+  return CHAIN[seqName]?SEQ[CHAIN[seqName]][0]:null;
 }
 function trace(ch){
-  cancelAnimationFrame(raf);cur=ch;
+  cancelAnimationFrame(raf);clearTimeout(autoT);cur=ch;
   const b=band(),TOL={s:13,p:10,e:8}[b]||10,LOOK=12,UW=100*(PRE_BY[ch]?1:ch.length);
   const strokes=sampleStrokes(ch),multi=strokes.length>1;
   let si=0,active=false,down=false,ink=[],finished=false,demo=null,slip=0,t0=performance.now();
@@ -150,7 +156,7 @@ function trace(ch){
   <div class="tr-wrap" style="--tw:${UW};aspect-ratio:${UW}/140"><canvas id="tr-cv" role="img" aria-label="Trace the ${pre?pre.n.toLowerCase()+" shape":num?"number "+ch:"letter "+ch}"></canvas></div>
   <p class="center muted" id="tr-msg" aria-live="polite" style="min-height:1.6em;margin:2px 0">${pre?esc(pre.tip):"Start at the dot"+(multi?" with the number 1":"")+"."}</p>
   <div class="row" style="justify-content:center"><button class="ghost" id="tr-hear" type="button">🔊 Hear</button><button class="ghost" id="tr-show" type="button">👆 Show me</button><button class="ghost" id="tr-again" type="button">↺ Again</button></div>
-  <div class="row" style="justify-content:center;margin-top:8px"><button class="ghost" id="tr-all" type="button">${pre?"All warm-ups":nm?"My name":num?"All numbers":"All letters"}</button><button class="ghost" id="tr-next" type="button">Next ▶</button></div>`;
+  <div class="row" style="justify-content:center;margin-top:8px"><button class="ghost" id="tr-all" type="button">${pre?"All warm-ups":nm?"My name":num?"All numbers":"All letters"}</button><button class="ghost" id="tr-stay" type="button" hidden>⏸ Stay</button><button class="ghost" id="tr-next" type="button">Next ▶</button></div>`;
   $("#pb").onclick=()=>A().go("play");
   const cv=$("#tr-cv"),ctx=cv.getContext("2d");
   const msg=t=>{const e=$("#tr-msg");if(e)e.textContent=t};
@@ -223,13 +229,30 @@ function trace(ch){
     const wrap=$(".tr-wrap"),nx=nextOf(ch);
     if(wrap){wrap.insertAdjacentHTML("beforeend",`<button class="big tr-float" id="tr-go" type="button">${nx?(nm?"Next letter ▶":"Next ▶"):"All done! 🎉"}</button>`);$("#tr-go").onclick=nextCh}
     say(lastOfName?`You wrote the whole name, ${nm.name.split("").join(" ")}!`:`You wrote it! ${label(ch)}`);
+    scheduleAuto(!!nx,got.length>0||!!lastOfName||earn>1,first);
   }
-  function nextCh(){
+  function scheduleAuto(hasNext,big,first){
+    if(!autoOn())return;
+    const go=$("#tr-go"),stay=$("#tr-stay");if(!go)return;
+    const ms=(b==="s"?3200:2400)+(big?1800:first?600:0);
+    go.classList.add("auto");go.style.setProperty("--auto",ms+"ms");
+    const stop=()=>{clearTimeout(autoT);go.classList.remove("auto");if(stay)stay.hidden=true};
+    if(stay){stay.hidden=false;stay.onclick=()=>{stop();msg("Take your time. Tap the button when you are ready.")}}
+    let waited=0;
+    const tryGo=()=>{
+      if(cur!==ch||!go.isConnected)return;
+      if($("#ls-done")){stop();return}
+      if(speaking()&&waited<6000){waited+=300;autoT=setTimeout(tryGo,300);return}
+      nextCh();
+    };
+    autoT=setTimeout(tryGo,ms);
+  }
+  function nextCh(){clearTimeout(autoT);
     const nx=nextOf(ch);
-    if(nx){if(nm)nm.i++;trace(nx)}
+    if(nx){if(nm)nm.i++;const cs=CHAIN[seqName];if(cs&&SEQ[seqName]&&!SEQ[seqName].includes(nx))seqName=cs;trace(nx)}
     else{
       const wasName=!!nm;pick();
-      try{A().toast(wasName?"You traced the whole name! 🎉":seqName==="az"?"You traced every letter from A to Z! 🎉":seqName==="n20"?"You traced every number from 0 to 20! 🎉":"You finished all the warm-ups! 🎉")}catch(e){}
+      try{A().toast(wasName?"You traced the whole name! 🎉":(END_MSG[seqName]||"Great tracing! 🎉"))}catch(e){}
     }
   }
   cv.addEventListener("pointerdown",e=>{
@@ -277,6 +300,13 @@ function start(){
   new MutationObserver(decoratePlay).observe(v,{childList:true});
   decoratePlay();
 }
-window.GTTrace={open:pick,trace,glyphs:GL,nameLetters};
+function run(chars){
+  const list=(chars||[]).filter(c=>GL[c]||[...c].every(x=>GL[x]));
+  if(!list.length)return pick();
+  const dm=doneMap(),first=list.find(c=>!dm[c]);
+  lessonList=list;lessonReplay=!first;seqName="lesson";nameCtx=null;
+  trace(first||list[0]);
+}
+window.GTTrace={open:pick,run,trace,glyphs:GL,nameLetters};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

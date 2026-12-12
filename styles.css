@@ -1369,3 +1369,8 @@ body.reduce .pa *,body.reduce .pa{animation:none!important;transition:none!impor
 .tm-lesson{text-align:center;font-weight:700;background:#f1eaff;border:2px solid #ddd6fe;border-radius:16px;padding:8px 12px}
 @keyframes lsPop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.ls-dc{animation:none}}
+
+/* ---------- Trace & Write: auto-advance countdown ---------- */
+.tr-float.auto{overflow:hidden}
+.tr-float.auto::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.85);transform-origin:left center;animation:trAuto var(--auto,2.4s) linear forwards}
+@keyframes trAuto{from{transform:scaleX(1)}to{transform:scaleX(0)}}
