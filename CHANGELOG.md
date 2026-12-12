@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Changed
+- Pet House: the Playroom bed is bigger, and the pet walks onto it and lies down while it naps
+
+### Changed
 - Nap now takes the pet to the Playroom bed first (from anywhere, including outside), then sleeps; while asleep the pet cannot be walked or wander off
 
 ### Changed

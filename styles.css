@@ -1379,3 +1379,10 @@ body.reduce .pa *,body.reduce .pa{animation:none!important;transition:none!impor
 .big.pl-auto{position:relative;overflow:hidden}
 .big.pl-auto::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.85);transform-origin:left center;animation:plAuto var(--auto,3.2s) linear forwards}
 @keyframes plAuto{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+/* ---------- Nap Trip: a bigger bed, and the pet lies on it ---------- */
+.pm-prop[data-i="0"][data-j="2"] .pm-pe{display:inline-block;transform:scale(var(--bed-scale,2.4));transform-origin:50% 100%}
+.ph-stage{transition:translate .45s ease}
+.ph-stage.pm-onbed{translate:0 var(--bed-lift,-22px)}
+.ph-stage.pm-onbed .ph-pet{rotate:var(--bed-tilt,-72deg);transition:rotate .45s ease}
+.ph-stage .ph-pet{transition:rotate .45s ease}
