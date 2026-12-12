@@ -85,6 +85,14 @@ function syncMood(){
 
 /* ---------- eyes that look around and follow a finger ---------- */
 let px=null,py=null,pAt=0,raf=0,glance=[0,0],gAt=0;
+function flipX(el){
+  let s=1;
+  for(let n=el;n&&n!==document.body;n=n.parentElement){
+    const t=getComputedStyle(n).transform;
+    if(t&&t!=="none"){const m=/matrix(?:3d)?\(([^)]+)\)/.exec(t);if(m&&parseFloat(m[1].split(",")[0])<0)s=-s}
+  }
+  return s;
+}
 function aim(){
   raf=0;
   const s=$("#ph-pet .pa");if(!s||reduced())return;
@@ -92,7 +100,7 @@ function aim(){
   let ex=glance[0],ey=glance[1];
   if(px!==null&&Date.now()-pAt<4500){
     const dx=px-(r.left+r.width/2),dy=py-(r.top+r.height*.55),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/160);
-    ex=dx/d*2.6*k;ey=dy/d*2.2*k;
+    ex=flipX(s)*dx/d*2.6*k;ey=dy/d*2.2*k;
   }
   s.style.setProperty("--ex",ex.toFixed(2));s.style.setProperty("--ey",ey.toFixed(2));
 }

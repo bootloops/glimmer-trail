@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Drawn pets: the eyes follow the pointer correctly when the pet is turned to face left
+
 ### Added
 - Pet Art: the Fox, Panda and Unicorn are drawn, animated pictures (blink, breathe, ear twitch, eyes that follow a finger, faces for eating, cuddling, sleeping, hungry and sleepy). Other pets keep their emoji. Switch in Grown-ups, Settings
 
