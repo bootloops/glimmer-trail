@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Changed
+- Trace & Write: +1 star for each new shape, letter or number, +1 for each finished section, +2 for the whole alphabet and for 0 to 20, +1 for your first 5 names. Progress per section is shown in the picker
+
+### Changed
 - Lessons move on by themselves: a Lesson complete card shows what is next and goes there after 5 seconds (Go / Stay here; switch in Grown-ups, Settings). Time Match lessons keep their level, show Board 1 of 2 and start the next board automatically. Just for me keeps its order
 
 ### Fixed

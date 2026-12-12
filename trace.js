@@ -5,7 +5,8 @@
    - Pick a letter from the groups handwriting teachers use (straight lines first), or run the whole alphabet A to Z, or count 0 to 20 in order.
    - "My name" traces the letters of a name one after another. Each letter comes with a picture word and each number with things to count.
    - When a character is finished, a Next button floats over the bottom of the board, so the page never grows or scrolls.
-   Finishing a new character gives a sticker. The first finish each day gives +1 star. Saved in d.trace (what is done, the last name, nothing else).
+   Stars: +1 for each new character (shape, letter or number) the first time, +1 for finishing a section (warm-ups, each letter group, 0-9, 10-20, tens), +2 for the whole alphabet and for 0 to 20,
+   +1 for each of your first 5 different names, and the first finish each day still gives +1. Repeats never earn more. Saved in d.trace (what is done, sections, stars earned, the last name).
    The Trace tile shows on the Play tab for Seedlings and Sprouts (Explorers when "Show all games" is on). Loaded after snowday.js. */
 (function(){
 "use strict";
@@ -53,6 +54,8 @@ const SEQ={
   tens:["30","40","50","60","70","80","90","100"]
 };
 const ENDS=["az","n20","pre"];
+const STAR={char:1,sect:1,name:1,names:5};
+const SECT=[{id:"pre",n:"Warm-ups",keys:SEQ.pre}].concat(GROUPS.map((g,i)=>({id:"g"+i,n:g[0],keys:[...g[1]]})),[{id:"n9",n:"Numbers 0 to 9",keys:SEQ.n9},{id:"teen",n:"Numbers 10 to 20",keys:SEQ.teen},{id:"tens",n:"Counting by tens",keys:SEQ.tens},{id:"az",n:"The whole alphabet",keys:SEQ.az,bonus:2},{id:"n20",n:"Counting 0 to 20",keys:SEQ.n20,bonus:2}]);
 let tab=null,cur=null,seqName="fam",moreNums=false,nameCtx=null,raf=0;
 
 const say=t=>{try{if(A().readOn&&A().readOn())A().speak(String(t).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,""))}catch(e){}};
@@ -71,6 +74,7 @@ function pick(){
   if(tab===null)tab=(band()==="s"&&!SEQ.pre.some(k=>done[k]))?"pre":"abc";
   const key=(c,s)=>`<button type="button" class="tr-key ${isNum(c)&&c.length>1?"wide":""} ${done[c]?"done":""}" data-c="${c}" data-s="${s}" aria-label="${isNum(c)?"Number "+c:"Letter "+c}${done[c]?", done":""}">${c}${done[c]?"<i>⭐</i>":""}</button>`;
   const grid=(list,s)=>`<div class="tr-grid">${list.map(c=>key(c,s)).join("")}</div>`;
+  const cnt=a=>{const n3=a.filter(c=>done[c]).length;return ` <small class="muted">${n3}/${a.length}${n3===a.length?" ⭐":""}</small>`};
   let body="";
   if(tab==="pre"){
     const n=SEQ.pre.filter(k=>done[k]).length,nxt=SEQ.pre.find(k=>!done[k]);
@@ -79,13 +83,13 @@ function pick(){
   }else if(tab==="abc"){
     const n=SEQ.az.filter(c=>done[c]).length,nxt=SEQ.az.find(c=>!done[c]);
     body=`<div class="tr-course"><button type="button" class="big teal" id="tr-course" data-c="${nxt||"A"}" data-s="az">🔤 Trace A to Z · ${n&&nxt?"Continue at "+nxt:"Start at A"}</button><p class="muted center" style="margin:4px 0 0">${n} of 26 letters done</p></div>`
-      +GROUPS.map(g=>`<h3 class="tr-h">${g[0]}</h3>${grid([...g[1]],"fam")}`).join("");
+      +GROUPS.map(g=>`<h3 class="tr-h">${g[0]}${cnt([...g[1]])}</h3>${grid([...g[1]],"fam")}`).join("");
   }else if(tab==="num"){
     const n=SEQ.n20.filter(c=>done[c]).length,nxt=SEQ.n20.find(c=>!done[c]);
     body=`<div class="tr-course"><button type="button" class="big teal" id="tr-course" data-c="${nxt||"0"}" data-s="n20">🔢 Count 0 to 20 · ${n&&nxt?"Continue at "+nxt:"Start at 0"}</button><p class="muted center" style="margin:4px 0 0">${n} of 21 numbers done</p></div>`
-      +`<h3 class="tr-h">Numbers 0 to 9</h3>${grid(SEQ.n9,"n9")}`
+      +`<h3 class="tr-h">Numbers 0 to 9${cnt(SEQ.n9)}</h3>${grid(SEQ.n9,"n9")}`
       +`<div class="center" style="margin-top:10px"><button type="button" class="ghost" id="tr-more" aria-expanded="${moreNums}">${moreNums?"Fewer numbers ▲":"More numbers ▼"}</button></div>`
-      +(moreNums?`<h3 class="tr-h">10 to 20</h3>${grid(SEQ.teen,"teen")}<h3 class="tr-h">Counting by tens</h3>${grid(SEQ.tens,"tens")}`:"");
+      +(moreNums?`<h3 class="tr-h">10 to 20${cnt(SEQ.teen)}</h3>${grid(SEQ.teen,"teen")}<h3 class="tr-h">Counting by tens${cnt(SEQ.tens)}</h3>${grid(SEQ.tens,"tens")}`:"");
   }else{
     const nm=myName(),L=nameLetters(nm);
     body=`<div class="card center tr-namecard"><p style="margin:0 0 6px;font-weight:800">Trace the letters of a name</p>
@@ -94,8 +98,9 @@ function pick(){
       <p class="muted" id="tr-nmsg" style="margin:6px 0;min-height:1.4em">${L.length?"":"Type a name with the letters A to Z."}</p>
       <button type="button" class="big teal" id="tr-goname" ${L.length?"":"disabled"}>✏️ Trace this name</button></div>`;
   }
+  const earned=(D().trace||{}).earned||0,earnedLine=earned?`<p class="center muted" style="margin:2px 0">⭐ ${earned} stars earned from tracing. Spend them in the Pet House shop!</p>`:"";
   const tb=(t,e,l)=>`<button type="button" class="tab ${tab===t?"on":""}" data-t="${t}">${e} ${l}</button>`;
-  v.innerHTML=head("Trace &amp; Write ✏️")+`<div class="tabs tr-tabs">${tb("pre","✏️","Warm-up")}${tb("abc","🔤","ABC")}${tb("num","🔢","123")}${tb("name","⭐","My name")}</div>
+  v.innerHTML=head("Trace &amp; Write ✏️")+`<div class="tabs tr-tabs">${tb("pre","✏️","Warm-up")}${tb("abc","🔤","ABC")}${tb("num","🔢","123")}${tb("name","⭐","My name")}</div>${earnedLine}
   <p class="muted" style="margin:4px 0 10px">${tab==="pre"?"Warm up your hand with lines and shapes. Trace them with your finger or the mouse.":tab==="name"?"Names are traced one letter at a time.":"Tap one, then trace it with your finger or the mouse."}</p>${body}`;
   $("#pb").onclick=()=>A().go("play");
   $$(".tabs .tab",v).forEach(b=>b.onclick=()=>{tab=b.dataset.t;pick()});
@@ -202,10 +207,19 @@ function trace(ch){
     const d=D();d.trace=d.trace||{done:{},star:""};d.trace.done=d.trace.done||{};
     const first=!d.trace.done[ch];d.trace.done[ch]=(d.trace.done[ch]||0)+1;
     const lastOfName=nm&&nm.i===nm.letters.length-1;
-    if(lastOfName){d.trace.names=d.trace.names||{};d.trace.names[nm.name]=(d.trace.names[nm.name]||0)+1}
-    let extra="";const t=realDay();if(d.trace.star!==t){d.trace.star=t;d.stars=(d.stars||0)+1;extra=" +1 ⭐";try{A().chrome()}catch(e){}}
+    let newName=false;if(lastOfName){d.trace.names=d.trace.names||{};newName=!d.trace.names[nm.name]&&Object.keys(d.trace.names).length<STAR.names;d.trace.names[nm.name]=(d.trace.names[nm.name]||0)+1}
+    let earn=0;const why=[],got=[];
+    if(first){earn+=STAR.char;why.push(pre?"new shape":num?"new number":"new letter")}
+    const t=realDay();if(d.trace.star!==t){d.trace.star=t;earn+=1;why.push("today's star")}
+    if(newName){earn+=STAR.name;why.push("new name")}
+    d.trace.sect=d.trace.sect||{};
+    SECT.forEach(s=>{if(s.keys.includes(ch)&&!d.trace.sect[s.id]&&s.keys.every(k=>d.trace.done[k])){d.trace.sect[s.id]=1;earn+=s.bonus||STAR.sect;got.push(s.n);why.push("section bonus")}});
+    let extra="";
+    if(earn){d.stars=(d.stars||0)+earn;d.trace.earned=(d.trace.earned||0)+earn;extra=" +"+earn+" ⭐";try{A().chrome()}catch(e){}}
     save();try{if(window.GTLog)window.GTLog.add("trace",ch,{first})}catch(e){}
-    msg(lastOfName?`You wrote the whole name: ${nm.name}! 🎉${extra}`:`You wrote it! ✨${first&&!nm?" A new sticker!":""}${extra}`);
+    const whyLine=earn?" ("+why.join(", ")+")":"",sectLine=got.length?" "+got.join(" and ")+" complete! 🎉":"";
+    if(got.length){try{A().toast(got[0]+" complete! "+extra.trim())}catch(e){}}
+    msg(lastOfName?`You wrote the whole name: ${nm.name}! 🎉${extra}${whyLine}`:`You wrote it! ✨${extra}${whyLine}${sectLine}`);
     const wrap=$(".tr-wrap"),nx=nextOf(ch);
     if(wrap){wrap.insertAdjacentHTML("beforeend",`<button class="big tr-float" id="tr-go" type="button">${nx?(nm?"Next letter ▶":"Next ▶"):"All done! 🎉"}</button>`);$("#tr-go").onclick=nextCh}
     say(lastOfName?`You wrote the whole name, ${nm.name.split("").join(" ")}!`:`You wrote it! ${label(ch)}`);
