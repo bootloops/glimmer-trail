@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Changed
+- Nap now takes the pet to the Playroom bed first (from anywhere, including outside), then sleeps; while asleep the pet cannot be walked or wander off
+
+### Changed
 - Wash now takes the pet to the washroom bathtub first (from anywhere, including outside), then washes. Wash at the tub works at once
 
 ### Changed
