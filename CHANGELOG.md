@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Changed
+- Wash now takes the pet to the washroom bathtub first (from anywhere, including outside), then washes. Wash at the tub works at once
+
+### Changed
 - Pattern Lab: confetti and +1 star for each solved puzzle (first 10 a day), +1 for a level-up, and the next puzzle opens by itself with a time bar, Stay and Next puzzle
 
 ### Changed
