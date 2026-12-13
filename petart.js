@@ -1,4 +1,4 @@
-/* Glimmer Trail: Pet Art. Draws the pet as a little animated picture instead of an emoji (Fox, Panda and Unicorn first; every other pet keeps its emoji).
+/* Glimmer Trail: Pet Art. Draws the pet as a little animated picture instead of an emoji (all twelve pets: Fox, Panda, Unicorn, Tiger, Owl, Frog, Octopus, Turtle, Penguin, Butterfly, Whale and Lion; any other pet keeps its emoji).
    - The picture sits exactly where the emoji was, at the same size, so hats, glasses, the map pet, the Pet House and the dollhouse all keep working.
    - It blinks, breathes and twitches its ears, glances around by itself and follows your finger or mouse with its eyes in the Pet House.
    - Faces change with what the pet is doing: smiling, eating, heart eyes when cuddled, eyes closed when sleeping or washing, sleepy or sad when a need is low.
@@ -55,9 +55,140 @@ function unicorn(){
     <ellipse cx="43" cy="80" rx="2.2" ry="2.8" fill="#e08fb5"/><ellipse cx="57" cy="80" rx="2.2" ry="2.8" fill="#e08fb5"/>
     ${mouth(50,84,"#b0527f")}`);
 }
-const ART={"🦊":fox,"🐼":panda,"🦄":unicorn};
-const has=e=>!!ART[String(e||"").trim()];
-const svg=e=>{const f=ART[String(e||"").trim()];return f?f():""};
+/* ---------- the other nine pets: tiger, owl, frog, octopus, turtle, penguin, butterfly, whale, lion ---------- */
+const mouthU=(x,y,w,ink,h)=>{h=h||w*.5;return `<g class="pa-mouth"><g class="m-smile"><path d="M${x-w} ${y} Q${x} ${y+h*1.6} ${x+w} ${y}" fill="none" stroke="${ink}" stroke-width="1.9" stroke-linecap="round"/></g><g class="m-sad"><path d="M${x-w} ${y+h*.7} Q${x} ${y-h*.7} ${x+w} ${y+h*.7}" fill="none" stroke="${ink}" stroke-width="1.9" stroke-linecap="round"/></g><g class="m-open"><path d="M${x-w*.8} ${y} Q${x} ${y+h*2.8} ${x+w*.8} ${y}Z" fill="#7a1f2b"/><path d="M${x-w*.4} ${y+h*1.6} Q${x} ${y+h*2.2} ${x+w*.4} ${y+h*1.6} Q${x} ${y+h*.9} ${x-w*.4} ${y+h*1.6}Z" fill="#ff7b8b"/></g></g>`};
+function tiger(){
+  const ear=x=>`<g class="pa-ear ${x<50?"l":"r"}"><circle cx="${x}" cy="27" r="13" fill="#f59a23"/><circle cx="${x}" cy="28" r="7" fill="#fbd0b0"/></g>`;
+  const stripes=m=>{const X=x=>m?100-x:x;return `<path d="M${X(8)} 55 Q${X(16)} 57 ${X(22)} 53 M${X(9)} 66 Q${X(16)} 67 ${X(21)} 63 M${X(40)} 29 L${X(42)} 39" fill="none" stroke="#2b1b12" stroke-width="3.2" stroke-linecap="round"/>`};
+  return wrap("pa-tiger",ear(20)+ear(80)+
+   `<ellipse cx="50" cy="60" rx="43" ry="36" fill="#f59a23"/>
+    <ellipse cx="21" cy="73" rx="12" ry="9" fill="#fff4e0"/><ellipse cx="79" cy="73" rx="12" ry="9" fill="#fff4e0"/>
+    <ellipse cx="50" cy="77" rx="25" ry="16" fill="#fff4e0"/>
+    ${stripes(0)}${stripes(1)}<path d="M50 26 V40" stroke="#2b1b12" stroke-width="3.4" stroke-linecap="round"/>
+    <ellipse cx="32" cy="46" rx="8" ry="3.4" fill="#fff4e0"/><ellipse cx="68" cy="46" rx="8" ry="3.4" fill="#fff4e0"/>
+    ${blush(20,80,67,"#ff8f9d")}
+    ${eye(32,57,7,8,"#a8680c","#f59a23")}${eye(68,57,7,8,"#a8680c","#f59a23")}
+    <path d="M43 68 Q50 63 57 68 Q55 74 50 75 Q45 74 43 68Z" fill="#e86a7a"/><ellipse cx="47.5" cy="67.5" rx="2" ry="1" fill="#fff" opacity=".6"/>
+    <circle cx="40" cy="76" r="1" fill="#6b4a3a"/><circle cx="60" cy="76" r="1" fill="#6b4a3a"/>
+    ${mouth(50,75,"#2b1b12")}`);
+}
+function owl(){
+  const tuft=m=>{const X=x=>m?100-x:x;return `<g class="pa-ear ${m?"r":"l"}"><path d="M${X(12)} 32 L${X(20)} 8 L${X(40)} 28Z" fill="#8a5a33"/><path d="M${X(20)} 28 L${X(22)} 16 L${X(30)} 26Z" fill="#c99565"/></g>`};
+  const wing=m=>{const X=x=>m?100-x:x;return `<path d="M${X(10)} 62 C${X(2)} 74 ${X(6)} 90 ${X(20)} 95 C${X(15)} 84 ${X(16)} 74 ${X(19)} 66Z" fill="#8a5a33"/>`};
+  const brow=m=>{const X=x=>m?100-x:x;return `<path d="M${X(17)} 45 Q${X(30)} 31 ${X(46)} 41 Q${X(34)} 38 ${X(17)} 45Z" fill="#6f4426"/>`};
+  return wrap("pa-owl",tuft(0)+tuft(1)+wing(0)+wing(1)+
+   `<path d="M50 24 C76 24 92 40 92 62 C92 82 74 96 50 96 C26 96 8 82 8 62 C8 40 24 24 50 24Z" fill="#a9703f"/>
+    <ellipse cx="50" cy="86" rx="24" ry="10" fill="#f3dfc1"/>
+    <path d="M42 84 Q46 88 50 84 Q54 88 58 84" fill="none" stroke="#c9a47a" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="32" cy="57" r="18" fill="#f7e7c9" stroke="#7a4a28" stroke-width="2"/><circle cx="68" cy="57" r="18" fill="#f7e7c9" stroke="#7a4a28" stroke-width="2"/>
+    ${brow(0)}${brow(1)}${blush(18,82,72,"#ff9a8a")}
+    ${eye(32,57,9,10.4,"#e8a317","#f7e7c9")}${eye(68,57,9,10.4,"#e8a317","#f7e7c9")}
+    <path d="M44 66 Q50 63 56 66 L50 80Z" fill="#f2a516" stroke="#c97d0a" stroke-width="1" stroke-linejoin="round"/><path d="M47 68 L50 66.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>
+    ${mouthU(50,83,6,"#7a4a28",3)}`);
+}
+function frog(){
+  return wrap("pa-frog",
+   `<ellipse cx="50" cy="63" rx="44" ry="32" fill="#6cc24a"/>
+    <circle cx="27" cy="34" r="16" fill="#6cc24a"/><circle cx="73" cy="34" r="16" fill="#6cc24a"/>
+    <ellipse cx="50" cy="83" rx="28" ry="11" fill="#d9f2a8"/>
+    <circle cx="50" cy="40" r="2.6" fill="#58a83a"/><circle cx="40" cy="47" r="2.2" fill="#58a83a"/><circle cx="60" cy="47" r="2.2" fill="#58a83a"/><circle cx="14" cy="60" r="2.4" fill="#58a83a"/><circle cx="86" cy="60" r="2.4" fill="#58a83a"/>
+    ${blush(17,83,68,"#ff9e8a")}
+    ${eye(27,34,9.5,10.5,"#2f6b1c","#6cc24a")}${eye(73,34,9.5,10.5,"#2f6b1c","#6cc24a")}
+    <circle cx="45" cy="57" r="1.5" fill="#2f6b1c"/><circle cx="55" cy="57" r="1.5" fill="#2f6b1c"/>
+    ${mouthU(50,68,27,"#235a14",8)}`);
+}
+function octopus(){
+  const tent=m=>{const X=x=>m?100-x:x;return `<g class="pa-tent ${m?"r":"l"}"><path d="M${X(24)} 70 C${X(8)} 74 ${X(2)} 90 ${X(12)} 95 C${X(20)} 98 ${X(24)} 90 ${X(19)} 86 C${X(27)} 88 ${X(30)} 78 ${X(32)} 72Z" fill="#b25cc7"/><circle cx="${X(12)}" cy="89" r="2.2" fill="#e7b3f2"/></g>`};
+  return wrap("pa-octopus",tent(0)+tent(1)+
+   `<path d="M33 76 C34 90 40 96 46 94 C50 92 49 86 50 82 C51 86 50 92 54 94 C60 96 66 90 67 76Z" fill="#c26ad6"/>
+    <circle cx="42" cy="88" r="2" fill="#e7b3f2"/><circle cx="58" cy="88" r="2" fill="#e7b3f2"/>
+    <path d="M50 12 C78 12 91 32 91 54 C91 68 86 74 82 78 L18 78 C14 74 9 68 9 54 C9 32 22 12 50 12Z" fill="#c26ad6"/>
+    <ellipse cx="36" cy="27" rx="11" ry="5" transform="rotate(-24 36 27)" fill="#fff" opacity=".3"/>
+    <circle cx="66" cy="26" r="3" fill="#a954bd"/><circle cx="76" cy="38" r="2.2" fill="#a954bd"/><circle cx="24" cy="38" r="2.2" fill="#a954bd"/>
+    ${blush(21,79,66,"#ff8fc7")}
+    ${eye(34,53,8.2,9.4,"#5b2a86","#c26ad6")}${eye(66,53,8.2,9.4,"#5b2a86","#c26ad6")}
+    ${mouthU(50,66,7,"#5b2a86",3.5)}`);
+}
+function turtle(){
+  const fin=m=>{const X=x=>m?100-x:x;return `<g class="pa-fin ${m?"r":"l"}"><ellipse cx="${X(15)}" cy="82" rx="11" ry="7" transform="rotate(${m?-24:24} ${X(15)} 82)" fill="#6ab75a"/></g>`};
+  return wrap("pa-turtle",fin(0)+fin(1)+
+   `<ellipse cx="50" cy="66" rx="34" ry="28" fill="#7cc66b"/>
+    <ellipse cx="50" cy="84" rx="20" ry="9" fill="#d8f0b8"/>
+    <path d="M10 48 C8 12 92 12 90 48Z" fill="#9a7a45"/>
+    <path d="M10 48 H90" stroke="#5e4824" stroke-width="4" stroke-linecap="round"/>
+    <path d="M50 14 V34 M31 20 L36 34 M69 20 L64 34 M18 40 L36 34 L64 34 L82 40" fill="none" stroke="#5e4824" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M40 22 L50 16 L60 22 L58 33 L42 33Z" fill="#b8955a" opacity=".7"/>
+    ${blush(26,74,72,"#ff9a8a")}
+    ${eye(36,60,6.8,7.8,"#2d5a1b","#7cc66b")}${eye(64,60,6.8,7.8,"#2d5a1b","#7cc66b")}
+    <circle cx="47" cy="70" r="1.3" fill="#2d5a1b"/><circle cx="53" cy="70" r="1.3" fill="#2d5a1b"/>
+    ${mouthU(50,76,12,"#2d5a1b",5)}`);
+}
+function penguin(){
+  const flip=m=>{const X=x=>m?100-x:x;return `<g class="pa-fin ${m?"r":"l"}"><path d="M${X(11)} 54 C${X(2)} 68 ${X(6)} 84 ${X(16)} 89 C${X(14)} 76 ${X(14)} 66 ${X(19)} 57Z" fill="#2b3a55"/></g>`};
+  return wrap("pa-penguin",flip(0)+flip(1)+
+   `<ellipse cx="50" cy="58" rx="42" ry="36" fill="#2b3a55"/>
+    <path d="M50 40 C44 30 22 34 22 56 C22 74 38 88 50 88 C62 88 78 74 78 56 C78 34 56 30 50 40Z" fill="#fff"/>
+    <path d="M44 26 Q50 18 56 26" fill="none" stroke="#2b3a55" stroke-width="3" stroke-linecap="round"/>
+    ${blush(28,72,68,"#ff9ab0")}
+    ${eye(36,55,6.6,7.6,"#2b3a55","#fff")}${eye(64,55,6.6,7.6,"#2b3a55","#fff")}
+    <path d="M42 65 Q50 59 58 65 Q56 74 50 76 Q44 74 42 65Z" fill="#ffa726"/><path d="M45 66 Q50 63 55 66" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>
+    ${mouthU(50,78,6.5,"#b36a00",3)}`);
+}
+function butterfly(){
+  const wing=m=>{const X=x=>m?100-x:x;return `<g class="pa-wing ${m?"r":"l"}"><path d="M${X(48)} 52 C${X(30)} 4 ${X(2)} 10 ${X(6)} 40 C${X(8)} 54 ${X(30)} 60 ${X(48)} 57Z" fill="#7cc7ff"/><path d="M${X(48)} 58 C${X(26)} 58 ${X(10)} 66 ${X(14)} 82 C${X(20)} 98 ${X(44)} 88 ${X(48)} 68Z" fill="#b48cff"/><circle cx="${X(24)}" cy="30" r="7" fill="#fff" opacity=".55"/><circle cx="${X(24)}" cy="30" r="3.4" fill="#ff8fc7"/><circle cx="${X(28)}" cy="78" r="5" fill="#ffc0dc" opacity=".8"/></g>`};
+  const ant=m=>{const X=x=>m?100-x:x;return `<g class="pa-ear ${m?"r":"l"}"><path d="M${X(43)} 38 Q${X(37)} 20 ${X(29)} 13" fill="none" stroke="#5a3d7a" stroke-width="2.4" stroke-linecap="round"/><circle cx="${X(28)}" cy="12" r="3.4" fill="#ff8fc7"/></g>`};
+  return wrap("pa-butterfly",wing(0)+wing(1)+
+   `<ellipse cx="50" cy="86" rx="8" ry="12" fill="#5a3d7a"/><path d="M43 84 H57 M44 90 H56" stroke="#8a64b0" stroke-width="2" stroke-linecap="round"/>`+ant(0)+ant(1)+
+   `<circle cx="50" cy="56" r="22" fill="#ffe3d0"/>
+    ${blush(35,65,64,"#ff9ab0")}
+    ${eye(41,55,6,7,"#5a3d7a","#ffe3d0")}${eye(59,55,6,7,"#5a3d7a","#ffe3d0")}
+    ${mouthU(50,66,6.5,"#b0527f",3.2)}`);
+}
+function whale(){
+  const flip=m=>{const X=x=>m?100-x:x;return `<g class="pa-fin ${m?"r":"l"}"><ellipse cx="${X(10)}" cy="72" rx="8" ry="4.5" transform="rotate(${m?-30:30} ${X(10)} 72)" fill="#3a86c4"/></g>`};
+  return wrap("pa-whale",flip(0)+flip(1)+
+   `<g class="pa-spout"><path d="M50 27 V14 M50 14 Q42 5 37 11 M50 14 Q58 5 63 11" fill="none" stroke="#8fd3ff" stroke-width="3.6" stroke-linecap="round"/><circle cx="35" cy="17" r="2.2" fill="#8fd3ff"/><circle cx="65" cy="17" r="2.2" fill="#8fd3ff"/></g>
+    <path d="M50 26 C78 26 94 44 94 64 C94 82 76 94 50 94 C24 94 6 82 6 64 C6 44 22 26 50 26Z" fill="#4a9bd8"/>
+    <path d="M11 70 C19 86 35 93 50 93 C65 93 81 86 89 70 C81 79 65 83 50 83 C35 83 19 79 11 70Z" fill="#d8efff"/>
+    <ellipse cx="34" cy="38" rx="12" ry="5" transform="rotate(-24 34 38)" fill="#fff" opacity=".28"/>
+    ${blush(20,80,70,"#ff9ab0")}
+    ${eye(32,58,7,8,"#1d4f7a","#4a9bd8")}${eye(68,58,7,8,"#1d4f7a","#4a9bd8")}
+    ${mouthU(50,73,17,"#1d4f7a",5)}`);
+}
+function lion(){
+  let mane="";for(let i=0;i<12;i++){const a=i*Math.PI/6,x=(50+32*Math.cos(a)).toFixed(1),y=(54+32*Math.sin(a)).toFixed(1);mane+=`<circle cx="${x}" cy="${y}" r="12.5" fill="#c76a1a"/>`}
+  const ear=x=>`<g class="pa-ear ${x<50?"l":"r"}"><circle cx="${x}" cy="24" r="10" fill="#e8a24a"/><circle cx="${x}" cy="25" r="5.2" fill="#f7c98a"/></g>`;
+  return wrap("pa-lion",mane+`<circle cx="50" cy="54" r="36" fill="#d9822b"/>`+ear(25)+ear(75)+
+   `<ellipse cx="50" cy="58" rx="28" ry="27" fill="#f6c46b"/>
+    <ellipse cx="50" cy="71" rx="15" ry="11" fill="#fff1cf"/>
+    <path d="M35 40 Q38 35 43 38 M65 40 Q62 35 57 38" fill="none" stroke="#a8641a" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    ${blush(30,70,64,"#ff9a8a")}
+    ${eye(38,52,6.2,7.2,"#6b3a12","#f6c46b")}${eye(62,52,6.2,7.2,"#6b3a12","#f6c46b")}
+    <path d="M44 62 Q50 58 56 62 Q54 68 50 69 Q46 68 44 62Z" fill="#7a3b1d"/><ellipse cx="47.5" cy="61.5" rx="2" ry="1" fill="#fff" opacity=".5"/>
+    <circle cx="42" cy="73" r="1" fill="#a8641a"/><circle cx="58" cy="73" r="1" fill="#a8641a"/>
+    ${mouth(50,69,"#7a3b1d")}`);
+}
+const key=e=>String(e||"").replace(/\uFE0F/g,"").trim();
+const ART={"🦊":fox,"🐼":panda,"🦄":unicorn,"🐯":tiger,"🦉":owl,"🐸":frog,"🐙":octopus,"🐢":turtle,"🐧":penguin,"🦋":butterfly,"🐋":whale,"🐳":whale,"🦁":lion};
+const has=e=>!!ART[key(e)];
+const svg=e=>{const f=ART[key(e)];return f?f():""};
+
+/* ---------- movement for the new parts (wings, flippers, tentacles, the whale's spout) ---------- */
+function injectCSS(){
+  if($("#pa-more-css"))return;
+  const st=document.createElement("style");st.id="pa-more-css";
+  st.textContent=".pa .pa-wing{transform-box:fill-box;animation:paFlap 2.6s ease-in-out infinite}.pa .pa-wing.l{transform-origin:100% 50%}.pa .pa-wing.r{transform-origin:0% 50%;animation-delay:-.05s}"+
+  "@keyframes paFlap{0%,68%,100%{transform:scaleX(1)}78%{transform:scaleX(.8)}88%{transform:scaleX(1)}}"+
+  ".pa .pa-fin{transform-box:fill-box;transform-origin:50% 10%;animation:paFin 3.4s ease-in-out infinite}.pa .pa-fin.r{animation-delay:-.7s;animation-direction:reverse}"+
+  "@keyframes paFin{0%,100%{transform:rotate(0)}50%{transform:rotate(7deg)}}"+
+  ".pa .pa-tent{transform-box:fill-box;transform-origin:70% 0;animation:paTent 3.2s ease-in-out infinite}.pa .pa-tent.r{transform-origin:30% 0;animation-direction:reverse}"+
+  "@keyframes paTent{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}"+
+  ".pa .pa-spout{transform-box:fill-box;transform-origin:50% 100%;animation:paSpout 3.4s ease-in-out infinite}"+
+  "@keyframes paSpout{0%,55%,100%{transform:scaleY(.45);opacity:.45}72%{transform:scaleY(1);opacity:1}}"+
+  ".pa[data-mood=\"sad\"] .pa-spout,.pa[data-mood=\"sleepy\"] .pa-spout{animation:none;transform:scaleY(.4);opacity:.35}"+
+  "body.reduce .pa *{animation:none!important}@media (prefers-reduced-motion:reduce){.pa *{animation:none!important}}";
+  document.head.appendChild(st);
+}
 
 /* ---------- putting the picture where the emoji was ---------- */
 function decorate(){
@@ -65,7 +196,7 @@ function decorate(){
   const v=$("#view");if(!v)return;
   $$(".ph-body",v).forEach(el=>{
     if(el.dataset.art)return;
-    const t=(el.textContent||"").trim(),f=ART[t];if(!f)return;
+    const t=(el.textContent||"").trim(),f=ART[key(t)];if(!f)return;
     el.dataset.art="1";
     el.innerHTML=f()+`<span class="pa-emo">${t}</span>`;
     const s=$(".pa",el);if(s)s.style.setProperty("--bd",(-Math.random()*5).toFixed(2)+"s"),s.style.setProperty("--ed",(-Math.random()*7).toFixed(2)+"s"),s.dataset.mood="happy";
@@ -115,10 +246,11 @@ function wander(){
 function injectSwitch(){
   const sec=$("#pl-sec");if(!sec||$("#pa-sw",sec)||!A()||!A().S)return;
   const on=enabled();
-  sec.insertAdjacentHTML("beforeend",`<div class="switch" style="margin-top:8px"><span>Drawn pet pictures (Fox, Panda, Unicorn)</span><button id="pa-sw" class="${on?"on":""}" type="button">${on?"On":"Off"}</button></div><p class="muted" style="margin-top:6px">Turn off to show the plain emoji pet. Takes effect the next time the Pet House opens.</p>`);
+  sec.insertAdjacentHTML("beforeend",`<div class="switch" style="margin-top:8px"><span>Drawn pet pictures</span><button id="pa-sw" class="${on?"on":""}" type="button">${on?"On":"Off"}</button></div><p class="muted" style="margin-top:6px">Turn off to show the plain emoji pet. Takes effect the next time the Pet House opens.</p>`);
   $("#pa-sw").onclick=e=>{const s=A().S().settings;s.petArt=s.petArt===false;A().save();const b=e.currentTarget,on2=s.petArt!==false;b.textContent=on2?"On":"Off";b.classList.toggle("on",on2)};
 }
 function start(){
+  injectCSS();
   const v=$("#view");if(!v)return;
   new MutationObserver(()=>{later();injectSwitch()}).observe(v,{childList:true,subtree:true});
   document.addEventListener("pointermove",point,{passive:true});
@@ -126,6 +258,6 @@ function start(){
   setInterval(wander,1200);setInterval(syncMood,6000);
   decorate();
 }
-window.GTPetSVG={has,svg,decorate,syncMood};
+window.GTPetSVG={has,svg,decorate,syncMood,all:()=>Object.keys(ART)};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

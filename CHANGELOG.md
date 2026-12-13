@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Pet art: tiger, owl, frog, octopus, turtle, penguin, butterfly, whale and lion are now drawn too, so all twelve pets have art
+
+### Added
 - Picture Crossword: fresh picture-clue crosswords for every age band, with stars, auto-next, and two lessons in the Word Games path
 
 ### Added
