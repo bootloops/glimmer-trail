@@ -38,6 +38,8 @@ function describe(e){
     case "grand_glow":return "Lit every lantern today: Grand Glow day "+(e.n||e.a);
     case "checkin_week":return "Opened the Weekly Treasure: "+(e.a==="stars"?"bonus stars":itemName(e.a));
     case "pet_story":return "Read a Pet House story: "+e.a;
+    case "pet_brave":return "Pet is brave now, no longer worried about the "+e.a;
+    case "pet_level":return "Pet friendship level: "+e.a;
     case "story_kept":return "Kept a story: "+e.a;
     case "ai_items":return "Added "+(e.n||"")+" new store items";
     default:return e.k+(e.a?": "+e.a:"");
