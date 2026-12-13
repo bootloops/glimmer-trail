@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Word Rescue: a gentle rescue take on hangman for every age band, with stars, auto-next, and Word Rescue lessons in a Word Games path
+
 ### Changed
 - Word Detective: the board shows only the last two guesses and the current row, with a Guess 5 of 7 counter, so the page stays short
 

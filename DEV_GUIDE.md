@@ -85,6 +85,9 @@ GT_API.S().settings.showAllGames=true;GT_API.save()
 | Word Detective stars: Word of the Day, per practice word, practice words per day | `worddetective.js` `WD` | 2, 1, 6 | no |
 | Word Detective word length, tries and hints by band and level | `worddetective.js` `LEN`, `TRIES`, `HINTS` | Seedlings 3-4 letters, Sprouts 4-5, Explorers 5-6; 6 or 7 tries; 3, 2, 1 hints | no |
 | Word Detective pause before the next word | `worddetective.js`, `schedule(go,stay,3400+...)` | 3.4 s | no |
+| Word Rescue stars: per rescue, rescues per day | `rescue.js` `RS` | 1, 6 | no |
+| Word Rescue word length, mistakes allowed (water levels), Seedling extra letters, hints | `rescue.js` `LEN`, `MAXW`, `EXTRA`, `HINTS` | Seedlings 3-4 letters and cannot lose; Sprouts 4-5 letters, 8 to 6 mistakes; Explorers 5-6 letters, 7 to 6 mistakes | no |
+| Word Rescue pause before the next word | `rescue.js`, `schedule(go,stay,3600+...)` | 3.6 s | no |
 | The words | `wordbank.js` `RAW` (lists s3, s4, p4, p5, e5, e6; add `"word|emoji"`) | about 375 words | `GTWords.add("p4",["word"])` |
 | Store prices | `pet.js` `ITEMS` (`p:`) | per item | no |
 
