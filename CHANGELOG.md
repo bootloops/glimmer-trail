@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Lantern stars: the first 6 lanterns each day pay 3 stars, later ones pay 1 (Today's Trail lanterns always pay 3)
+### Added
+- Star Meter and Glow Jar on Today's Trail: every star earned fills the jar, and a full jar gives a free gift
+
 ### Fixed
 - Pet House: the snack and toy pop-ups no longer cut off their close button and tail
 

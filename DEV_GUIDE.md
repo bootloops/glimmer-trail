@@ -94,6 +94,8 @@ GT_API.S().settings.showAllGames=true;GT_API.save()
 | Picture Crossword pause before the next puzzle | `crossword.js`, `schedule(go,stay,4200+...)` | 4.2 s | no |
 | Check-in: check-ins needed for the Weekly Treasure, bonus stars, choices, stars if fewer items | `checkin.js` `CI` | 6, 10, 3, 15 | `GTCheckin.CI.need=3` |
 | Check-in gift for each weekday (Monday first) | `checkin.js` `GIFTS` | stars 2, strawberry, stars 2, carrot, stars 3, honey, stars 3 | no |
+| Star Balance: lanterns per day at full stars, stars per lantern, stars per lantern after that | `starbalance.js` `SB.QUEST_FULL`, `QUEST_STARS`, `QUEST_AFTER` | 6, 3, 1 | `GTStarBalance.SB.QUEST_FULL=3` |
+| Star Balance: stars to fill the Glow Jar, bonus stars if no items are left | `starbalance.js` `SB.JAR_CAP`, `JAR_FALLBACK` | 60, 10 | `GTStarBalance.SB.JAR_CAP=10` |
 | Daily lanterns: Grand Glow stars, cheer-on counts, titles at Grand Glow days | `lanterns.js` `GL` | 5, [5, 10], [1, 5, 15, 30] | `GTLanterns.GL.grandStars=1` |
 | Pet House: need bubble appears below this level | `phscene.js` `NEED_BELOW` | 60 | no |
 | Pet Stories: stars for the first story finished each day; the stories themselves | `phstory.js` `STORY_STARS`, `STORIES` | 1; six stories | no |
