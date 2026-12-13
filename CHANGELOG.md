@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Word Detective: a Wordle-style game tuned to Seedlings, Sprouts and Explorers, with a Word of the Day, stars, auto-next, and a Word Detective path in Lessons. New word bank
+
+### Added
 - DEV_GUIDE.md: knob table, console cookbook, how to add things, troubleshooting
 
 ### Changed
