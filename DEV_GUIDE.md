@@ -92,6 +92,8 @@ GT_API.S().settings.showAllGames=true;GT_API.save()
 | Picture Crossword words per puzzle and biggest grid, by band and level | `crossword.js` `COUNT`, `SIZE` | Seedlings 2-3 words (5x5 to 6x6), Sprouts 3-5 (6x6 to 7x7), Explorers 4-7 (7x7 to 9x9) | no |
 | Picture Crossword hints; extra letters in the Seedling tray | `crossword.js` `HINTS`, `EXTRA` | 3, 3, 2; 3 | no |
 | Picture Crossword pause before the next puzzle | `crossword.js`, `schedule(go,stay,4200+...)` | 4.2 s | no |
+| Pet art: which shapes can be drawn, and the one trap | `petart.js` | Draw props inside the pet with `propsBack` / `propsFront`. Never let a shape rely on the page's `transform-box`: tilted shapes are fixed by the `.pa [transform]` rule in `injectCSS`, but prefer paths | see notes |
+| Pet art room light and test hook | `petart.js` `todNow`, `GTPetSVG.light("night")` | morning 6-9, day 9-17, evening 17-20, late 20-6, Starry night room is night | yes (console) |
 | The words | `wordbank.js` `RAW` (lists s3, s4, p4, p5, e5, e6; add `"word|emoji"`) | about 375 words | `GTWords.add("p4",["word"])` |
 | Store prices | `pet.js` `ITEMS` (`p:`) | per item | no |
 

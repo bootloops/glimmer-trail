@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Pet art: poses and props (paws, bowl and fork, pillow and blanket, foam, cheering arms), room light on the pet, and a soft shadow
+
 ### Fixed
 - Pet art: tilted shapes (panda eye patches, whale and turtle flippers, whale and octopus shine) were drawn in the wrong place and showed as stray blobs; they now sit where they were drawn
 
