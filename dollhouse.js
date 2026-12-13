@@ -146,8 +146,10 @@ function svg(o){
 /* ---------- the pet, the clock and the season ---------- */
 function petEmoji(){
   const p=$("#ph-pet");if(!p)return "🐾";
-  const cl=p.cloneNode(true);$$(".ph-hat",cl).forEach(x=>x.remove());
-  const m=(cl.textContent||"").match(/\p{Extended_Pictographic}/u);return m?m[0]:"🐾";
+  const pick=n=>{const m=n&&(n.textContent||"").match(/\p{Extended_Pictographic}/u);return m?m[0]:null};
+  const em=pick($(".pa-emo",p));if(em)return em;
+  const cl=p.cloneNode(true);$$(".ph-hat,svg",cl).forEach(x=>x.remove());
+  return pick(cl)||"🐾";
 }
 function current(){
   try{const S=R().state,pf=S.pf[S.place],top=S.place==="in"?3:2;return {place:S.place,i:Math.max(0,Math.min(top,Math.floor(pf)))}}catch(e){return {place:"in",i:1}}
