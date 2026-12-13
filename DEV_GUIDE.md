@@ -94,6 +94,7 @@ GT_API.S().settings.showAllGames=true;GT_API.save()
 | Picture Crossword pause before the next puzzle | `crossword.js`, `schedule(go,stay,4200+...)` | 4.2 s | no |
 | Check-in: check-ins needed for the Weekly Treasure, bonus stars, choices, stars if fewer items | `checkin.js` `CI` | 6, 10, 3, 15 | `GTCheckin.CI.need=3` |
 | Check-in gift for each weekday (Monday first) | `checkin.js` `GIFTS` | stars 2, strawberry, stars 2, carrot, stars 3, honey, stars 3 | no |
+| Daily lanterns: Grand Glow stars, cheer-on counts, titles at Grand Glow days | `lanterns.js` `GL` | 5, [5, 10], [1, 5, 15, 30] | `GTLanterns.GL.grandStars=1` |
 | Pet art: which shapes can be drawn, and the one trap | `petart.js` | Draw props inside the pet with `propsBack` / `propsFront`. Never let a shape rely on the page's `transform-box`: tilted shapes are fixed by the `.pa [transform]` rule in `injectCSS`, but prefer paths | see notes |
 | Pet art room light and test hook | `petart.js` `todNow`, `GTPetSVG.light("night")` | morning 6-9, day 9-17, evening 17-20, late 20-6, Starry night room is night | yes (console) |
 | The words | `wordbank.js` `RAW` (lists s3, s4, p4, p5, e5, e6; add `"word|emoji"`) | about 375 words | `GTWords.add("p4",["word"])` |

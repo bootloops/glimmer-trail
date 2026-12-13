@@ -29,6 +29,7 @@ Everything lives in the repo root. Scripts are plain `<script>` files loaded by 
 | `checkin.js` | Check-in and Weekly Treasure: a daily "Check in for Glim's gift" button inside the Today's Trail card (inserted above `.dslots`), a Mon-Sun week row, and a Weekly Treasure after 6 of 7 check-ins. Separate from the sparkle streak in `rewards.js`. Saves `d.ci`. Test days with `GTCheckin.at("2026-12-14")` |
 | `aiitems.js` | Pet Store Workshop (optional local AI) |
 | `mapdata.js`, `worldmap.js`, `mapfit.js` | Lantern layout, world map, fit-to-screen |
+| `lanterns.js` | Daily Lanterns: after the Firefly Festival the lanterns rest each night and relight as quests are finished; counts "glowing today", dim unlit lanterns, Grand Glow bonus and titles. Only repaints the map after `worldmap.js` and records `d.glow`; wraps `GTLog.add` to see `quest_done`. Test days with `GTLanterns.at("2026-12-20")` |
 | `grownups.js` | Grown-ups tabs |
 | `season.js` | Seasons: celebration calendar, countdown pill, themes, falling snow (`window.GTSeason`). Test a day with `?date=2026-12-25` |
 | `seasonhouse.js` | Seasonal Pet House: winter yard, tree, presents, menorah, kinara, New Year. Hooks into `pethouse.js` (`areas`, `built`, `act`). Presents saved in `d.seasonal` |
