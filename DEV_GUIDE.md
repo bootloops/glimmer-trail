@@ -88,6 +88,10 @@ GT_API.S().settings.showAllGames=true;GT_API.save()
 | Word Rescue stars: per rescue, rescues per day | `rescue.js` `RS` | 1, 6 | no |
 | Word Rescue word length, mistakes allowed (water levels), Seedling extra letters, hints | `rescue.js` `LEN`, `MAXW`, `EXTRA`, `HINTS` | Seedlings 3-4 letters and cannot lose; Sprouts 4-5 letters, 8 to 6 mistakes; Explorers 5-6 letters, 7 to 6 mistakes | no |
 | Word Rescue pause before the next word | `rescue.js`, `schedule(go,stay,3600+...)` | 3.6 s | no |
+| Picture Crossword stars: per puzzle, puzzles per day | `crossword.js` `CW` | 1, 6 | no |
+| Picture Crossword words per puzzle and biggest grid, by band and level | `crossword.js` `COUNT`, `SIZE` | Seedlings 2-3 words (5x5 to 6x6), Sprouts 3-5 (6x6 to 7x7), Explorers 4-7 (7x7 to 9x9) | no |
+| Picture Crossword hints; extra letters in the Seedling tray | `crossword.js` `HINTS`, `EXTRA` | 3, 3, 2; 3 | no |
+| Picture Crossword pause before the next puzzle | `crossword.js`, `schedule(go,stay,4200+...)` | 4.2 s | no |
 | The words | `wordbank.js` `RAW` (lists s3, s4, p4, p5, e5, e6; add `"word|emoji"`) | about 375 words | `GTWords.add("p4",["word"])` |
 | Store prices | `pet.js` `ITEMS` (`p:`) | per item | no |
 

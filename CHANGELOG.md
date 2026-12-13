@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Picture Crossword: fresh picture-clue crosswords for every age band, with stars, auto-next, and two lessons in the Word Games path
+
+### Added
 - Word Rescue: a gentle rescue take on hangman for every age band, with stars, auto-next, and Word Rescue lessons in a Word Games path
 
 ### Changed

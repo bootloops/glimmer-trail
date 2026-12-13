@@ -1473,3 +1473,35 @@ body.reduce .pa *,body.reduce .pa{animation:none!important;transition:none!impor
 .big.rs-auto::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.85);transform-origin:left center;animation:rsAuto var(--auto,3.6s) linear forwards}
 @keyframes rsAuto{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.rs-heli,.rs-friend,.rs-water,.rs-boat{transition:none}}
+
+/* ---------- Picture Crossword ---------- */
+.cw-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 4px}
+.cw-grid{--cs:min(44px,calc((100vw - 96px)/var(--cols)));display:grid;grid-template-columns:repeat(var(--cols),var(--cs));gap:3px;justify-content:center;margin:6px auto}
+.cw-c{width:var(--cs);height:var(--cs);position:relative;padding:0;border:3px solid var(--line);border-radius:10px;background:#fff;font-weight:900;font-size:calc(var(--cs)*.55);text-transform:uppercase;display:grid;place-items:center;color:var(--ink);line-height:1}
+.cw-c b{font-weight:900}
+.cw-c i{position:absolute;left:3px;top:0;font-style:normal;font-size:.6rem;font-weight:900;color:#7c6aa8}
+.cw-c.sel{background:#fff7d6;border-color:#f0c040}
+.cw-c.cur{border-color:var(--purple);box-shadow:0 0 0 3px rgba(139,92,246,.35)}
+.cw-c.ok{background:#4ade80;border-color:#22c55e;color:#06401b}
+.cw-c.pop{animation:gmPop .35s}
+.cw-x{width:var(--cs);height:var(--cs)}
+.cw-clues{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.cw-clue{position:relative;min-width:54px;min-height:54px;border:3px solid var(--line);border-radius:14px;background:#fff;display:grid;place-items:center;font-size:1.7rem;padding:2px 6px;line-height:1}
+.cw-clue i{position:absolute;left:4px;top:1px;font-style:normal;font-size:.65rem;font-weight:900;color:#7c6aa8}
+.cw-clue small{position:absolute;right:3px;bottom:0;font-size:.7rem}
+.cw-clue.sel{border-color:var(--purple);background:#f3ecff}
+.cw-clue.done{background:#dcfce7;border-color:#22c55e}
+.cw-tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.cw-kb{display:grid;gap:6px;margin-top:8px}
+.cw-kr{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.cw-k{min-width:min(36px,calc((100vw - 80px)/10));min-height:42px;padding:0 4px;border:3px solid var(--line);border-radius:12px;background:#fff;font-weight:900;font-size:1rem;color:var(--ink)}
+.cw-k.hint{border-color:#f0c040;box-shadow:0 0 0 4px rgba(255,200,0,.5)}
+.cw-end{margin-top:6px;border-top:2px dashed var(--line);padding-top:6px}
+.cw-end h3{margin:0 0 2px}.cw-end p{margin:0 0 4px}
+.cw-list{font-size:1.1rem;font-weight:800}
+.cw-endbtns{display:flex;flex-wrap:wrap;gap:6px}
+.cw-endbtns .big{flex:1 1 100%;margin-top:4px;min-height:52px}
+.cw-endbtns .ghost{flex:1 1 40%;min-height:44px}
+.big.cw-auto{position:relative;overflow:hidden}
+.big.cw-auto::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.85);transform-origin:left center;animation:cwAuto var(--auto,4.2s) linear forwards}
+@keyframes cwAuto{from{transform:scaleX(1)}to{transform:scaleX(0)}}
