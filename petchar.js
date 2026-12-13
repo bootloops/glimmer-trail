@@ -17,8 +17,8 @@ const A=()=>window.GT_API,G=()=>window.GTPet,R=()=>window.GTRooms;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const reduced=()=>document.body.classList.contains("reduce")||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const KN={DRIFT:20,DAY_POINTS:14,LEVELS:[0,15,45,100],LEVEL_NAMES:["New friends","Buddies","Best pals","Heart friends"],LEVEL_STARS:[0,3,5,10],QUIRK_EVERY:90000,WORRY_STEPS:3,BRAVE_STARS:3};
-const POINTS={visit:2,feed:1,play:1,wash:1,nap:1,story:2,quest:1,comfort:2,brave:5,quirk:0};
-const CAPS={visit:1,feed:4,play:3,wash:2,nap:2,quest:12,story:3,comfort:3,brave:1,quirk:2};
+const POINTS={visit:2,feed:1,play:1,wash:1,nap:1,story:2,quest:1,comfort:2,brave:5,quirk:0,cook:2,clean:1};
+const CAPS={visit:1,feed:4,play:3,wash:2,nap:2,quest:12,story:3,comfort:3,brave:1,quirk:2,cook:3,clean:3};
 const AXN=["Playful","Curious","Cuddly","Brave"];
 /* ---------- the sheets: ax = [playful, curious, cuddly, brave] ---------- */
 const SHEETS={
@@ -105,7 +105,7 @@ function fx(list){
 }
 function cls(c,ms){const el=$("#ph-pet");if(!el)return;el.classList.add(c);setTimeout(()=>el.classList.remove(c),ms||1200)}
 /* ---------- events, points and drift ---------- */
-const NUDGE={feed:[2,0,1,0],play:[1,0,0,0],wash:[0,0,1,0],nap:[0,0,1,0],story:[0,1,0,0],quest:[0,1,0,0],comfort:[0,0,1,2],brave:[0,0,0,3],visit:[0,0,1,0]};
+const NUDGE={cook:[1,1,1,0],clean:[0,1,1,0],feed:[2,0,1,0],play:[1,0,0,0],wash:[0,0,1,0],nap:[0,0,1,0],story:[0,1,0,0],quest:[0,1,0,0],comfort:[0,0,1,2],brave:[0,0,0,3],visit:[0,0,1,0]};
 function nudge(c,type){
   const n=NUDGE[type];if(!n)return;
   for(let i=0;i<4;i++){if(n[i]){c.ax[i]=Math.max(c.base[i]-KN.DRIFT,Math.min(c.base[i]+KN.DRIFT,c.ax[i]+n[i]*.5))}}
@@ -161,6 +161,8 @@ function lines(c,date){
   if(pl.length){const n=[...new Set(pl.map(e=>e.name).filter(Boolean))];out.push(`We played${n.length?" with "+n.join(" and "):""}!`)}
   if(of("wash").length)out.push("I had a bubbly bath. Squeaky clean!");
   if(of("nap").length)out.push("I took a cozy nap.");
+  of("cook").forEach(e=>{out.push(`${me} and I cooked ${e.name}. It was fun!`)});
+  if(of("clean").length)out.push(`${me} and I practiced “${of("clean")[0].name}” together.`);
   of("story").forEach(e=>{out.push(`We read “${e.title}”. ${MORAL[e.title]||"It was lovely."}`)});
   const qs=of("quest");
   if(qs.length){
@@ -177,6 +179,7 @@ function dream(c,date){
   const L=c.log[date]||[],S=sheetFor(c.sp),of=t=>L.filter(e=>e.t===t);
   if(of("brave").length)return `I dreamed I was brave near the ${c.worry.prop}!`;
   const st=of("story")[0];if(st)return `I dreamed about “${st.title}”!`;
+  const ck=of("cook")[0];if(ck)return `I dreamed we were cooking ${ck.name}!`;
   const q=of("quest").find(e=>e.skill);if(q)return `I dreamed we were learning about ${q.skill}!`;
   const f=of("feed")[0];if(f&&f.name)return `I dreamed about ${f.name}. Yum!`;
   const p=of("play")[0];if(p&&p.name)return `I dreamed we were playing with ${p.name}!`;
@@ -296,6 +299,8 @@ function wrapLog(){
     try{
       if(k==="quest_done")ev("quest",{id,skill:skillOf(id)});
       else if(k==="pet_story")ev("story",{title:id});
+      else if(k==="pet_cook")ev("cook",{name:id});
+      else if(k==="pet_clean")ev("clean",{name:id});
     }catch(e){}
     return out;
   };
