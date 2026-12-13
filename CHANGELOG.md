@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Kitchen and Washroom makeover: a real-looking kitchen and washroom, and activities that teach how to make pancake batter, a smoothie, veggie soup and a sandwich, wash hands and brush teeth, with a Recipe Book of real recipes
+
+### Added
 - Pet Character: every pet has a personality sheet, quirks, a daily diary, a morning hello, two friendship ladders and a gentle worry to help with
 
 ### Changed

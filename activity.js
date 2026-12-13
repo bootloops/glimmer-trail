@@ -40,6 +40,8 @@ function describe(e){
     case "pet_story":return "Read a Pet House story: "+e.a;
     case "pet_brave":return "Pet is brave now, no longer worried about the "+e.a;
     case "pet_level":return "Pet friendship level: "+e.a;
+    case "pet_cook":return "Cooked in the Pet House kitchen: "+e.a;
+    case "pet_clean":return "Practiced in the Pet House washroom: "+e.a;
     case "story_kept":return "Kept a story: "+e.a;
     case "ai_items":return "Added "+(e.n||"")+" new store items";
     default:return e.k+(e.a?": "+e.a:"");
