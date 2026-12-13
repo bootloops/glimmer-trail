@@ -34,6 +34,7 @@ function describe(e){
     case "buy":return "Bought "+(e.name||itemName(e.a))+" for "+(e.price||0)+" stars";
     case "chest":return e.a==="stars"?"Opened the prize chest (bonus stars)":"Opened the prize chest: "+itemName(e.a)+(e.rare?" (special!)":"");
     case "checkin":return "Checked in for Glim's gift: "+(e.a==="stars"?"+"+(e.n||"")+" stars":itemName(e.a));
+    case "glow_jar":return "Filled the Glow Jar: "+e.a+" (jar "+(e.n||"")+")";
     case "grand_glow":return "Lit every lantern today: Grand Glow day "+(e.n||e.a);
     case "checkin_week":return "Opened the Weekly Treasure: "+(e.a==="stars"?"bonus stars":itemName(e.a));
     case "pet_story":return "Read a Pet House story: "+e.a;
