@@ -45,6 +45,7 @@ Everything lives in the repo root. Scripts are plain `<script>` files loaded by 
 | `timematch.js` | Time Match (Game Room tile, `window.GTTimeMatch`): match clocks to times or words, five levels. Registers the Time Teller path with `GTLessons`. Saves d.time |
 | `wordbank.js` | The words the word games use, by band and length (s3, s4, p4, p5, e5, e6), entries like `word` or `word|emoji`. `GTWords.list/daily/add`. Many Sprout words come from the Dolch and Fry school lists |
 | `worddetective.js` | Word Detective: Wordle-style game (Game Room entry via `window.GTGames`, own screen via `GTWordDetective.open('practice'|'daily')`, Word Detective path in Lessons). Saves `d.wd`. Levels via `a.SK` |
+| `rescue.js` | Word Rescue: hangman as a rescue (right letters bring a helicopter, wrong letters raise the water; never a loss). Game Room entry via `window.GTGames`, own screen `GTRescue.open()`, Word Rescue lessons in the Word Games path. Saves `d.rescue`. Uses `wordbank.js` |
 | `pathbuilder.js` | Learning Path Workshop in Grown-ups, Create: build paths for the Lessons tab by AI suggestion (local Ollama, picks lesson ids only), a built-in no-AI helper, or by hand. Saved in `settings.lessonPaths`; registered with `GTLessons.addPath` |
 | `glim.js`, `glimguide.js` | Glim companion and guided tours |
 | `jukebox.js`, `song.js`, `audio.js` | Music box, Song Studio, sounds (`window.GTAudio`) |
