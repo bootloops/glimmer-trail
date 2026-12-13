@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Changed
+- Pet House: snack and toy choices open as a cartoon pop-up inside the room, above the pet (not a bar under the scene); the extra Home props were removed
+
+### Changed
 - Pet House: the big Feed, Play, Wash and Nap buttons are replaced by things in the room (props, a need bubble over the pet, tappable meters), and the top bar, meters and tabs fit small phones
 
 ### Added

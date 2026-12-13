@@ -95,7 +95,7 @@ GT_API.S().settings.showAllGames=true;GT_API.save()
 | Check-in: check-ins needed for the Weekly Treasure, bonus stars, choices, stars if fewer items | `checkin.js` `CI` | 6, 10, 3, 15 | `GTCheckin.CI.need=3` |
 | Check-in gift for each weekday (Monday first) | `checkin.js` `GIFTS` | stars 2, strawberry, stars 2, carrot, stars 3, honey, stars 3 | no |
 | Daily lanterns: Grand Glow stars, cheer-on counts, titles at Grand Glow days | `lanterns.js` `GL` | 5, [5, 10], [1, 5, 15, 30] | `GTLanterns.GL.grandStars=1` |
-| Pet House: need bubble appears below this level; Home props (emoji, label, position, action) | `phscene.js` `NEED_BELOW`, `HOME` | 60; Bowl .5, Toys .64, Bubbles .78, Bed .92 | no |
+| Pet House: need bubble appears below this level | `phscene.js` `NEED_BELOW` | 60 | no |
 | Pet art: which shapes can be drawn, and the one trap | `petart.js` | Draw props inside the pet with `propsBack` / `propsFront`. Never let a shape rely on the page's `transform-box`: tilted shapes are fixed by the `.pa [transform]` rule in `injectCSS`, but prefer paths | see notes |
 | Pet art room light and test hook | `petart.js` `todNow`, `GTPetSVG.light("night")` | morning 6-9, day 9-17, evening 17-20, late 20-6, Starry night room is night | yes (console) |
 | The words | `wordbank.js` `RAW` (lists s3, s4, p4, p5, e5, e6; add `"word|emoji"`) | about 375 words | `GTWords.add("p4",["word"])` |
