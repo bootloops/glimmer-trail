@@ -179,7 +179,8 @@ const svg=e=>{const f=ART[key(e)];return f?f():""};
 function injectCSS(){
   if($("#pa-more-css"))return;
   const st=document.createElement("style");st.id="pa-more-css";
-  st.textContent=".pa .pa-wing{transform-box:fill-box;animation:paFlap 2.6s ease-in-out infinite}.pa .pa-wing.l{transform-origin:100% 50%}.pa .pa-wing.r{transform-origin:0% 50%;animation-delay:-.05s}"+
+  st.textContent=".pa [transform]{transform-box:view-box;transform-origin:0 0}"+
+  ".pa .pa-wing{transform-box:fill-box;animation:paFlap 2.6s ease-in-out infinite}.pa .pa-wing.l{transform-origin:100% 50%}.pa .pa-wing.r{transform-origin:0% 50%;animation-delay:-.05s}"+
   "@keyframes paFlap{0%,68%,100%{transform:scaleX(1)}78%{transform:scaleX(.8)}88%{transform:scaleX(1)}}"+
   ".pa .pa-fin{transform-box:fill-box;transform-origin:50% 10%;animation:paFin 3.4s ease-in-out infinite}.pa .pa-fin.r{animation-delay:-.7s;animation-direction:reverse}"+
   "@keyframes paFin{0%,100%{transform:rotate(0)}50%{transform:rotate(7deg)}}"+
