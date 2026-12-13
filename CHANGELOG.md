@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Pet House: the snack and toy pop-ups no longer cut off their close button and tail
+
 ### Added
 - Pet Stories: the Stories book in the Playroom opens a small picture book in the room, with six short stories, Read Aloud and a gentle question at the end
 
