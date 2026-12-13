@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Pet House: the big Feed, Play, Wash and Nap buttons are replaced by things in the room (props, a need bubble over the pet, tappable meters), and the top bar, meters and tabs fit small phones
+
 ### Added
 - Daily lanterns: after the Firefly Festival the lanterns rest every night and are lit again each day, with a Grand Glow bonus for lighting all of them in one day
 
