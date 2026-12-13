@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- DEV_GUIDE.md: knob table, console cookbook, how to add things, troubleshooting
+
 ### Changed
 - Pet House: the napping pet sits a little higher on the bed
 

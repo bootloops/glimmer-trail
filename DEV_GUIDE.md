@@ -1,0 +1,202 @@
+# Glimmer Trail developer guide
+
+A quick, copy-paste guide to changing numbers, trying things live in the browser console, and making safe edits. For what each file does, see `NOTES.md`. For ideas, see `ROADMAP.md`.
+
+Everything here was checked against the code on 2026-12-12. If a row is out of date, fix it in the same change that made it out of date.
+
+## 1. Quick start
+
+```bash
+cd glimmer-trail
+python -m http.server 8000      # then open http://127.0.0.1:8000/
+```
+
+- Open DevTools, then Application, then Service workers. While you are editing files by hand, tick **Update on reload** (or **Bypass for network**). The app caches its files for offline use, so without this your hand edits can be hidden by the cached copy.
+- After a change you want to keep, bump the cache name in `sw.js` (for example `glimmer-trail-v3.70` to `v3.71`). Every patch we ship does this.
+- Hard-refresh, then check the Console for red errors on every screen you touched.
+- Test on a phone-width window (about 360 px) and a wide desktop.
+
+If a change still will not show, reset the offline cache from the console:
+
+```js
+navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));caches.keys().then(k=>k.forEach(n=>caches.delete(n)))
+```
+
+Then reload twice.
+
+## 2. Try it live, then keep it
+
+Console changes are **not saved** and vanish on reload. They are for finding a good number. Once you like it, edit the file (section 3) and bump the cache.
+
+**Size, lift and tilt of the sleeping pet and bed** (CSS variables, they update instantly):
+
+```js
+document.documentElement.style.setProperty("--bed-scale","3")
+document.documentElement.style.setProperty("--bed-lift","-36px")
+document.documentElement.style.setProperty("--bed-tilt","-72deg")
+```
+
+**Lesson card timing** (seconds before it moves on by itself, and the pause before it shows):
+
+```js
+GTLessons._cfg.secs=2;GTLessons._cfg.gap=300
+```
+
+**Settings** (these are saved, because they live in the saved data):
+
+```js
+GT_API.S().settings.autoNext=false;GT_API.save()
+GT_API.S().settings.petArt=false;GT_API.save()
+GT_API.S().settings.showAllGames=true;GT_API.save()
+```
+
+`autoNext` is "move on by itself" (lessons, tracing, Pattern Lab). `petArt` switches the drawn pets back to emoji. Reopen the screen after changing a setting.
+
+## 3. The knob table
+
+"Live" means you can try it in the console first. Otherwise edit the file, bump the cache, reload.
+
+| What | File and name | Now | Live? |
+|---|---|---|---|
+| Bed size | `styles.css` `--bed-scale` | 2.4 | yes |
+| How high the sleeping pet sits | `styles.css` `--bed-lift` | -32px | yes |
+| How far the sleeping pet rolls over | `styles.css` `--bed-tilt` | -72deg | yes |
+| Stars for tracing: new character, finished section, name, how many names | `trace.js` `STAR` | 1, 1, 1, 5 | no |
+| Bonus for the whole alphabet and for 0 to 20 | `trace.js` `SECT` (`bonus:2`) | 2 | no |
+| Trace auto-advance pause | `trace.js` `scheduleAuto`: `(b==="s"?3200:2400)` plus 1800 or 600 | 2.4 s, 3.2 s for Seedlings | no |
+| Trace sections that flow into each other | `trace.js` `CHAIN` | 0-9, then 10-20, then tens | no |
+| Pattern Lab stars: per puzzle, per day, level-up | `playlab.js` `LAB` | 1, 10, 1 | no |
+| Pattern Lab auto-next pause | `playlab.js`, the `schedule(go,stay,3200+...)` call | 3.2 s | no |
+| Lesson card countdown and pause | `lessons.js` `CFG` | 5 s, 900 ms | yes |
+| How often lessons check for "done" | `lessons.js`, `setInterval(watch,700)` | 700 ms | no |
+| Time Match boards per lesson | `timematch.js`, `need=2` | 2 | no |
+| Pet meters falling per hour: tummy, fun, clean, rest | `pet.js` `RATE` | 6, 5, 3, 4 | no |
+| Lowest a pet meter can fall to | `pet.js` `FLOOR` | 35 | no |
+| Nap length | `pet.js`, `anim("ph-sleep",3600)` and the `a.later(...,3600)` after it | 3.6 s | no |
+| Pet House: number of rooms inside / outside | `pethouse.js` `NIN`, `NOUT` | 4, 3 | no |
+| Pet walking speed | `pethouse.js` `walkTo`, `.6*dt` (rooms per second) | 0.6 | no |
+| How long the pet stands still before wandering | `pethouse.js` `wander`, `9000` | 9 s | no |
+| Where things stand in a room | `pethouse.js` `AREAS` (`x` across, `b` up from the floor, in percent) | per prop | no |
+| Where the bath and the bed are | `washtrip.js` `WASH_AREA`, `BATH_X`; `naptrip.js` `BED_AREA`, `BED_X` | 3 and .3; 0 and .8 | no |
+| Drawn pet: when it looks sad or sleepy | `petart.js` `syncMood`, `low<45` | 45 | no |
+| Drawn pet: how far the eyes follow a finger | `petart.js` `aim`, `2.6` and `2.2` | | no |
+| Game Room levels: how many good or poor rounds before a level change | `games2.js` `finish`, `perf>=.8`, `perf<.4`, `s.hi>=2` | 2 in a row | no |
+| Code Lab unlock prize | `codetrail.js` `checkUnlock` | 5 stars | no |
+| Store prices | `pet.js` `ITEMS` (`p:`) | per item | no |
+
+## 4. Console cookbook
+
+Open the Console on the page you want to test. These use the same tools the app uses.
+
+**Stars and progress**
+
+```js
+GT_API.D().stars=(GT_API.D().stars||0)+50;GT_API.save();GT_API.chrome()
+```
+
+```js
+const d=GT_API.D();d.trace=d.trace||{done:{}};d.trace.done=d.trace.done||{};[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].forEach(c=>d.trace.done[c]=1);GT_API.save()
+```
+
+```js
+GT_API.D().trace={done:{}};GT_API.save()
+```
+
+(The last one resets all tracing progress for the current explorer.)
+
+**Pet**
+
+```js
+GTPet.P().t.tum=Date.now()-10*3.6e6;GT_API.save()
+```
+
+That makes the pet hungry. Use `cln` for dirty, `fun` for bored and `rst` for tired, then reopen the Pet House.
+
+```js
+GTRooms.state
+GTRooms.switchPlace("out")
+GTRooms.walkTo(2.5)
+GTPetSVG.syncMood()
+```
+
+**Games and levels**
+
+```js
+GTLab._dbg().pz.ans
+```
+
+That prints the answer to the Pattern Lab puzzle you are looking at (handy for testing).
+
+```js
+GT_API.SK("mirror").lvl=3;GT_API.save()
+```
+
+**Lessons**
+
+```js
+GTLessons.paths().map(p=>p.id)
+GTLessons.steps().map(s=>s.id)
+```
+
+**Move around**
+
+```js
+GT_API.go("lessons")
+GT_API.go("play")
+GT_API.go("garden")
+```
+
+The screen names come from the nav in `app.js`.
+
+**Seasons**: add `?date=2026-12-25` to the address to see a celebration day.
+
+## 5. Back up before you experiment
+
+The saved data is one item in the browser, `glimmerTrail.v1`. To copy it to the clipboard:
+
+```js
+copy(localStorage.getItem("glimmerTrail.v1"))
+```
+
+Paste it into a text file somewhere safe. This is a raw safety copy. To put it back, run `localStorage.setItem("glimmerTrail.v1", PASTE_IT_HERE)` (paste the text inside quotes after escaping any quotes, or simply keep the file) and reload. The supported backup is **Grown-ups, Export** and **Import**. Never rename a saved key without writing a migration.
+
+## 6. Add something new
+
+**A new file**
+
+1. Create it, wrapped in `(function(){ "use strict"; ... })();`.
+2. Add `<script src="yourfile.js"></script>` to `index.html`, after what it depends on.
+3. Add `"./yourfile.js"` to `CORE` in `sw.js`, and bump the cache name.
+4. Add a row to the files table in `NOTES.md`, and a line under `## Unreleased` in `CHANGELOG.md`.
+5. Add a row to the knob table above for every tunable number.
+
+**A new lesson or path**
+
+```js
+GTLessons.addStep({id:"my_step",title:"My lesson",e:"⭐",done:()=>false,go:()=>{ /* open your activity */ }})
+GTLessons.addPath({id:"my_path",title:"My path",steps:["my_step"]})
+```
+
+`done()` must be true when the lesson is finished; the Lessons tab then shows the "Lesson complete" card by itself.
+
+**A new Game Room game**: push an entry onto `window.GTGames` like `games2.js` does (`id`, `emoji`, `title`, `skill`, `run(root,a)`). Use `a.SK(id)` for its level and `finish()`-style rewards.
+
+## 7. How we change things
+
+- `main` is the source of truth. Pull before you start. Merge one pull request before you start the next.
+- Patches are Python scripts that match exact text ("anchors") and stop without changing anything if an anchor is missing or appears more than once. Keep that habit.
+- Stars reward effort, never speed. A wrong answer must not advance a game. Test the wrong path.
+- No timers or penalties for children. Everything stays on the device.
+
+## 8. When something goes wrong
+
+| What you see | What to do |
+|---|---|
+| I edited a file and nothing changed | The offline cache is serving the old file. Tick "Update on reload", or run the reset line in section 1. |
+| A number I typed does not seem to work | Another style may be overriding it (animations override CSS transforms). Try the live console version first. |
+| The Pet House shows a blank screen | Check the Console for the first red error. If a recent pull request caused it, revert that pull request on GitHub. Do not re-apply the same patch. |
+| `apply.sh` says "a branch named ... already exists" | `git branch -a`, delete the old branch, or choose a new name. |
+| You answered `n` to "Commit and push?" | The edits are still in your folder. `git status`, then `git checkout` the branch (it is at the same commit as `main`, so the edits come along), `git add` the files by name, commit and push. |
+| A patch says an anchor was found 0 or 2 times | The file differs from what the patch expects. Pull the latest `main` and ask for a fresh patch. Do not edit the patch. |
+| Merge conflicts in `sw.js`, `CHANGELOG.md` or `styles.css` | You started from an old `main`. Pull, then reapply. |
+| A screen freezes after a script change | A script that changes the page can retrigger itself in a loop. Guard it (check whether the work is already done before doing it). |
