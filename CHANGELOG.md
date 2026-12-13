@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Check-in: a daily gift button in Today's Trail and a Weekly Treasure after 6 check-ins in a week (one rest day built in)
+
+### Added
 - Pet art: poses and props (paws, bowl and fork, pillow and blanket, foam, cheering arms), room light on the pet, and a soft shadow
 
 ### Fixed
