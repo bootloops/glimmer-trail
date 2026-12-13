@@ -33,6 +33,8 @@ function describe(e){
     case "pet_play":return "Played with their pet using "+itemName(e.a)+(e.secs?" for "+e.secs+" seconds":"");
     case "buy":return "Bought "+(e.name||itemName(e.a))+" for "+(e.price||0)+" stars";
     case "chest":return e.a==="stars"?"Opened the prize chest (bonus stars)":"Opened the prize chest: "+itemName(e.a)+(e.rare?" (special!)":"");
+    case "checkin":return "Checked in for Glim's gift: "+(e.a==="stars"?"+"+(e.n||"")+" stars":itemName(e.a));
+    case "checkin_week":return "Opened the Weekly Treasure: "+(e.a==="stars"?"bonus stars":itemName(e.a));
     case "story_kept":return "Kept a story: "+e.a;
     case "ai_items":return "Added "+(e.n||"")+" new store items";
     default:return e.k+(e.a?": "+e.a:"");
