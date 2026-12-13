@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Pet House: furniture and things in every room and outside now stand against the back wall on one line, leaving more floor for the pet to walk
+
 ### Added
 - Kitchen and Washroom makeover: a real-looking kitchen and washroom, and activities that teach how to make pancake batter, a smoothie, veggie soup and a sandwich, wash hands and brush teeth, with a Recipe Book of real recipes
 
