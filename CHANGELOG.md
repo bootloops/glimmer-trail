@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Word Detective: the board shows only the last two guesses and the current row, with a Guess 5 of 7 counter, so the page stays short
+
 ### Added
 - Word Detective: a Wordle-style game tuned to Seedlings, Sprouts and Explorers, with a Word of the Day, stars, auto-next, and a Word Detective path in Lessons. New word bank
 
