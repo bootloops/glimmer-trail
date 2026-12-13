@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Pet House: the napping pet sits a little higher on the bed
+
 ### Fixed
 - Pet House: the Playroom bed size now applies (animations were overriding it); size can be tried live in the console
 
