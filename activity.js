@@ -36,6 +36,7 @@ function describe(e){
     case "checkin":return "Checked in for Glim's gift: "+(e.a==="stars"?"+"+(e.n||"")+" stars":itemName(e.a));
     case "grand_glow":return "Lit every lantern today: Grand Glow day "+(e.n||e.a);
     case "checkin_week":return "Opened the Weekly Treasure: "+(e.a==="stars"?"bonus stars":itemName(e.a));
+    case "pet_story":return "Read a Pet House story: "+e.a;
     case "story_kept":return "Kept a story: "+e.a;
     case "ai_items":return "Added "+(e.n||"")+" new store items";
     default:return e.k+(e.a?": "+e.a:"");

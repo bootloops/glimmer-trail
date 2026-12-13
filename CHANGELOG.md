@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Pet Stories: the Stories book in the Playroom opens a small picture book in the room, with six short stories, Read Aloud and a gentle question at the end
+
 ### Fixed
 - Rooms (dollhouse): the pet in the picture was shown as the food it was eating (an apple, berries); it now always shows the pet itself
 
