@@ -51,6 +51,7 @@ Everything lives in the repo root. Scripts are plain `<script>` files loaded by 
 | `manifest.json`, `icon*.png`, `apple-touch-icon.png`, `og-image.png`, `icon.svg` | App and link-preview icons |
 | `map_bg.png` | Optional map picture |
 | `CHANGELOG.md`, `ROADMAP.md`, `README.md`, `NOTES.md` | Docs |
+| `DEV_GUIDE.md` | Developer guide: the knob table (numbers you can change and whether you can try them live in the console), a console cookbook, how to add things, and troubleshooting. Update its knob table whenever you add a tunable number |
 
 If a file in this table is missing from the repo or not listed here, trust the repo and fix the table.
 
