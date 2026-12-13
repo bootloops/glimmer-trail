@@ -82,6 +82,10 @@ GT_API.S().settings.showAllGames=true;GT_API.save()
 | Drawn pet: how far the eyes follow a finger | `petart.js` `aim`, `2.6` and `2.2` | | no |
 | Game Room levels: how many good or poor rounds before a level change | `games2.js` `finish`, `perf>=.8`, `perf<.4`, `s.hi>=2` | 2 in a row | no |
 | Code Lab unlock prize | `codetrail.js` `checkUnlock` | 5 stars | no |
+| Word Detective stars: Word of the Day, per practice word, practice words per day | `worddetective.js` `WD` | 2, 1, 6 | no |
+| Word Detective word length, tries and hints by band and level | `worddetective.js` `LEN`, `TRIES`, `HINTS` | Seedlings 3-4 letters, Sprouts 4-5, Explorers 5-6; 6 or 7 tries; 3, 2, 1 hints | no |
+| Word Detective pause before the next word | `worddetective.js`, `schedule(go,stay,3400+...)` | 3.4 s | no |
+| The words | `wordbank.js` `RAW` (lists s3, s4, p4, p5, e5, e6; add `"word|emoji"`) | about 375 words | `GTWords.add("p4",["word"])` |
 | Store prices | `pet.js` `ITEMS` (`p:`) | per item | no |
 
 ## 4. Console cookbook
