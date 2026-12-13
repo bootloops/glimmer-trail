@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Pet art: tilted shapes (panda eye patches, whale and turtle flippers, whale and octopus shine) were drawn in the wrong place and showed as stray blobs; they now sit where they were drawn
+
 ### Changed
 - Pet art: redrew the panda, frog, turtle (now a real shell) and whale
 
