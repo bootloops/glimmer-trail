@@ -1384,6 +1384,6 @@ body.reduce .pa *,body.reduce .pa{animation:none!important;transition:none!impor
 :root{--bed-scale:2.4}
 .pm-panel.pm-play .pm-prop[aria-label="Nap"] .pm-pe{display:inline-block;zoom:var(--bed-scale)}
 .ph-stage{transition:translate .45s ease}
-.ph-stage.pm-onbed{translate:0 var(--bed-lift,-22px)}
+.ph-stage.pm-onbed{translate:0 var(--bed-lift,-32px)}
 .ph-stage.pm-onbed .ph-pet{rotate:var(--bed-tilt,-72deg);transition:rotate .45s ease}
 .ph-stage .ph-pet{transition:rotate .45s ease}
