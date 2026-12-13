@@ -32,15 +32,16 @@ function fox(){
     ${mouth(50,79,INK)}`);
 }
 function panda(){
-  const ear=x=>`<g class="pa-ear ${x<50?"l":"r"}"><circle cx="${x}" cy="21" r="14" fill="#1d1b24"/><circle cx="${x}" cy="22" r="7" fill="#46424f"/></g>`;
+  const ear=x=>`<g class="pa-ear ${x<50?"l":"r"}"><circle cx="${x}" cy="23" r="14" fill="#1d1b24"/><circle cx="${x}" cy="24" r="7" fill="#4a4655"/></g>`;
   return wrap("pa-panda",ear(20)+ear(80)+
-   `<ellipse cx="50" cy="58" rx="43" ry="37" fill="#fff" stroke="#e2e0ec" stroke-width="2"/>
-    <ellipse cx="50" cy="86" rx="26" ry="8" fill="#f0eff7"/>
-    <ellipse cx="33" cy="57" rx="11" ry="14" transform="rotate(-22 33 57)" fill="#1d1b24"/><ellipse cx="67" cy="57" rx="11" ry="14" transform="rotate(22 67 57)" fill="#1d1b24"/>
-    ${blush(18,82,74,"#ff9ab0")}
-    ${eye(33,57,5.6,6.8,"#5a4636","#1d1b24")}${eye(67,57,5.6,6.8,"#5a4636","#1d1b24")}
-    <path d="M43 69 Q50 64 57 69 Q55 75 50 76 Q45 75 43 69Z" fill="#1d1b24"/><ellipse cx="47.5" cy="68" rx="2" ry="1" fill="#fff" opacity=".5"/>
-    ${mouth(50,76,"#1d1b24")}`);
+   `<ellipse cx="50" cy="59" rx="43" ry="36" fill="#fff" stroke="#d9d6e6" stroke-width="2"/>
+    <ellipse cx="50" cy="88" rx="24" ry="7" fill="#efedf6"/>
+    <ellipse cx="32" cy="55" rx="10.5" ry="13.5" transform="rotate(-24 32 55)" fill="#1d1b24"/><ellipse cx="68" cy="55" rx="10.5" ry="13.5" transform="rotate(24 68 55)" fill="#1d1b24"/>
+    <ellipse cx="50" cy="73" rx="14" ry="10.5" fill="#f1eff8"/>
+    ${blush(21,79,76,"#ff9ab0")}
+    ${eye(32,55,6.6,8,"#6b5545","#1d1b24")}${eye(68,55,6.6,8,"#6b5545","#1d1b24")}
+    <path d="M43.5 66 Q50 61 56.5 66 Q54.5 72 50 73 Q45.5 72 43.5 66Z" fill="#1d1b24"/><ellipse cx="47.5" cy="65" rx="2.3" ry="1.1" fill="#fff" opacity=".55"/>
+    ${mouth(50,73,"#1d1b24")}`);
 }
 function unicorn(){
   const mane=(m)=>{const X=x=>m?100-x:x;return `<path d="M${X(14)} 40 C${X(-4)} 50 ${X(-2)} 80 ${X(16)} 90 C${X(10)} 74 ${X(14)} 58 ${X(22)} 48Z" fill="#ff8fc7"/><path d="M${X(8)} 54 C${X(-6)} 68 ${X(0)} 90 ${X(20)} 95 C${X(12)} 80 ${X(14)} 66 ${X(20)} 58Z" fill="#b48cff"/><path d="M${X(10)} 70 C${X(2)} 80 ${X(8)} 96 ${X(22)} 98 C${X(16)} 88 ${X(16)} 80 ${X(20)} 74Z" fill="#7cc7ff"/>`};
@@ -87,15 +88,15 @@ function owl(){
     ${mouthU(50,83,6,"#7a4a28",3)}`);
 }
 function frog(){
+  const shapes=st=>`<ellipse cx="50" cy="65" rx="44" ry="30" fill="#6cc24a" ${st}/><circle cx="27" cy="33" r="17" fill="#6cc24a" ${st}/><circle cx="73" cy="33" r="17" fill="#6cc24a" ${st}/>`;
   return wrap("pa-frog",
-   `<ellipse cx="50" cy="63" rx="44" ry="32" fill="#6cc24a"/>
-    <circle cx="27" cy="34" r="16" fill="#6cc24a"/><circle cx="73" cy="34" r="16" fill="#6cc24a"/>
-    <ellipse cx="50" cy="83" rx="28" ry="11" fill="#d9f2a8"/>
-    <circle cx="50" cy="40" r="2.6" fill="#58a83a"/><circle cx="40" cy="47" r="2.2" fill="#58a83a"/><circle cx="60" cy="47" r="2.2" fill="#58a83a"/><circle cx="14" cy="60" r="2.4" fill="#58a83a"/><circle cx="86" cy="60" r="2.4" fill="#58a83a"/>
-    ${blush(17,83,68,"#ff9e8a")}
-    ${eye(27,34,9.5,10.5,"#2f6b1c","#6cc24a")}${eye(73,34,9.5,10.5,"#2f6b1c","#6cc24a")}
-    <circle cx="45" cy="57" r="1.5" fill="#2f6b1c"/><circle cx="55" cy="57" r="1.5" fill="#2f6b1c"/>
-    ${mouthU(50,68,27,"#235a14",8)}`);
+   `${shapes('stroke="#46a02c" stroke-width="2.4"')}${shapes('')}
+    <ellipse cx="50" cy="85" rx="29" ry="10" fill="#d9f2a8"/>
+    <circle cx="50" cy="44" r="2.6" fill="#58a83a"/><circle cx="39" cy="50" r="2.2" fill="#58a83a"/><circle cx="61" cy="50" r="2.2" fill="#58a83a"/><circle cx="13" cy="62" r="2.4" fill="#58a83a"/><circle cx="87" cy="62" r="2.4" fill="#58a83a"/>
+    ${blush(16,84,70,"#ff9e8a")}
+    ${eye(27,33,10.5,11.5,"#2f6b1c","#6cc24a")}${eye(73,33,10.5,11.5,"#2f6b1c","#6cc24a")}
+    <circle cx="45" cy="57" r="1.6" fill="#2f6b1c"/><circle cx="55" cy="57" r="1.6" fill="#2f6b1c"/>
+    ${mouthU(50,69,27,"#235a14",8)}`);
 }
 function octopus(){
   const tent=m=>{const X=x=>m?100-x:x;return `<g class="pa-tent ${m?"r":"l"}"><path d="M${X(24)} 70 C${X(8)} 74 ${X(2)} 90 ${X(12)} 95 C${X(20)} 98 ${X(24)} 90 ${X(19)} 86 C${X(27)} 88 ${X(30)} 78 ${X(32)} 72Z" fill="#b25cc7"/><circle cx="${X(12)}" cy="89" r="2.2" fill="#e7b3f2"/></g>`};
@@ -110,18 +111,18 @@ function octopus(){
     ${mouthU(50,66,7,"#5b2a86",3.5)}`);
 }
 function turtle(){
-  const fin=m=>{const X=x=>m?100-x:x;return `<g class="pa-fin ${m?"r":"l"}"><ellipse cx="${X(15)}" cy="82" rx="11" ry="7" transform="rotate(${m?-24:24} ${X(15)} 82)" fill="#6ab75a"/></g>`};
+  const fin=m=>{const X=x=>m?100-x:x;return `<g class="pa-fin ${m?"r":"l"}"><ellipse cx="${X(13)}" cy="82" rx="11" ry="7.5" transform="rotate(${m?-28:28} ${X(13)} 82)" fill="#6ab75a"/></g>`};
   return wrap("pa-turtle",fin(0)+fin(1)+
-   `<ellipse cx="50" cy="66" rx="34" ry="28" fill="#7cc66b"/>
-    <ellipse cx="50" cy="84" rx="20" ry="9" fill="#d8f0b8"/>
-    <path d="M10 48 C8 12 92 12 90 48Z" fill="#9a7a45"/>
-    <path d="M10 48 H90" stroke="#5e4824" stroke-width="4" stroke-linecap="round"/>
-    <path d="M50 14 V34 M31 20 L36 34 M69 20 L64 34 M18 40 L36 34 L64 34 L82 40" fill="none" stroke="#5e4824" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M40 22 L50 16 L60 22 L58 33 L42 33Z" fill="#b8955a" opacity=".7"/>
-    ${blush(26,74,72,"#ff9a8a")}
-    ${eye(36,60,6.8,7.8,"#2d5a1b","#7cc66b")}${eye(64,60,6.8,7.8,"#2d5a1b","#7cc66b")}
-    <circle cx="47" cy="70" r="1.3" fill="#2d5a1b"/><circle cx="53" cy="70" r="1.3" fill="#2d5a1b"/>
-    ${mouthU(50,76,12,"#2d5a1b",5)}`);
+   `<defs><clipPath id="pa-tclip"><path d="M6 70 C4 -2 96 -2 94 70Z"/></clipPath></defs>
+    <path d="M6 70 C4 -2 96 -2 94 70Z" fill="#9a7b3c" stroke="#6b5224" stroke-width="2.4" stroke-linejoin="round"/>
+    <g clip-path="url(#pa-tclip)"><path d="M50 28 V6 M64 36 L92 20 M64 50 L96 62 M36 36 L8 20 M36 50 L4 62 M50 58 V72" stroke="#6b5224" stroke-width="2.2" fill="none"/><path d="M50 28 L64 36 L64 50 L50 58 L36 50 L36 36Z" fill="#b8955a" stroke="#6b5224" stroke-width="2.2" stroke-linejoin="round"/></g>
+    <path d="M6 70 H94" stroke="#6b5224" stroke-width="5" stroke-linecap="round"/><path d="M11 75 H89" stroke="#d8c08a" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="50" cy="68" r="27" fill="#7cc66b" stroke="#58a047" stroke-width="2"/>
+    <ellipse cx="50" cy="86" rx="15" ry="7" fill="#d8f0b8"/>
+    ${blush(31,69,74,"#ff9a8a")}
+    ${eye(39,65,6.4,7.4,"#2d5a1b","#7cc66b")}${eye(61,65,6.4,7.4,"#2d5a1b","#7cc66b")}
+    <circle cx="47" cy="72" r="1.2" fill="#2d5a1b"/><circle cx="53" cy="72" r="1.2" fill="#2d5a1b"/>
+    ${mouthU(50,78,10,"#2d5a1b",4)}`);
 }
 function penguin(){
   const flip=m=>{const X=x=>m?100-x:x;return `<g class="pa-fin ${m?"r":"l"}"><path d="M${X(11)} 54 C${X(2)} 68 ${X(6)} 84 ${X(16)} 89 C${X(14)} 76 ${X(14)} 66 ${X(19)} 57Z" fill="#2b3a55"/></g>`};
@@ -147,13 +148,14 @@ function butterfly(){
 function whale(){
   const flip=m=>{const X=x=>m?100-x:x;return `<g class="pa-fin ${m?"r":"l"}"><ellipse cx="${X(10)}" cy="72" rx="8" ry="4.5" transform="rotate(${m?-30:30} ${X(10)} 72)" fill="#3a86c4"/></g>`};
   return wrap("pa-whale",flip(0)+flip(1)+
-   `<g class="pa-spout"><path d="M50 27 V14 M50 14 Q42 5 37 11 M50 14 Q58 5 63 11" fill="none" stroke="#8fd3ff" stroke-width="3.6" stroke-linecap="round"/><circle cx="35" cy="17" r="2.2" fill="#8fd3ff"/><circle cx="65" cy="17" r="2.2" fill="#8fd3ff"/></g>
-    <path d="M50 26 C78 26 94 44 94 64 C94 82 76 94 50 94 C24 94 6 82 6 64 C6 44 22 26 50 26Z" fill="#4a9bd8"/>
-    <path d="M11 70 C19 86 35 93 50 93 C65 93 81 86 89 70 C81 79 65 83 50 83 C35 83 19 79 11 70Z" fill="#d8efff"/>
-    <ellipse cx="34" cy="38" rx="12" ry="5" transform="rotate(-24 34 38)" fill="#fff" opacity=".28"/>
-    ${blush(20,80,70,"#ff9ab0")}
-    ${eye(32,58,7,8,"#1d4f7a","#4a9bd8")}${eye(68,58,7,8,"#1d4f7a","#4a9bd8")}
-    ${mouthU(50,73,17,"#1d4f7a",5)}`);
+   `<g class="pa-spout"><path d="M50 30 V13" fill="none" stroke="#8fd3ff" stroke-width="4.6" stroke-linecap="round"/><path d="M50 15 Q41 3 33 10 M50 15 Q59 3 67 10" fill="none" stroke="#8fd3ff" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="16" r="3" fill="#8fd3ff"/><circle cx="70" cy="16" r="3" fill="#8fd3ff"/></g>
+    <path d="M50 26 C78 26 94 44 94 64 C94 82 76 94 50 94 C24 94 6 82 6 64 C6 44 22 26 50 26Z" fill="#4a9bd8" stroke="#2f78b5" stroke-width="2.2"/>
+    <path d="M11 70 C19 88 35 94 50 94 C65 94 81 88 89 70 C81 80 65 85 50 85 C35 85 19 80 11 70Z" fill="#dff1ff"/>
+    <path d="M40 90 Q50 92 60 90" fill="none" stroke="#b5d7ef" stroke-width="1.6" stroke-linecap="round"/>
+    <ellipse cx="33" cy="39" rx="12" ry="5" transform="rotate(-24 33 39)" fill="#fff" opacity=".3"/>
+    ${blush(20,80,69,"#ff9ab0")}
+    ${eye(32,57,8.2,9.4,"#1d4f7a","#4a9bd8")}${eye(68,57,8.2,9.4,"#1d4f7a","#4a9bd8")}
+    ${mouthU(50,72,15,"#1d4f7a",4.5)}`);
 }
 function lion(){
   let mane="";for(let i=0;i<12;i++){const a=i*Math.PI/6,x=(50+32*Math.cos(a)).toFixed(1),y=(54+32*Math.sin(a)).toFixed(1);mane+=`<circle cx="${x}" cy="${y}" r="12.5" fill="#c76a1a"/>`}
@@ -184,7 +186,7 @@ function injectCSS(){
   ".pa .pa-tent{transform-box:fill-box;transform-origin:70% 0;animation:paTent 3.2s ease-in-out infinite}.pa .pa-tent.r{transform-origin:30% 0;animation-direction:reverse}"+
   "@keyframes paTent{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}"+
   ".pa .pa-spout{transform-box:fill-box;transform-origin:50% 100%;animation:paSpout 3.4s ease-in-out infinite}"+
-  "@keyframes paSpout{0%,55%,100%{transform:scaleY(.45);opacity:.45}72%{transform:scaleY(1);opacity:1}}"+
+  "@keyframes paSpout{0%,55%,100%{transform:scaleY(.72);opacity:.8}72%{transform:scaleY(1);opacity:1}}"+
   ".pa[data-mood=\"sad\"] .pa-spout,.pa[data-mood=\"sleepy\"] .pa-spout{animation:none;transform:scaleY(.4);opacity:.35}"+
   "body.reduce .pa *{animation:none!important}@media (prefers-reduced-motion:reduce){.pa *{animation:none!important}}";
   document.head.appendChild(st);
