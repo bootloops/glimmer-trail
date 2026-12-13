@@ -1,6 +1,8 @@
-/* Glimmer Trail: Wall Line. Puts the furniture and things in every Pet House room (and outside) against the back wall, all standing on one line, with the walking space in front for the pet.
-   Before, things stood near the bottom of the picture, so they looked like they were in front of the wall and the pet had little room. Now the bottom of each thing sits on a line just in front of the wall (or the fence, hedge or pond edge outside).
-   - Every room has its own line, worked out from its own picture so it stays in the right place at any screen size: Playroom, Home, Kitchen, Washroom, Yard, Park and Pond. The Kitchen line is the one you drew (212 on the 400 x 300 picture).
+/* Glimmer Trail: Wall Line. Puts the furniture and things in every Pet House room (and outside) against the back wall, all standing on the seam where the wall meets the floor (the baseboard line), with the walking space in front for the pet.
+   Before, things stood near the bottom of the picture, so they looked like they were in front of the wall and the pet had little room. Now the bottom of each drawn thing, and of the door, sits on the seam (or on the fence base, tree base or water line outside).
+   - Every room has its own seam, worked out from its own picture so it stays in the right place at any screen size: Playroom, Home, Kitchen, Washroom, Yard, Park and Pond. The drawn furniture is measured by its real bottom (not the label box), so the labels now sit under it, on the floor.
+   - Emoji things (the door, toys, the bed...) leave a little empty space under the picture inside their box; that space is taken out so their feet touch the seam too.
+   - The drawn furniture is sized to match the wall behind it (the same scale as the room picture), as long as it still fits the width of the room.
    - Floating and hanging things (the butterflies, the rainbow, the recipe board, the toothbrush shelf, the menorah and kinara) keep their own height. Small things on the floor in front of something (the Christmas presents) sit a little lower, in front of it.
    - The Playroom bed moves up with the line, and the sleeping pet moves up with it, so it still lies on the bed.
    - Nothing about what things do changes: names, order, left and right places, walking, the bath trip and the nap trip are the same.
@@ -8,7 +10,7 @@
 (function(){
 "use strict";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const KN={LINE_U:{play:210,kitchen:212,wash:212,yard:214,park:218,pond:232},HOME_FLOOR:.71,HOME_OFF:.02,PRESENT_B:10,PRESENT_DROP:.03};
+const KN={LINE_U:{play:204.5,kitchen:206.5,wash:206.5,yard:208.5,park:216,pond:232},HOME_FLOOR:.71,HOME_OFF:.004,PRESENT_B:10,PRESENT_DROP:.03,EMOJI_BASE:.12,KCU_BOOST:1.15};
 const KINDS=["play","home","kitchen","wash","yard","park","pond"];
 const FLOORC={floor_wood:"#c8956a",floor_grass:"#7ccf6a",floor_rug:"#e8798a",floor_cloud:"#f4f8ff"};
 const kindOf=p=>KINDS.find(k=>p.classList.contains("pm-"+k));
@@ -33,8 +35,13 @@ function lineY(panel){
   const s=Math.max(W/400,H/300),off=(300*s-H)/2;
   return KN.LINE_U[k]*s-off;
 }
+function kcuOf(room){
+  const W=room.clientWidth,H=room.clientHeight;if(!W||!H)return null;
+  return Math.min(Math.max(W/400,H/300),KN.KCU_BOOST*W/400);
+}
 function apply(){
   const room=$("#ph-room");if(!room)return;
+  const ku=kcuOf(room);if(ku)room.style.setProperty("--kcu",ku+"px");
   let bedShift=null;
   $$(".pm-world .pm-panel",room).forEach(panel=>{
     const L=lineY(panel),H=panel.clientHeight;if(L==null)return;
@@ -46,10 +53,11 @@ function apply(){
       }
       if(el.dataset.kcl!=="floor")return;
       const pe=$(".pm-pe",el);if(!pe)return;
-      const label=Math.max(0,el.getBoundingClientRect().height-pe.getBoundingClientRect().height);
+      const peR=pe.getBoundingClientRect(),label=Math.max(0,el.getBoundingClientRect().height-peR.height);
       const b0=el.dataset.kcb===""?null:parseFloat(el.dataset.kcb);
       const drop=b0!=null&&b0<=KN.PRESENT_B?KN.PRESENT_DROP*H:0;
-      const bottom=Math.round(H-L-label-drop);
+      const emoji=!pe.querySelector("svg")&&(pe.textContent||"").trim().length>0?KN.EMOJI_BASE*peR.height:0;
+      const bottom=Math.round(H-L-label-drop-emoji);
       el.style.bottom=bottom+"px";
       if(el.getAttribute("aria-label")==="Nap"&&panel.classList.contains("pm-play")&&b0!=null)bedShift=bottom-H*b0/100;
     });
@@ -60,7 +68,7 @@ function apply(){
 function css(){
   if(document.getElementById("wl-css"))return;
   const s=document.createElement("style");s.id="wl-css";
-  s.textContent=".ph-stage.pm-onbed{translate:0 calc(var(--kc-bedshift,0px)*-1);transition:translate .3s ease}body.reduce .ph-stage.pm-onbed{transition:none}";
+  s.textContent=".kc-prop .pm-pe{display:block!important;height:auto!important;line-height:0!important}.ph-stage.pm-onbed{translate:0 calc(var(--kc-bedshift,0px)*-1);transition:translate .3s ease}body.reduce .ph-stage.pm-onbed{transition:none}";
   document.head.appendChild(s);
 }
 let tm=0,ro=null,watched=null;

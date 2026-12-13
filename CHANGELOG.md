@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Pet House: furniture and the door now stand exactly on the seam between the wall and the floor in every room, with the labels under them
+
 ### Changed
 - Pet House: furniture and things in every room and outside now stand against the back wall on one line, leaving more floor for the pet to walk
 
