@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Daily lanterns: after the Firefly Festival the lanterns rest every night and are lit again each day, with a Grand Glow bonus for lighting all of them in one day
+
+### Added
 - Check-in: a daily gift button in Today's Trail and a Weekly Treasure after 6 check-ins in a week (one rest day built in)
 
 ### Added
