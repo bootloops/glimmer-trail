@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Rooms (dollhouse): the pet in the picture was shown as the food it was eating (an apple, berries); it now always shows the pet itself
+
 ### Changed
 - Pet House: snack and toy choices open as a cartoon pop-up inside the room, above the pet (not a bar under the scene); the extra Home props were removed
 
