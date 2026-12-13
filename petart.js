@@ -2,6 +2,8 @@
    - The picture sits exactly where the emoji was, at the same size, so hats, glasses, the map pet, the Pet House and the dollhouse all keep working.
    - It blinks, breathes and twitches its ears, glances around by itself and follows your finger or mouse with its eyes in the Pet House.
    - Faces change with what the pet is doing: smiling, eating, heart eyes when cuddled, eyes closed when sleeping or washing, sleepy or sad when a need is low.
+   - Poses and props are drawn inside each pet and shown by what it is doing: paws resting when it sits, a bowl with the food it picked and a fork when it eats, a pillow, blanket and teddy when it naps, foam when it washes, arms up when it plays.
+   - The pet takes the room's light (warm morning, orange evening, a little dimmer late, dark in the Starry night room) and stands on a soft shadow. Test the light: GTPetSVG.light("night"), then GTPetSVG.light(null).
    - Reduce Motion stops every animation. Grown-ups, Settings has a switch to go back to emoji (settings.petArt = false).
    - Drawn here as SVG (nothing to download). Nothing is saved except that one switch. Loaded after petbrain.js. */
 (function(){
@@ -16,7 +18,43 @@ const INK="#2a1a1a";
 const eye=(cx,cy,rx,ry,iris,lid,lash)=>`<g class="pa-eye"><g class="pa-ball"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff"/><g class="pa-pup"><ellipse cx="${cx}" cy="${cy+.6}" rx="${(rx*.68).toFixed(1)}" ry="${(ry*.74).toFixed(1)}" fill="${iris}"/><ellipse cx="${cx}" cy="${cy+.8}" rx="${(rx*.4).toFixed(1)}" ry="${(ry*.5).toFixed(1)}" fill="#1b1220"/><circle cx="${(cx-rx*.25).toFixed(1)}" cy="${(cy-ry*.28).toFixed(1)}" r="${(rx*.2).toFixed(1)}" fill="#fff"/><circle cx="${(cx+rx*.22).toFixed(1)}" cy="${(cy+ry*.26).toFixed(1)}" r="${(rx*.1).toFixed(1)}" fill="#fff" opacity=".8"/></g><ellipse class="pa-lid" cx="${cx}" cy="${cy}" rx="${rx+.9}" ry="${ry+.9}" fill="${lid}"/>${lash||""}</g><path class="pa-closed" d="M${cx-rx} ${cy+1} Q${cx} ${cy+rx*.9} ${cx+rx} ${cy+1}" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path class="pa-heart" d="M${cx} ${cy+rx*.9} C${cx-rx*1.5} ${cy-rx*.1} ${cx-rx*.8} ${cy-rx*1.1} ${cx} ${cy-rx*.35} C${cx+rx*.8} ${cy-rx*1.1} ${cx+rx*1.5} ${cy-rx*.1} ${cx} ${cy+rx*.9}Z" fill="#ff4f7d"/></g>`;
 const mouth=(x,y,ink)=>`<g class="pa-mouth"><g class="m-smile"><path d="M${x} ${y} V${y+4} M${x} ${y+4} Q${x-5} ${y+9} ${x-10} ${y+5} M${x} ${y+4} Q${x+5} ${y+9} ${x+10} ${y+5}" fill="none" stroke="${ink}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="m-sad"><path d="M${x} ${y} V${y+3} M${x} ${y+3} Q${x-5} ${y+1} ${x-10} ${y+6} M${x} ${y+3} Q${x+5} ${y+1} ${x+10} ${y+6}" fill="none" stroke="${ink}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></g><g class="m-open"><path d="M${x-8} ${y+4} Q${x} ${y+19} ${x+8} ${y+4} Z" fill="#7a1f2b"/><path d="M${x-4} ${y+11} Q${x} ${y+15} ${x+4} ${y+11} Q${x} ${y+8} ${x-4} ${y+11}Z" fill="#ff7b8b"/></g></g>`;
 const blush=(x1,x2,y,col)=>`<g class="pa-blush"><ellipse cx="${x1}" cy="${y}" rx="6.5" ry="4.2" fill="${col}" opacity=".45"/><ellipse cx="${x2}" cy="${y}" rx="6.5" ry="4.2" fill="${col}" opacity=".45"/></g>`;
-const wrap=(cls,body)=>`<svg class="pa ${cls}" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g class="pa-head">${body}</g></svg>`;
+/* ---------- poses and props (drawn inside each pet, shown in the Pet House by what the pet is doing) ---------- */
+const PAW={fox:"#f28a2e",panda:"#1d1b24",unicorn:"#fff8fd",tiger:"#f59a23",owl:"#f2a516",frog:"#6cc24a",turtle:"#6ab75a",penguin:"#ffa726",lion:"#f6c46b"};
+const ARM={owl:"#8a5a33",penguin:"#2b3a55"};
+const FW={frog:5,butterfly:8};
+const TOP={fox:30,panda:24,unicorn:26,tiger:26,owl:26,frog:30,octopus:14,turtle:16,penguin:24,butterfly:34,whale:26,lion:20};
+const EDGE="rgba(40,25,50,.22)";
+function propsBack(k){
+  const c=PAW[k];
+  const sit=c?`<g class="pp pp-sit"><ellipse cx="33" cy="96" rx="9.5" ry="6" fill="${c}" stroke="${EDGE}" stroke-width="1.2"/><ellipse cx="67" cy="96" rx="9.5" ry="6" fill="${c}" stroke="${EDGE}" stroke-width="1.2"/><path d="M29.5 98.5v3M33 99.2v3M36.5 98.5v3M63.5 98.5v3M67 99.2v3M70.5 98.5v3" fill="none" stroke="${EDGE}" stroke-width="1.1" stroke-linecap="round"/></g>`:"";
+  const a=ARM[k]||c,arm=(d)=>`<path d="${d}" fill="none" stroke="${EDGE}" stroke-width="11" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${a}" stroke-width="8.6" stroke-linecap="round"/>`;
+  const play=a?`<g class="pp pp-play">${arm("M20 88 Q2 84 4 62")}${arm("M80 88 Q98 84 96 62")}<circle cx="4" cy="60" r="6.5" fill="${a}" stroke="${EDGE}" stroke-width="1.2"/><circle cx="96" cy="60" r="6.5" fill="${a}" stroke="${EDGE}" stroke-width="1.2"/></g>`:"";
+  return sit+play+`<g class="pp pp-sleep"><ellipse cx="50" cy="95" rx="46" ry="10" fill="#fff" stroke="#dfe3f2" stroke-width="1.6"/></g>`;
+}
+function propsFront(k){
+  const c=PAW[k],a=ARM[k]||c,Y=TOP[k]||26,w=FW[k]||10;
+  const paw=(x,y)=>a?`<circle cx="${x}" cy="${y}" r="7" fill="${a}" stroke="${EDGE}" stroke-width="1.2"/>`:"";
+  const eat=`<g class="pp pp-eat"><text class="pp-food" x="50" y="92" font-size="22" text-anchor="middle">🍎</text><path d="M22 90 Q50 113 78 90Z" fill="#ffd9a8" stroke="#e0a868" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="50" cy="90" rx="28" ry="4" fill="#ffe9c9" stroke="#e0a868" stroke-width="1.4"/>${paw(24,93)}${paw(76,93)}<path d="M76 92 L66 80" fill="none" stroke="#b8c0cc" stroke-width="2.6" stroke-linecap="round"/><path d="M63 82.6 L69.1 77.4 M63 82.6 L58.5 77.2 M66 80 L61.5 74.6 M69.1 77.4 L64.6 72" fill="none" stroke="#b8c0cc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  const sleep=`<g class="pp pp-sleep"><path d="M4 101 Q13 95 24 100 Q36 93 48 99 Q60 93 72 99 Q84 95 96 101 V112 H4Z" fill="#a8c8ff" stroke="#7ea6ee" stroke-width="1.6" stroke-linejoin="round"/><g fill="#fff" opacity=".85"><circle cx="20" cy="106" r="2.2"/><circle cx="40" cy="103" r="1.8"/><circle cx="60" cy="107" r="2.2"/><circle cx="76" cy="104" r="1.8"/></g><text class="pp-teddy" x="84" y="108" font-size="17" text-anchor="middle">🧸</text></g>`;
+  const wash=`<g class="pp pp-wash"><g fill="#fff" stroke="#cfe9ff" stroke-width="1.4"><circle cx="${50-w}" cy="${Y+2}" r="7"/><circle cx="50" cy="${Y-3}" r="9"/><circle cx="${50+w}" cy="${Y+2}" r="7"/><circle cx="${50-w/2}" cy="${Y+4}" r="6"/><circle cx="${50+w/2}" cy="${Y+4}" r="6"/><circle cx="20" cy="95" r="7"/><circle cx="34" cy="100" r="8"/><circle cx="50" cy="98" r="7"/><circle cx="66" cy="100" r="8"/><circle cx="80" cy="95" r="7"/></g><g fill="none" stroke="#9fd4f5" stroke-width="1.4"><circle class="pa-bub" cx="12" cy="44" r="4"/><circle class="pa-bub b2" cx="90" cy="38" r="5"/><circle class="pa-bub b3" cx="87" cy="76" r="3.4"/></g></g>`;
+  return eat+sleep+wash;
+}
+const wrap=(cls,body)=>{const k=cls.replace(/^pa-/,"");return `<svg class="pa ${cls}" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g class="pa-head">${propsBack(k)}${body}${propsFront(k)}</g></svg>`};
+const POSE_CSS=".pa .pp{display:none}"+
+ ".ph-stage .ph-pet .pa .pp-sit{display:block}"+
+ ".ph-stage .ph-pet.ph-eat .pa .pp-sit,.ph-stage .ph-pet.ph-sleep .pa .pp-sit,.ph-stage .ph-pet.ph-wash .pa .pp-sit,.ph-stage .ph-pet.ph-play .pa .pp-sit{display:none}"+
+ ".ph-stage .ph-pet.ph-eat .pa .pp-eat,.ph-stage .ph-pet.ph-sleep .pa .pp-sleep,.ph-stage .ph-pet.ph-wash .pa .pp-wash,.ph-stage .ph-pet.ph-play .pa .pp-play{display:block}"+
+ ".pa .pp-teddy{display:none}.pa[data-teddy=\"1\"] .pp-teddy{display:inline}"+
+ ".pa-bub{animation:paBub 2.4s ease-in infinite}.pa-bub.b2{animation-delay:-.8s}.pa-bub.b3{animation-delay:-1.6s}"+
+ "@keyframes paBub{0%{transform:translateY(0);opacity:.95}100%{transform:translateY(-12px);opacity:0}}"+
+ ".ph-stage .pa-shadow{position:absolute;left:50%;bottom:-4px;width:60%;height:12px;margin-left:-30%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(45,30,70,.34) 0,rgba(45,30,70,.18) 45%,rgba(45,30,70,0) 72%);pointer-events:none;z-index:0;animation:paShadow 2.6s ease-in-out infinite}"+
+ ".ph-stage .ph-pet{z-index:1}.ph-stage.pm-onbed .pa-shadow{display:none}.ph-stage.pm-walk .pa-shadow{width:50%;margin-left:-25%}"+
+ "@keyframes paShadow{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.9);opacity:.85}}"+
+ ".ph-pet .pa[data-tod=\"morning\"]{filter:brightness(1.04) saturate(1.06) sepia(.06)}"+
+ ".ph-pet .pa[data-tod=\"evening\"]{filter:sepia(.2) saturate(1.1) brightness(.96)}"+
+ ".ph-pet .pa[data-tod=\"late\"]{filter:brightness(.9) saturate(.92)}"+
+ ".ph-pet .pa[data-tod=\"night\"]{filter:brightness(.8) saturate(.88) hue-rotate(6deg)}"+
+ "body.reduce .pa-shadow,body.reduce .pa-bub{animation:none!important}@media (prefers-reduced-motion:reduce){.pa-shadow,.pa-bub{animation:none!important}}";
 
 /* ---------- the pets ---------- */
 function fox(){
@@ -179,7 +217,7 @@ const svg=e=>{const f=ART[key(e)];return f?f():""};
 function injectCSS(){
   if($("#pa-more-css"))return;
   const st=document.createElement("style");st.id="pa-more-css";
-  st.textContent=".pa [transform]{transform-box:view-box;transform-origin:0 0}"+
+  st.textContent=POSE_CSS+".pa [transform]{transform-box:view-box;transform-origin:0 0}"+
   ".pa .pa-wing{transform-box:fill-box;animation:paFlap 2.6s ease-in-out infinite}.pa .pa-wing.l{transform-origin:100% 50%}.pa .pa-wing.r{transform-origin:0% 50%;animation-delay:-.05s}"+
   "@keyframes paFlap{0%,68%,100%{transform:scaleX(1)}78%{transform:scaleX(.8)}88%{transform:scaleX(1)}}"+
   ".pa .pa-fin{transform-box:fill-box;transform-origin:50% 10%;animation:paFin 3.4s ease-in-out infinite}.pa .pa-fin.r{animation-delay:-.7s;animation-direction:reverse}"+
@@ -204,10 +242,45 @@ function decorate(){
     el.innerHTML=f()+`<span class="pa-emo">${t}</span>`;
     const s=$(".pa",el);if(s)s.style.setProperty("--bd",(-Math.random()*5).toFixed(2)+"s"),s.style.setProperty("--ed",(-Math.random()*7).toFixed(2)+"s"),s.dataset.mood="happy";
   });
-  syncMood();
+  syncMood();syncLight();shadows();watchPet();
 }
 let pend=0;
 const later=()=>{if(pend)return;pend=setTimeout(()=>{pend=0;decorate()},30)};
+
+/* ---------- light and shadow: the pet takes the room's light, and stands on a soft shadow ---------- */
+function todNow(){
+  if(window.__petTod)return window.__petTod;
+  const r=$("#ph-room");if(r&&r.classList.contains("pw-night"))return "night";
+  const h=new Date().getHours();
+  return h>=20||h<6?"late":h>=17?"evening":h<9?"morning":"day";
+}
+function syncLight(){
+  const t=todNow();let teddy="0";
+  try{const g=window.GTPet;if(g&&g.P().owned&&g.P().owned.t_teddy)teddy="1"}catch(e){}
+  $$("#view .pa").forEach(s=>{if(s.dataset.tod!==t)s.dataset.tod=t;if(s.dataset.teddy!==teddy)s.dataset.teddy=teddy});
+}
+function shadows(){
+  if(!enabled())return;
+  $$("#view .ph-stage").forEach(st=>{
+    if(st.querySelector(":scope > .pa-shadow"))return;
+    const s=document.createElement("span");s.className="pa-shadow";s.setAttribute("aria-hidden","true");st.appendChild(s);
+  });
+}
+let watched=null;
+function watchPet(){
+  const p=$("#ph-pet");if(!p||p===watched)return;
+  watched=p;let was=p.className;
+  new MutationObserver(()=>{
+    const c=p.className;
+    if(/ph-eat/.test(c)&&!/ph-eat/.test(was)){
+      let foods=[];try{foods=window.GTPet.ITEMS.filter(i=>i.cat==="food").map(i=>i.e)}catch(e){}
+      const hit=$$("#ph-room .ph-fx").map(e=>e.textContent.trim()).find(t=>foods.includes(t));
+      if(hit)$$("#view .pa .pp-food").forEach(el=>{el.textContent=hit});
+    }
+    if(/ph-sleep/.test(c)&&!/ph-sleep/.test(was))syncLight();
+    was=c;
+  }).observe(p,{attributes:true,attributeFilter:["class"]});
+}
 
 /* ---------- mood from the pet's needs ---------- */
 function syncMood(){
@@ -258,9 +331,9 @@ function start(){
   new MutationObserver(()=>{later();injectSwitch()}).observe(v,{childList:true,subtree:true});
   document.addEventListener("pointermove",point,{passive:true});
   document.addEventListener("pointerdown",point,{passive:true});
-  setInterval(wander,1200);setInterval(syncMood,6000);
+  setInterval(wander,1200);setInterval(syncMood,6000);setInterval(syncLight,6000);
   decorate();
 }
-window.GTPetSVG={has,svg,decorate,syncMood,all:()=>Object.keys(ART)};
+window.GTPetSVG={has,svg,decorate,syncMood,all:()=>Object.keys(ART),light:t=>{window.__petTod=t||null;syncLight()}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
