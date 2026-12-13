@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Pet Character: every pet has a personality sheet, quirks, a daily diary, a morning hello, two friendship ladders and a gentle worry to help with
+
 ### Changed
 - Lantern stars: the first 6 lanterns each day pay 3 stars, later ones pay 1 (Today's Trail lanterns always pay 3)
 ### Added
