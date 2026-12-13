@@ -1419,3 +1419,22 @@ body.reduce .pa *,body.reduce .pa{animation:none!important;transition:none!impor
 @keyframes wdAuto{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @keyframes wdFlip{0%{transform:scaleY(.1)}100%{transform:scaleY(1)}}
 @media (prefers-reduced-motion:reduce){.wd-t[data-s]{animation:none}}
+
+/* ---------- Word Detective: a shorter, tidier board ---------- */
+.wd-t{--ts:min(48px,calc((100vw - 96px)/var(--n)))}
+.wd-t[data-s]{animation:none}
+.wd-t[data-new]{animation:wdFlip .4s both;animation-delay:calc(var(--i,0)*.12s)}
+.wd-mode{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 4px}
+.wd-tries{letter-spacing:.06em;font-weight:800;color:var(--purple-d)}
+.wd-earlier{font-size:.8rem;margin:2px 0 0}
+.wd-hintline:empty{display:none}
+.wd-pic{font-size:3rem}
+.wd-board{margin:6px auto}
+.wd-k{min-height:42px}
+.wd-end{margin-top:6px;padding-top:6px}
+.wd-end h3{margin:0 0 2px}
+.wd-end p{margin:0 0 4px}
+.wd-word{font-size:1.7rem}
+.wd-endbtns{display:flex;flex-wrap:wrap;gap:6px}
+.wd-endbtns .big{flex:1 1 100%;margin-top:4px;min-height:52px}
+.wd-endbtns .ghost{flex:1 1 40%;min-height:44px}

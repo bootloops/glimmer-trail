@@ -7,6 +7,7 @@
    - Word of the Day: the same word all day, +2 stars once a day. Practice: +1 star per word, the first 6 each day. Stars are in the WD table below.
    - The next practice word opens by itself after a short pause (time bar on the button, Stay holds it, Next goes now). Grown-ups, Settings, "Move on by itself" switches it off.
    - Levels move on their own like the other Game Room games (a.SK). It is listed in the Game Room and has a Word Detective path in Lessons.
+   The board shows only the last two guesses and the one you are typing, so the page stays short; the keyboard colours remember the rest.
    Needs wordbank.js (loaded before this file). Saves d.wd = {solved, dayDone, sd, sn, recent}. Loaded after timematch.js. */
 (function(){
 "use strict";
@@ -96,18 +97,22 @@ function wordDetective(root,a){
     const rows=[],kstate={},hints=[];let cur="",done=false;
     const layout=band2==="e"?["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"]:["ABCDEFG","HIJKLMN","OPQRSTU","VWXYZ"];
     const key=k=>`<button type="button" class="wd-k" data-k="${k}" aria-label="${k}">${k}</button>`;
-    root.innerHTML=`<div class="card center wd-card"><p class="muted wd-mode">${mode==="daily"?"🌟 Word of the Day":"🎮 Practice"} · ${N} letters · ${tries} tries</p>${showPic?`<div class="wd-pic" aria-hidden="true">${entry.e}</div>`:""}<div class="wd-tools"><button class="ghost" id="wd-hear" type="button" ${canHear?"":"disabled"}>🔊 Hear</button><button class="ghost" id="wd-hint" type="button">💡 Hint</button></div><div class="wd-hintline" id="wd-hl" aria-live="polite"></div><div class="wd-board" id="wd-board" style="--n:${N}">${Array.from({length:tries},(_,r)=>`<div class="wd-row" data-r="${r}">${Array.from({length:N},(_,c)=>`<div class="wd-t" data-c="${c}"></div>`).join("")}</div>`).join("")}</div><p class="muted" id="wd-msg" aria-live="polite">Type or tap letters, then press Enter.</p><div class="wd-kb" id="wd-kb">${layout.map((r,i)=>`<div class="wd-kr">${i===layout.length-1?'<button type="button" class="wd-k wide" data-k="BACK" aria-label="Delete a letter">⌫</button>':""}${[...r].map(key).join("")}${i===layout.length-1?'<button type="button" class="wd-k wide enter" data-k="ENTER" aria-label="Enter your guess">Enter</button>':""}</div>`).join("")}</div><div id="wd-end"></div></div>`;
+    root.innerHTML=`<div class="card center wd-card"><p class="muted wd-mode"><span>${mode==="daily"?"🌟 Word of the Day":"🎮 Practice"} · ${N} letters</span><span class="wd-tries" id="wd-tr" aria-live="polite"></span></p>${showPic?`<div class="wd-pic" aria-hidden="true">${entry.e}</div>`:""}<div class="wd-tools"><button class="ghost" id="wd-hear" type="button" ${canHear?"":"disabled"}>🔊 Hear</button><button class="ghost" id="wd-hint" type="button">💡 Hint</button></div><div class="wd-hintline" id="wd-hl" aria-live="polite"></div><p class="wd-earlier muted" id="wd-early" hidden></p><div class="wd-board" id="wd-board" style="--n:${N}"></div><p class="muted" id="wd-msg" aria-live="polite">Type or tap letters, then press Enter.</p><div class="wd-kb" id="wd-kb">${layout.map((r,i)=>`<div class="wd-kr">${i===layout.length-1?'<button type="button" class="wd-k wide" data-k="BACK" aria-label="Delete a letter">⌫</button>':""}${[...r].map(key).join("")}${i===layout.length-1?'<button type="button" class="wd-k wide enter" data-k="ENTER" aria-label="Enter your guess">Enter</button>':""}</div>`).join("")}</div><div id="wd-end"></div></div>`;
     const board=$("#wd-board"),msg=$("#wd-msg"),endBox=$("#wd-end");
     const setMsg=t=>{msg.textContent=t};
-    function paint(){
-      rows.forEach((rw,r)=>{
-        const tiles=$$(".wd-t",board.children[r]);
-        tiles.forEach((t,c)=>{t.textContent=rw.g[c];t.dataset.s=rw.sc[c];t.style.setProperty("--i",c);t.setAttribute("aria-label",rw.g[c].toUpperCase()+", "+WORDS[rw.sc[c]])});
+    function paint(fresh,fin){
+      const SHOW=2,shown=rows.slice(-SHOW),start=rows.length-shown.length;
+      let h="";
+      shown.forEach((rw,k)=>{
+        const isNew=fresh&&start+k===rows.length-1;
+        h+=`<div class="wd-row">${[...rw.g].map((ch,c)=>`<div class="wd-t" data-s="${rw.sc[c]}" ${isNew?"data-new":""} style="--i:${c}" aria-label="${ch.toUpperCase()}, ${WORDS[rw.sc[c]]}">${ch}</div>`).join("")}</div>`;
       });
-      if(!done&&rows.length<tries){
-        const tiles=$$(".wd-t",board.children[rows.length]);
-        tiles.forEach((t,c)=>{t.textContent=cur[c]||"";t.classList.toggle("fill",!!cur[c])});
-      }
+      if(!done&&!fin&&rows.length<tries)h+=`<div class="wd-row">${Array.from({length:N},(_,c)=>`<div class="wd-t ${cur[c]?"fill":""}">${cur[c]||""}</div>`).join("")}</div>`;
+      board.innerHTML=h;
+      const early=$("#wd-early");
+      if(start>0){early.hidden=false;early.textContent=start+" earlier guess"+(start>1?"es":"")+". The keyboard colours remember them."}else early.hidden=true;
+      const used=rows.length,tr=$("#wd-tr");
+      tr.textContent="Guess "+Math.min(used+(done||fin?0:1),tries)+" of "+tries+" "+"●".repeat(used)+"○".repeat(Math.max(0,tries-used));
       $$(".wd-k",root).forEach(b=>{const k=b.dataset.k.toLowerCase();if(kstate[k])b.dataset.s=kstate[k]});
     }
     function press(k){
@@ -118,19 +123,20 @@ function wordDetective(root,a){
       paint();
     }
     function submit(){
-      if(cur.length<N){const row=board.children[rows.length];row.classList.add("shake");setTimeout(()=>row.classList.remove("shake"),400);setMsg("This word has "+N+" letters.");return}
+      if(cur.length<N){const row=board.lastElementChild;if(row){row.classList.add("shake");setTimeout(()=>row.classList.remove("shake"),400)}setMsg("This word has "+N+" letters.");return}
       const g=cur,sc=score(g,word);cur="";rows.push({g,sc});
       const rank={no:1,near:2,ok:3};
       [...g].forEach((ch,i)=>{if(!kstate[ch]||rank[sc[i]]>rank[kstate[ch]])kstate[ch]=sc[i]});
-      paint();
-      if(g===word)return win();
-      if(rows.length>=tries)return lose();
+      const won=g===word,over=!won&&rows.length>=tries;
+      paint(true,won||over);
+      if(won)return win();
+      if(over)return lose();
       const ok=sc.filter(x=>x==="ok").length,near=sc.filter(x=>x==="near").length;
       setMsg(ok||near?(ok?ok+" in the right place ✓":"")+(ok&&near?" and ":"")+(near?near+" in the word, wrong place ●":"")+". Try again!":"None of those letters are in the word. Try different ones!");
       try{a.tone(300+ok*90,.2,.06)}catch(e){}
     }
     function endCard(html,next){
-      done=true;$$(".wd-k,#wd-hint",root).forEach(b=>b.disabled=true);$("#wd-hear").disabled=false;
+      done=true;$$(".wd-k,#wd-hint",root).forEach(b=>b.disabled=true);$("#wd-kb").hidden=true;$("#wd-hear").disabled=false;
       endBox.innerHTML=`<div class="wd-end">${html}<div class="wd-endbtns">${next?'<button class="big" id="wd-next" type="button">Next word</button><button class="ghost" id="wd-stay" type="button" hidden>⏸ Stay</button>':'<button class="big teal" id="wd-prac2" type="button">🎮 Practice words</button>'}<button class="ghost" id="wd-back" type="button">Back to Play</button></div></div>`;
       $("#wd-back").onclick=()=>a.go("play");
       const p2=$("#wd-prac2");if(p2)p2.onclick=()=>play("practice");
@@ -148,14 +154,14 @@ function wordDetective(root,a){
       const star=earn?` +${earn} ⭐`:(mode==="practice"&&(w.sn||0)>=WD.perDay?" (that is all the stars for today, but keep playing for fun!)":"");
       const stars2=rows.length===1?"First try! ":"";
       const next=endCard(`<h3>🎉 ${stars2}You found it!</h3><p class="wd-word">${esc(word)}</p><p class="muted">${showPic?esc(entry.e)+" ":""}${star}</p>${mode==="daily"?'<p class="muted">Come back tomorrow for a new Word of the Day.</p>':""}`,mode==="practice");
-      setMsg("");speak(word);paint();
+      setMsg("");speak(word);
       if(next){const go=$("#wd-next"),stay=$("#wd-stay");go.onclick=()=>{clearTimeout(autoT);play("practice")};schedule(go,stay,3400+(earn?400:0),()=>play("practice"))}
     }
     function lose(){
       done=true;a.save();rec(a,.2);
       endCard(`<h3>Good try! 💛</h3><p>The word was</p><p class="wd-word">${esc(word)}</p><p class="muted">${showPic?esc(entry.e)+" ":""}Every guess helps your brain grow.</p>`,true);
       w.recent=[word].concat(w.recent).filter((x,i,arr)=>arr.indexOf(x)===i).slice(0,24);a.save();
-      setMsg("");speak("The word was "+word);paint();
+      setMsg("");speak("The word was "+word);
       const go=$("#wd-next"),stay=$("#wd-stay");go.onclick=()=>{clearTimeout(autoT);play(mode==="daily"?"practice":"practice")};schedule(go,stay,5200,()=>play("practice"));
     }
     $$(".wd-k",root).forEach(b=>b.onclick=()=>press(b.dataset.k));
@@ -179,7 +185,7 @@ function wordDetective(root,a){
     };
     document.addEventListener("keydown",onKey);offKey=()=>document.removeEventListener("keydown",onKey);
     if(showPic||canHear)say(showPic?"Find the word. "+word:"Find the word.");
-    paint();
+    paint(false,false);
   }
 }
 
