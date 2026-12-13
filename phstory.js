@@ -88,7 +88,7 @@ function layout(){
   const rw=rr.width,rh=rr.height,w=Math.min(rw*.94,440),left=(rw-w)/2,petTop=pr.top-rr.top;
   let maxH=Math.min(rh*.74,420),bottom=rh-(petTop-16);
   const avail=petTop-16-8;
-  if(avail>=230){maxH=Math.min(maxH,avail)}else{maxH=Math.min(rh*.8,420);bottom=rh-(8+maxH)}
+  if(avail>=170){maxH=Math.min(maxH,avail)}else{maxH=Math.min(rh*.8,420);bottom=rh-(8+maxH)}
   const s=B.el.style;s.left=left+"px";s.width=w+"px";s.bottom=Math.max(6,bottom)+"px";s.maxHeight=maxH+"px";
 }
 function dots(){const n=B.story.pages.length+1;return Array.from({length:n},(_,i)=>`<i class="${i===Math.min(B.page,n-1)?"on":""}"></i>`).join("")}

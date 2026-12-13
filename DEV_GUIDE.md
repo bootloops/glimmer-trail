@@ -103,6 +103,7 @@ GT_API.S().settings.showAllGames=true;GT_API.save()
 | Pet Character: each pet's traits, favorites, quirk and worry | `petchar.js` `SHEETS` | 12 pets and a default | no |
 | Kitchen and Washroom: the recipes, their steps, the real recipe text and the drawn furniture | `phkitchen.js` `RECIPES`, `ART` | 6 activities | no |
 | Wall Line: where each room's back-wall line sits (on the 400 x 300 picture, bigger = lower), the Home floor guess, and how far presents drop | `phlayout.js` `KN.LINE_U`, `HOME_FLOOR`, `HOME_OFF`, `PRESENT_DROP` | play 204.5, kitchen 206.5, wash 206.5, yard 208.5, park 216, pond 232; .71; .004; .03 (also `EMOJI_BASE` .12, `KCU_BOOST` 1.15) | `GTWallLine.KN.LINE_U.kitchen=210; GTWallLine.apply()` |
+| Compact Menus: scale of every in-scene menu (pictures, text, tiles, buttons) | `phcompact.js` CSS variable `--cp` | 1 | `document.documentElement.style.setProperty("--cp", 0.9)` |
 | Pet art: which shapes can be drawn, and the one trap | `petart.js` | Draw props inside the pet with `propsBack` / `propsFront`. Never let a shape rely on the page's `transform-box`: tilted shapes are fixed by the `.pa [transform]` rule in `injectCSS`, but prefer paths | see notes |
 | Pet art room light and test hook | `petart.js` `todNow`, `GTPetSVG.light("night")` | morning 6-9, day 9-17, evening 17-20, late 20-6, Starry night room is night | yes (console) |
 | The words | `wordbank.js` `RAW` (lists s3, s4, p4, p5, e5, e6; add `"word|emoji"`) | about 375 words | `GTWords.add("p4",["word"])` |

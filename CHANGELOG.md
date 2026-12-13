@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Pet House: all the pop-up menus in the scenes are smaller and easier to handle, and the answer tiles no longer get cut off
+
 ### Fixed
 - Pet House: furniture and the door now stand exactly on the seam between the wall and the floor in every room, with the labels under them
 

@@ -159,7 +159,7 @@ function layout(){
   const rw=rr.width,rh=rr.height,w=Math.min(rw*.94,440),left=(rw-w)/2,petTop=pr.top-rr.top;
   let maxH=Math.min(rh*.78,440),bottom=rh-(petTop-16);
   const avail=petTop-16-8;
-  if(avail>=250)maxH=Math.min(maxH,avail);else{maxH=Math.min(rh*.84,440);bottom=rh-(8+maxH)}
+  if(avail>=170)maxH=Math.min(maxH,avail);else{maxH=Math.min(rh*.84,440);bottom=rh-(8+maxH)}
   const s=K.el.style;s.left=left+"px";s.width=w+"px";s.bottom=Math.max(6,bottom)+"px";s.maxHeight=maxH+"px";
 }
 function cleanup(){
