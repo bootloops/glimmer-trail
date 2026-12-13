@@ -10,7 +10,7 @@
 (function(){
 "use strict";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const KN={LINE_U:{play:204.5,kitchen:206.5,wash:206.5,yard:208.5,park:216,pond:232},HOME_FLOOR:.71,HOME_OFF:.004,PRESENT_B:10,PRESENT_DROP:.03,EMOJI_BASE:.12,KCU_BOOST:1.15};
+const KN={LINE_U:{play:204.5,kitchen:206.5,wash:206.5,yard:208.5,park:216,pond:232},HOME_FLOOR:.71,HOME_OFF:.004,PRESENT_B:10,PRESENT_DROP:.03,EMOJI_BASE:.12,KCU_BOOST:1.15,BOARD_GAP:10,WIN_LEFT_U:144};
 const KINDS=["play","home","kitchen","wash","yard","park","pond"];
 const FLOORC={floor_wood:"#c8956a",floor_grass:"#7ccf6a",floor_rug:"#e8798a",floor_cloud:"#f4f8ff"};
 const kindOf=p=>KINDS.find(k=>p.classList.contains("pm-"+k));
@@ -39,12 +39,27 @@ function kcuOf(room){
   const W=room.clientWidth,H=room.clientHeight;if(!W||!H)return null;
   return Math.min(Math.max(W/400,H/300),KN.KCU_BOOST*W/400);
 }
+function placeBoard(panel){
+  const bd=$$(".pm-prop",panel).find(b=>b.getAttribute("aria-label")==="Recipes");if(!bd)return;
+  const W=panel.clientWidth,H=panel.clientHeight;if(!W||!H)return;
+  const s=Math.max(W/400,H/300),offX=(400*s-W)/2,winL=KN.WIN_LEFT_U*s-offX,w=bd.getBoundingClientRect().width||50;
+  const c=Math.max(w/2+4,winL-w/2-KN.BOARD_GAP);
+  bd.style.left=(c/W*100).toFixed(2)+"%";
+  if(!bd.dataset.kct)bd.dataset.kct=String(parseFloat(bd.style.top)||26);
+  const mixEl=$$(".pm-prop",panel).find(b=>b.getAttribute("aria-label")==="Mix"),mixSvg=mixEl&&$("svg",mixEl);
+  if(mixSvg){
+    const pr=panel.getBoundingClientRect(),offY=(300*s-H)/2,h=bd.getBoundingClientRect().height,mixTop=mixSvg.getBoundingClientRect().top-pr.top;
+    const top=Math.max(76*s-offY+2,Math.min(parseFloat(bd.dataset.kct)/100*H,mixTop-h-4));
+    bd.style.top=Math.round(top)+"px";
+  }
+}
 function apply(){
   const room=$("#ph-room");if(!room)return;
   const ku=kcuOf(room);if(ku)room.style.setProperty("--kcu",ku+"px");
   let bedShift=null;
   $$(".pm-world .pm-panel",room).forEach(panel=>{
     const L=lineY(panel),H=panel.clientHeight;if(L==null)return;
+    if(panel.classList.contains("pm-kitchen"))placeBoard(panel);
     $$(".pm-prop",panel).forEach(el=>{
       if(!el.dataset.kcl){
         const hasTop=el.style.top!==""&&el.style.top!=null&&!/^\s*$/.test(el.style.top);
