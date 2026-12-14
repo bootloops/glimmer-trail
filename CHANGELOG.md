@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Changed
+- Notice: a taste sense, more choices, and a different mix of senses each time. Explorers' Wonder: a short list of question ideas to start from
+
+### Changed
 - Tap the Beat: every tap that matches the beat lights a green dot (orange if it is off), and after a matched rhythm the Next button moves on by itself with a timer line and a Stay button
 
 ### Added
