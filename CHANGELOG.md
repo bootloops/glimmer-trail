@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Pet House: the pet now sits in the tub with foam and the duck in front of it when it is washed, and sleeps under a striped quilt on the bed (looks only)
+
 ### Fixed
 - Pet House: the pet now walks to where the bed and the bath really are (read from the screen), instead of fixed numbers that the moved furniture left behind. Tapping the Bath takes the pet to the middle of the tub
 
