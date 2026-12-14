@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Ask Why: 13 trails (sky, rain, day and night, seeds, plants, sleep, washing hands, brushing teeth, bees, magnets, the Moon, ice, your heart) chosen by age, with questions that follow from either answer
+
 ### Changed
 - Lessons: what each lesson practices is now written in words a child can read for each age (path screen, Lantern lit page and its read-aloud); the full grown-up wording and a try-at-home idea for every lesson are in Grown-ups, Progress
 
