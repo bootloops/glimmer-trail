@@ -29,9 +29,11 @@ function addStep(s){
   STEPS[s.id]=Object.assign({e:"⭐",dom:"skills",title:s.id,why:""},s);return true;
 }
 const doneQ=id=>{try{return !!(D().done||{})[id]}catch(e){return false}};
+/* what a child sees under a lesson: the short line written for their age (GT.KID, kidtext.js), or the older wording */
+const whyOf=s=>{try{const k=s.qid&&window.GT&&window.GT.KID&&window.GT.KID[s.qid];if(k)return "Practice "+(k[band()]||k.p)}catch(e){}return s.why||""};
 function addQuestSteps(){
   const qs=(window.GT&&window.GT.QUESTS)||[];
-  qs.forEach(q=>addStep({id:"q_"+q.id,title:q.title,e:q.emoji,why:q.skill,dom:q.domain,done:()=>doneQ(q.id),count:()=>{try{return ((D().done||{})[q.id]||{}).count||0}catch(e){return 0}},go:()=>A().go("quest",q.id)}));
+  qs.forEach(q=>addStep({id:"q_"+q.id,qid:q.id,title:q.title,e:q.emoji,why:q.skill,dom:q.domain,done:()=>doneQ(q.id),count:()=>{try{return ((D().done||{})[q.id]||{}).count||0}catch(e){return 0}},go:()=>A().go("quest",q.id)}));
 }
 const trMap=()=>((D().trace||{}).done)||{};
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>String(a+i));
@@ -228,7 +230,7 @@ function pathView(path){
   <div class="ls-big" style="--c:${esc(path.color)}"><i class="ls-prog" role="img" aria-label="${pr.n} of ${pr.total} lessons done"><b style="width:${pct}%"></b></i><small>${pr.n} of ${pr.total} lessons done</small></div>${cele}
   ${pr.steps.length?`<ol class="ls-trail">${pr.steps.map((s,i)=>{
     const dn=s.done(),isNext=nxt&&nxt.id===s.id,pg=s.prog?s.prog():null;
-    return `<li class="ls-step ${dn?"done":""} ${isNext?"next":""}"><button type="button" data-s="${esc(s.id)}" aria-label="${esc(s.title)}${dn?", done":isNext?", up next":""}"><span class="ls-dot" aria-hidden="true">${dn?"⭐":s.e}</span><span class="ls-st"><b>${esc(s.title)}</b><small>${esc(s.why||"")}${pg&&!dn?` · ${pg[0]} of ${pg[1]}`:""}</small></span>${isNext?`<em class="ls-go">Start</em>`:dn?`<em class="ls-go quiet">Again</em>`:`<em class="ls-go quiet">Open</em>`}</button></li>`}).join("")}</ol>`
+    return `<li class="ls-step ${dn?"done":""} ${isNext?"next":""}"><button type="button" data-s="${esc(s.id)}" aria-label="${esc(s.title)}${dn?", done":isNext?", up next":""}"><span class="ls-dot" aria-hidden="true">${dn?"⭐":s.e}</span><span class="ls-st"><b>${esc(s.title)}</b><small>${esc(whyOf(s))}${pg&&!dn?` · ${pg[0]} of ${pg[1]}`:""}</small></span>${isNext?`<em class="ls-go">Start</em>`:dn?`<em class="ls-go quiet">Again</em>`:`<em class="ls-go quiet">Open</em>`}</button></li>`}).join("")}</ol>`
    :`<p class="muted center">No lessons here yet.</p>`}`;
   $("#ls-back").onclick=()=>openPath("");
   $$(".ls-step button",v).forEach(b=>b.onclick=()=>{const s=STEPS[b.dataset.s];if(s)launch(path,s)});
