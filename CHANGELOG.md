@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Adventure level preview: the level is now drawn, the pet is the right size and walks, and a drawing error can no longer freeze it
+
 ### Added
 - platformer.js: a preview of side-scrolling adventure levels (a test level you can try from Grown-ups, Settings; not on the map yet)
 

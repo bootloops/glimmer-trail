@@ -161,7 +161,7 @@ function updateChips(){
 /* ---------- drawing ---------- */
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function draw(){
-  const S=ST;if(!S||!S.cv)return;
+  const S=ST;if(!S||!S.ctx)return;
   const c=S.ctx,L=S.L,sc=S.sc,dpr=S.dpr,W=S.vw,H=S.vh,rm=reduced();
   c.setTransform(dpr,0,0,dpr,0,0);
   const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"#bfb3f2");g.addColorStop(.6,"#f3d4e6");g.addColorStop(1,"#fde7d9");
@@ -288,7 +288,7 @@ function open(L,opts){
       if(!ST||ST!==S||S.done)return;
       if(!document.getElementById("pf-root")){teardown();return}
       const dt=S.last?(ts-S.last)/1000:0;S.last=ts;
-      step(dt);draw();S.raf=requestAnimationFrame(loop);
+      try{step(dt);draw()}catch(err){if(!S.err){S.err=1;try{console.error("platformer",err)}catch(e2){}}}S.raf=requestAnimationFrame(loop);
     };
     S.raf=requestAnimationFrame(loop);
   }else draw();
@@ -305,7 +305,7 @@ function css(){
 ".pf-stage:focus-visible{box-shadow:0 0 0 4px #8b5cf6}.pf-cv{position:absolute;left:0;top:0;width:100%;height:100%;display:block}"+
 ".pf-pet{position:absolute;left:0;top:0;will-change:transform;pointer-events:none;z-index:2}.pf-flip{width:100%;height:100%;transform-origin:50% 100%}"+
 ".pf-pet .ph-body{display:block!important;position:static!important;width:100%!important;height:100%!important;font-size:calc(var(--ps,46px)*.88)!important;line-height:1!important;text-align:center;transform:none!important;animation:none!important}"+
-".pf-pet .pa{width:100%;height:100%;display:block;overflow:visible}.pf-pet .pa-emo{display:none!important}"+
+".pf-pet .pa{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;display:block;overflow:visible}.pf-pet .pa-emo{display:none!important}"+
 ".pf-jump{position:absolute;right:14px;bottom:14px;width:68px;height:68px;border-radius:50%;border:4px solid #fff;background:#8b5cf6;color:#fff;font-size:1.8rem;z-index:3;box-shadow:0 4px 14px rgba(70,50,120,.35);cursor:pointer}"+
 ".pf-jump:active{transform:scale(.94)}.pf-hint{position:absolute;left:0;right:0;top:10px;text-align:center;font-weight:800;color:#4b3a7a;z-index:3;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.8)}"+
 ".pf-msg{position:absolute;left:12px;right:96px;bottom:18px;z-index:3;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.88);font-weight:800;color:#3b2f55;opacity:0;transition:opacity .25s;pointer-events:none;width:fit-content;max-width:calc(100% - 110px)}"+
