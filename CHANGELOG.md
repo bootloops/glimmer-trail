@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Two new learning paths: Kitchen Helper (6 lessons) and Healthy Habits (6 lessons plus Stretch), made from a new mini lesson engine with pick, sort and put-in-order cards
+
 ### Changed
 - Notice: a taste sense, more choices, and a different mix of senses each time. Explorers' Wonder: a short list of question ideas to start from
 

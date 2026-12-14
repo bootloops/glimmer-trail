@@ -70,6 +70,9 @@ GT_API.S().settings.showAllGames=true;GT_API.save()
 | Lesson card countdown and pause | `lessons.js` `CFG` | 5 s, 900 ms | yes |
 | How often lessons check for "done" | `lessons.js`, `setInterval(watch,700)` | 700 ms | no |
 | Time Match boards per lesson | `timematch.js`, `need=2` | 2 | no |
+| Mini Lessons: stars for the first finish of each lesson | `minilessons.js` `finish`, `d.stars+1` | 1 | no |
+| Mini Lessons: pause before Next moves on by itself (Seedlings, others), extra for a long explanation, pause between sorted items | `minilessons.js` `CFG` (`autoS`, `autoO`, `longExtra`, `sortGap`) | 3600, 2800, 1200, 700 ms | `GTMini.cfg.autoO=1500` |
+| Tap the Beat: pause before Next moves on by itself | `app.js` `RUN.beat`, `beatAuto`: `b==="s"?3600:2800` | 3.6 s Seedlings, 2.8 s | no |
 | Pet meters falling per hour: tummy, fun, clean, rest | `pet.js` `RATE` | 6, 5, 3, 4 | no |
 | Lowest a pet meter can fall to | `pet.js` `FLOOR` | 35 | no |
 | Nap length | `pet.js`, `anim("ph-sleep",3600)` and the `a.later(...,3600)` after it | 3.6 s | no |
