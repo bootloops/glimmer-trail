@@ -397,7 +397,7 @@ RUN.wonder=()=>{
 
 RUN.askwhy=()=>{
   const b=band(),n=b==="s"?2:3;let chain,chosen=[];
-  const pool=shuf([...GT.CHAINS,...packs().chains.filter(c=>!c.band||c.band===b)]).slice(0,3);
+  const pool=shuf([...GT.CHAINS.filter(c=>!c.bands||c.bands.includes(b)),...packs().chains.filter(c=>!c.band||c.band===b)]).slice(0,3);
   const steps=[()=>{stage("Pick something to follow with 'why'.",`<div class="chips" id="cc">${pool.map((c,i)=>`<button class="chip" data-v="${i}">${esc(c.e||"💡")} ${esc(c.title)}</button>`).join("")}</div><button class="big" id="go" disabled>Start the why trail</button>`);
     chipPick($("#cc"),v=>{chain=pool[+v];chosen=[];$("#go").disabled=false});$("#go").onclick=next}];
   for(let i=0;i<n;i++)steps.push(()=>{
