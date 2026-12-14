@@ -10,15 +10,16 @@
 const A=()=>window.GT_API;
 const $=(s,r=document)=>r.querySelector(s);
 const reduced=()=>document.body.classList.contains("reduce")||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-const BED_AREA=0,BED_X=.8,BEDPF=BED_AREA+BED_X,ON=.04;
+const BED_AREA=0,BED_X=.8,ON=.04;
+const bedPF=()=>{try{const c=window.GTProps&&window.GTProps.center("Nap");if(c!=null)return c}catch(e){}return BED_AREA+BED_X};
 let trip=0,tripT=0;
 const say=t=>{const e=$("#ph-say");if(e)e.textContent=t;try{if(A().readOn&&A().readOn())A().speak(String(t).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,""))}catch(e2){}};
 const roomsOn=()=>{const R=window.GTRooms;return !!(R&&R.state&&$("#ph-room .pm-world"))};
-const onBed=()=>{const s=window.GTRooms.state;return s.place==="in"&&Math.abs(s.pf.in-BEDPF)<=ON};
+const onBed=()=>{const s=window.GTRooms.state;return s.place==="in"&&Math.abs(s.pf.in-bedPF())<=ON};
 const asleep=()=>{const p=$("#ph-pet");return !!(p&&p.classList.contains("ph-sleep"))};
 function finish(){trip=0;clearTimeout(tripT)}
 function go(){
-  window.GTRooms.walkTo(BEDPF,()=>{const btn=$('#ph-dock [data-act="nap"]');if(btn&&btn.isConnected&&!btn.disabled){trip=2;btn.click()}else finish()});
+  window.GTRooms.walkTo(bedPF(),()=>{const btn=$('#ph-dock [data-act="nap"]');if(btn&&btn.isConnected&&!btn.disabled){trip=2;btn.click()}else finish()});
 }
 function start(){
   const R=window.GTRooms;

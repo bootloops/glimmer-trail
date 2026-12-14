@@ -80,7 +80,8 @@ GT_API.S().settings.showAllGames=true;GT_API.save()
 | Pet walking speed | `pethouse.js` `walkTo`, `.6*dt` (rooms per second) | 0.6 | no |
 | How long the pet stands still before wandering | `pethouse.js` `wander`, `9000` | 9 s | no |
 | Where things stand in a room | `pethouse.js` `AREAS` (`x` across, `b` up from the floor, in percent) | per prop | no |
-| Where the bath and the bed are | `washtrip.js` `WASH_AREA`, `BATH_X`; `naptrip.js` `BED_AREA`, `BED_X` | 3 and .3; 0 and .8 | no |
+| Where the bath and the bed are. The pet now reads the real props from the screen (`propaim.js`); these numbers are only the fallback if a prop cannot be read | `washtrip.js` `WASH_AREA`, `BATH_X`; `naptrip.js` `BED_AREA`, `BED_X` | 3 and .3; 0 and .8 | `GTProps.center("Bath")` |
+| How close to the middle of the bath counts as already there (room widths) | `washtrip.js` `NEAR` | .06 | no |
 | Drawn pet: when it looks sad or sleepy | `petart.js` `syncMood`, `low<45` | 45 | no |
 | Drawn pet: how far the eyes follow a finger | `petart.js` `aim`, `2.6` and `2.2` | | no |
 | Game Room levels: how many good or poor rounds before a level change | `games2.js` `finish`, `perf>=.8`, `perf<.4`, `s.hi>=2` | 2 in a row | no |
