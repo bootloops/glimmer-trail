@@ -17,6 +17,7 @@ Everything lives in the repo root. Scripts are plain `<script>` files loaded by 
 | `styles.css` | All styles |
 | `data.js` | Content: bands, regions, quests, scenarios, stories text, game data (`GT.*`) |
 | `app.js` | Core app: state and saving, routing, map, quest runtime, completion, Play, Journal, Garden, Grown-ups base |
+| `beatfix.js` | Styles for Tap the Beat feedback written in `app.js` (`RUN.beat`): green `ok` and orange `miss` dots in `.beatdots`, the `win` pop, and the `bt-auto` timer line on the Next button (`--auto` is its duration). The auto-advance follows `settings.autoNext` and waits for read-aloud |
 | `games.js`, `games2.js` | Game Room games (Word Builder, Freeze Fireflies, Glim's Trail, Letter Blast, Story Order, Garden Math, Rule Switch Sort, Mirror Match, Counting Trail) |
 | `playlab.js` | Play tab tiles and extra games |
 | `codetrail.js` | Code Trail (20 levels) and the Code Lab |
