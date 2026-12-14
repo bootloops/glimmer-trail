@@ -64,6 +64,18 @@ Walk speed, jump height, gravity, camera lead, level length, gap widths, bubbles
 - A scripted check in a browser page that loads the new file with stand-ins for the app, run before every patch is sent.
 - Then on your phone and on a desktop window: the Console shows no red errors, Back and Skip always return to the map, Reduce Motion works, the quest still lights its lantern, and the Off switch really turns it all off.
 
+## Scenery and seasons (step 3)
+
+The world is decorated so the child can read it at a glance: a signpost at the start, a soft glow above the lantern station that can be seen from far away, and (for Seedlings and Sprouts) a faint dotted arc over each gap showing where a jump goes. Trees, bushes, flowers, grass, rocks, reeds and lily pads fill the land and pond. Clouds drift, birds fly across, fireflies and butterflies wander in summer, and petals, pollen, leaves or snow fall depending on the season.
+
+Animals react to the pet. A bird on a tree flies off when the pet comes close and returns later. The frog on a lily pad hops into the pond. A rabbit or squirrel hops a little way along its land. A fish leaps now and then. A duck floats between the stretches of land. Under Reduce Motion everything stays still (the pictures are still drawn).
+
+Seasons: spring (blossom trees, flowers, petals, butterflies), summer (full green, many flowers, fireflies), autumn (orange and red trees, mushrooms and pumpkins, falling leaves, a squirrel), winter (snow on the land, snowy pines and bare trees, snowflakes, a snowman). The default is Auto, from the date in the Northern Hemisphere. Grown-ups, Settings, Adventure levels has a "Scenery season" choice for the Southern Hemisphere or for a favourite. It is saved as `settings.advSeason` (`auto`, `spring`, `summer`, `autumn`, `winter`). The scenery is the same every time for a given level and season (it is made from a fixed seed), so nothing flickers.
+
+## The pet as the other player (a note for later)
+
+The pet will also be the second player in two-player games (Pong, checkers, chess, card games and so on). Ideas to keep in mind: one shared "pet opponent" interface (the game gives the pet the state and the legal moves, the pet returns a move), the pet's skill comes from `difficulty.js` by age group, it loses and wins kindly and may quietly keep games close, it never sees a hand it should not see, it works offline with simple built-in logic, and it reacts in the pet's own personality (`petchar.js`). The pet picture used here (a small sprite over a canvas) should be reusable for that.
+
 ## Open questions
 
 - Level length (start at about a minute and tune by playing).
