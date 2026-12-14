@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Pet House: Bath Time. Washing the pet is now five little steps (check the water is warm, scrub, shampoo, rinse, towel) with the pet in the tub, ending with the usual Wash. No extra stars
+
 ### Fixed
 - Pet House: the pet sits higher in the tub so its face shows, the tub front follows the tub, and on the bed the pet now sits up tucked in its blanket picture on the mattress (the flat quilt box is gone)
 
