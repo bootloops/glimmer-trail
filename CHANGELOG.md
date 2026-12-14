@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- More to play: 13 Kind Heart situations, 8 Teach a Friend sequences, 14 Feelings Detective situations with 7 new feeling words, more Thank-You Jar and Wonder choices; washing hands now has its scrub step
+
+### Added
 - Ask Why: 13 trails (sky, rain, day and night, seeds, plants, sleep, washing hands, brushing teeth, bees, magnets, the Moon, ice, your heart) chosen by age, with questions that follow from either answer
 
 ### Changed
