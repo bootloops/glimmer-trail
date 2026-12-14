@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Pet House Kitchen: the Recipe board no longer overlaps the window
+
 ### Changed
 - Pet House: all the pop-up menus in the scenes are smaller and easier to handle, and the answer tiles no longer get cut off
 
