@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Two new learning paths: Number Fun (counting, more or fewer, shapes, patterns, adding, measuring, fair shares) and Little Scientists (living things, plants, animals, float or sink, weather, senses, space, how scientists work), 15 new Mini Lessons
+
 ### Fixed
 - Bath Time popup now shows (its style sheet id clashed with another file's, so it sat hidden); it now looks like the sink popup, has its own unique names, and the tub picture is put back if the window is resized mid-bath
 

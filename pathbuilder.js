@@ -51,9 +51,9 @@ const WORDS=[
   [/calm|breath|relax|settle|bedtime|sleep/,["q_breathe","q_stretch","q_thankjar","q_notice"]],
   [/feel|emotion|mood|kind|friend|empath|share|grateful|thank/,["q_nameit","q_kindheart","q_thankjar","q_tryagain","q_breathe"]],
   [/write|writing|letter|abc|alphabet|trace|handwrit|name/,["tr_"]],
-  [/number|count|math|digit/,["tr_num","tr_teen","t_"]],
+  [/number|count|math|digit|shape|measure|addition/,["tr_num","tr_teen","nm_","t_"]],
   [/puzzle|logic|think|pattern|solve|brain|problem/,["lab_","cube_","q_sortit","q_focus","q_memory"]],
-  [/curious|wonder|question|science|why|learn/,["q_wonder","q_askwhy","q_notice","q_teach"]],
+  [/curious|wonder|question|science|scientist|plant|animal|weather|space|nature|why|learn/,["q_wonder","sc_","q_askwhy","q_notice","q_teach"]],
   [/move|exercise|active|body|dance|rhythm|music|beat|animal/,["q_stretch","q_moves","q_beat"]],
   [/memory|remember|focus|attention|notice/,["q_memory","q_focus","q_notice"]]
 ];
