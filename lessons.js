@@ -4,6 +4,8 @@
      (a finished quest, traced letters, solved puzzles). So progress is never entered by hand and never goes out of date.
    - "Just for me" is a built-in fallback path. It needs no AI: it takes the next unfinished lesson from each path for your age band and mixes heart, mind, body and skills.
    - While you are inside a lesson that was opened from a path, a small bar offers "Path" and "Next lesson", and the lesson's own Back button returns to the path.
+   - Quests (the lessons on the map) work the same way when opened from a path: the bar stays, finishing one (even a replay) shows the same "Lesson complete" popup with "Up next" and the countdown,
+     and the quest's own Back and "Back to my path" buttons return to the path. A quest is seen as finished when its saved count goes up. The popup waits until the quest's results have been read aloud.
    - Other modules add lessons and paths with GTLessons.addStep(...) and GTLessons.addPath(...). Time Match and the grown-ups' AI path builder will use these.
      Paths made by AI can only choose from lessons that exist here (by id), so the AI never writes lesson content.
    Saves only d.lessons: the last lesson opened, and which whole paths were finished (for one star bonus each). Loaded after storymaker.js. */
@@ -29,7 +31,7 @@ function addStep(s){
 const doneQ=id=>{try{return !!(D().done||{})[id]}catch(e){return false}};
 function addQuestSteps(){
   const qs=(window.GT&&window.GT.QUESTS)||[];
-  qs.forEach(q=>addStep({id:"q_"+q.id,title:q.title,e:q.emoji,why:q.skill,dom:q.domain,done:()=>doneQ(q.id),go:()=>A().go("quest",q.id)}));
+  qs.forEach(q=>addStep({id:"q_"+q.id,title:q.title,e:q.emoji,why:q.skill,dom:q.domain,done:()=>doneQ(q.id),count:()=>{try{return ((D().done||{})[q.id]||{}).count||0}catch(e){return 0}},go:()=>A().go("quest",q.id)}));
 }
 const trMap=()=>((D().trace||{}).done)||{};
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>String(a+i));
@@ -105,16 +107,17 @@ const PATH=id=>id==="me"?personal():PATHS.find(p=>p.id===id);
 
 /* ---------- opening a lesson ---------- */
 let CTX=null,launching=false,doneT=0,cdT=0;
-const CFG={secs:5,gap:900};
+const CFG={secs:5,gap:900,questSecs:8,questGap:2600};
 const autoOn=()=>{try{return A().S().settings.autoNext!==false}catch(e){return true}};
 function clearCtx(){if(CTX&&CTX.iv)clearInterval(CTX.iv);clearTimeout(doneT);clearInterval(cdT);const d=$("#ls-done");if(d)d.remove();CTX=null;const b=$("#ls-bar");if(b)b.remove();document.body.classList.remove("ls-has-bar")}
 function launch(path,s,keep){
   const l=L();l.last={p:path.id,s:s.id};save();log("lesson",s.id,{p:path.id});
-  if(/^q_/.test(s.id)){clearCtx();s.go();return}
   launching=true;clearTimeout(doneT);clearInterval(cdT);if(CTX&&CTX.iv)clearInterval(CTX.iv);{const o=$("#ls-done");if(o)o.remove()}
   const ids=keep?keep.slice():progress(path).steps.map(x=>x.id);if(!ids.includes(s.id))ids.push(s.id);
-  let was=false;try{was=!!s.done()}catch(e){}
-  CTX={path:path.id,title:path.title,s:s.id,ids,was,fired:false,iv:setInterval(watch,700)};
+  const isQ=typeof s.count==="function";
+  let was=false;if(!isQ){try{was=!!s.done()}catch(e){}}
+  let c0=0;if(isQ){try{c0=s.count()}catch(e){}}
+  CTX={path:path.id,title:path.title,s:s.id,ids,was,q:isQ,c0,gone:0,fired:false,iv:setInterval(watch,700)};
   try{s.go()}catch(e){clearCtx();launching=false;try{A().toast("That lesson is not available right now.")}catch(e2){}return}
   Promise.resolve().then(()=>{launching=false});
   showBar(path,s);
@@ -126,9 +129,29 @@ function nextOf(){
   return list.slice(i+1).find(open)||list.slice(0,Math.max(0,i)).find(open)||null;
 }
 function watch(){
-  if(!CTX||launching||CTX.fired||CTX.was)return;
-  const s=STEPS[CTX.s];let d=false;try{d=!!(s&&s.done())}catch(e){}
+  if(!CTX||launching||CTX.fired)return;
+  const s=STEPS[CTX.s];
+  if(CTX.q){
+    let n=0;try{n=s.count()}catch(e){}
+    if(n>CTX.c0){questDone();return}
+    if($(".qwrap")||$("#ls-done"))CTX.gone=0;else if(++CTX.gone>=3)clearCtx();
+    return;
+  }
+  if(CTX.was)return;
+  let d=false;try{d=!!(s&&s.done())}catch(e){}
   if(d)finish(CTX.s);
+}
+function questDone(){
+  const c=CTX;c.fired=true;
+  const m=$("#mapb");if(m)m.textContent="Back to my path";
+  const nb=$("#nxt");if(nb)nb.hidden=true;
+  const wait=n=>{
+    if(CTX!==c)return;
+    let sp=false;try{sp=!!(window.speechSynthesis&&window.speechSynthesis.speaking)}catch(e){}
+    if(sp&&n<20){doneT=setTimeout(()=>wait(n+1),600);return}
+    showDone();
+  };
+  doneT=setTimeout(()=>wait(0),CFG.questGap);
 }
 function finish(id){
   if(!CTX||CTX.s!==id||CTX.fired||CTX.was)return;
@@ -142,7 +165,7 @@ function showDone(){
   const el=document.createElement("div");el.id="ls-done";el.className="ls-done";el.setAttribute("role","alertdialog");el.setAttribute("aria-live","assertive");el.setAttribute("aria-label","Lesson complete");
   el.innerHTML=`<div class="ls-dc"><div class="ls-de" aria-hidden="true">🎉</div><b>${nx?"Lesson complete!":"You finished the path!"}</b><span>${nx?"Up next: "+nx.e+" "+esc(nx.title):esc(c.title||"")}</span><div class="ls-dr"><button type="button" class="big" id="ls-go"></button><button type="button" class="ghost" id="ls-stay">${nx?"Stay here":"Keep playing"}</button></div></div>`;
   document.body.appendChild(el);
-  let left=autoOn()?CFG.secs:0;
+  let left=autoOn()?(c.q?CFG.questSecs:CFG.secs):0;
   const label=()=>{$("#ls-go").textContent=(nx?"Go ▶":"See my path")+(left>0?" ("+left+")":"")};
   const go=()=>{clearInterval(cdT);el.remove();if(nx)launch(path,nx,c.ids);else{clearCtx();openPath(c.path)}};
   label();$("#ls-go").onclick=go;
@@ -226,11 +249,21 @@ function injectSwitch(){
   $("#ls-auto").onclick=e=>{const s=A().S().settings;s.autoNext=s.autoNext===false;A().save();const o=s.autoNext!==false,b=e.currentTarget;b.textContent=o?"On":"Off";b.classList.toggle("on",o)};
 }
 
+/* quests opened from a path: their own Back and Back to my path buttons lead to the path */
+document.addEventListener("click",e=>{
+  if(!CTX||!CTX.q||!e.target||!e.target.closest)return;
+  const t=e.target.closest("#mapb,#leave,#qback,#again");if(!t)return;
+  if(t.id==="again"){clearTimeout(doneT);clearInterval(cdT);const o=$("#ls-done");if(o)o.remove();CTX.fired=false;CTX.gone=0;try{CTX.c0=STEPS[CTX.s].count()}catch(x){}return}
+  if(t.id==="qback"){const at=$$("#qdots i").findIndex(i=>i.classList.contains("now"));if(at>0)return}
+  e.preventDefault();e.stopImmediatePropagation();
+  const id=CTX.path;clearCtx();openPath(id);
+},true);
+
 function wire(){
   const a=A();if(!a||!a.go||a.__ls)return false;
   const orig=a.go;
   a.go=function(v,p){
-    if(CTX){
+    if(CTX&&!launching){
       if(v==="play"){const id=CTX.path;clearCtx();return orig.call(this,"lessons",{path:id})}
       if(v!=="lessons")clearCtx();
     }
