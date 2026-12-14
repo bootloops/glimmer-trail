@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+
+### Changed Explorer Label
+- Explorers age label is now 9+ (data.js, Play Lab, notes).
+
 ### Fixed
 - Adventure level preview: the level is now drawn, the pet is the right size and walks, and a drawing error can no longer freeze it
 

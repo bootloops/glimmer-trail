@@ -87,7 +87,7 @@ If a file in this table is missing from the repo or not listed here, trust the r
 - `window.GT_API` is the bridge other scripts use: `D()` (current explorer's data), `save()`, `esc()`, `band()`, `prof()`, `go(view)`, `chrome()`, `confetti()`, `S()` (settings).
 - Other globals: `window.GTPet` (pet), `window.GTAudio` (sounds), `window.GTLog` (activity log), `window.GTRooms` (Pet House), `window.GTCode` (Code Trail).
 - `GT` holds content data from `data.js`.
-- Age bands are `s` (Seedlings 3-5), `p` (Sprouts 6-8), `e` (Explorers 9-11). `T({s,p,e})` picks text by band.
+- Age bands are `s` (Seedlings 3-5), `p` (Sprouts 6-8), `e` (Explorers 9+). `T({s,p,e})` picks text by band.
 - Read aloud: `readOn()` is true when the setting is On, or Auto and the band is Seedlings. `speak(text)` reads text.
 - Scripts that add to a screen usually watch `#view` with a `MutationObserver` and decorate after the screen renders.
 

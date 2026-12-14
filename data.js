@@ -1,6 +1,6 @@
 /* Glimmer Trail — content. Edit this file to change lessons, games, and prompts. */
 const GT={};
-GT.BANDS={s:{label:"Seedlings",ages:"3–5",emoji:"🌱"},p:{label:"Sprouts",ages:"6–8",emoji:"🌿"},e:{label:"Explorers",ages:"9–11",emoji:"🌳"}};
+GT.BANDS={s:{label:"Seedlings",ages:"3–5",emoji:"🌱"},p:{label:"Sprouts",ages:"6–8",emoji:"🌿"},e:{label:"Explorers",ages:"9+",emoji:"🌳"}};
 GT.AVATARS=["🦊","🐼","🐯","🦉","🐸","🐙","🦄","🐢","🐧","🦋","🐳","🦁"];
 GT.FEELINGS=[{e:"😄",t:"Happy"},{e:"😊",t:"Calm"},{e:"😐",t:"Okay"},{e:"😟",t:"Worried"},{e:"😢",t:"Sad"}];
 

@@ -1,5 +1,5 @@
 /* Glimmer Trail: Play Lab. Age-aware Play tab, the Glow Snake game (all ages) and Pattern Lab (Explorers).
-   Explorers (ages 9-11) see harder games and the toddler-style ones are tucked away; Grown-ups can switch "Show all games" on.
+   Explorers (ages 9+) see harder games and the toddler-style ones are tucked away; Grown-ups can switch "Show all games" on.
    Loaded after app.js. Uses window.GT_API; sounds come from window.GTAudio when present. Nothing leaves the device. */
 (function(){
 "use strict";
@@ -110,7 +110,7 @@ function injectGU(){
   const gu=v&&v.querySelector(".gu");if(!gu||!a||gu.querySelector("#pl-sec"))return;
   const anchor=$$("h3",gu).find(h=>/^Settings/.test(h.textContent));if(!anchor)return;
   const on=showAll();
-  anchor.insertAdjacentHTML("beforebegin",`<h3>🎮 Games</h3><div class="card" id="pl-sec"><div class="switch"><span>Show all Play games to Explorers (ages 9–11)</span><button id="pl-all" class="${on?"on":""}" type="button">${on?"On":"Off"}</button></div><p class="muted" style="margin-top:6px">Explorers normally see harder games. Turn this on to bring back Calm Bubble and Pattern Play.</p></div>`);
+  anchor.insertAdjacentHTML("beforebegin",`<h3>🎮 Games</h3><div class="card" id="pl-sec"><div class="switch"><span>Show all Play games to Explorers (ages 9+)</span><button id="pl-all" class="${on?"on":""}" type="button">${on?"On":"Off"}</button></div><p class="muted" style="margin-top:6px">Explorers normally see harder games. Turn this on to bring back Calm Bubble and Pattern Play.</p></div>`);
   $("#pl-all").onclick=e=>{const s=a.S().settings;s.showAllGames=!s.showAllGames;a.save();e.currentTarget.textContent=s.showAllGames?"On":"Off";e.currentTarget.classList.toggle("on",!!s.showAllGames)};
 }
 function start(){
