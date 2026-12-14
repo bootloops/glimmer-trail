@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Fixed
+- Grown-ups: the Pet's character card says which explorer's pet it shows
+
+### Fixed
 - Grown-ups: the sound switches (Settings, Sound section, top bar) always show the same state; the Map layout card is in plain words
 
 ### Added
