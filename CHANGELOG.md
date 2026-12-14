@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Pet House: the pet sits higher in the tub so its face shows, the tub front follows the tub, and on the bed the pet now sits up tucked in its blanket picture on the mattress (the flat quilt box is gone)
+
 ### Added
 - Pet House: the pet now sits in the tub with foam and the duck in front of it when it is washed, and sleeps under a striped quilt on the bed (looks only)
 
