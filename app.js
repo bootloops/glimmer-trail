@@ -10,6 +10,8 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const words=t=>t.trim().split(/\s+/).filter(Boolean).length;
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const QUEST=id=>GT.QUESTS.find(q=>q.id===id);
+/* what a child reads about a lesson: the short line for their age (GT.KID in kidtext.js), else the grown-up wording */
+const kidSkill=q=>{try{const k=GT.KID&&GT.KID[q.id];return k?(k[band()]||k.p):q.skill}catch(e){return q.skill}};
 const TOTAL=GT.QUESTS.length;
 
 /* ---------- state ---------- */
@@ -602,7 +604,7 @@ function complete(){
   $("#view").innerHTML=`<div class="center"><div style="display:flex;justify-content:center">${GLIM()}</div><h1>Lantern lit! 🏮</h1>
   ${earned?`<div class="stars" aria-label="3 stars">⭐⭐⭐</div>`:`<p class="muted">You already earned today's stars. Practice makes it easier!</p>`}
   ${dailyMsg?`<div class="nudge ok" style="margin:10px 0">${dailyMsg}</div>`:""}${regMsg?`<div class="nudge ok" style="margin:10px 0">${regMsg}</div>`:""}
-  <div class="card" style="margin:14px 0;text-align:left"><b>${q.emoji} You practiced:</b><br>${esc(q.skill)}</div>
+  <div class="card" style="margin:14px 0;text-align:left"><b>${q.emoji} You practiced:</b><br>${esc(kidSkill(q))}</div>
   ${fresh.map(f=>`<div class="tre" style="margin-bottom:8px;text-align:left"><span>${f.e}</span><div><b>New treasure: ${f.t}</b><br><small class="muted">${f.d}</small></div></div>`).join("")}
   <button class="big" id="mapb">Back to the map</button>
   ${nq?`<button class="big teal" id="nxt">${nxId?"Today's trail":"Next"}: ${nq.emoji} ${nq.title}</button>`:""}
@@ -610,7 +612,7 @@ function complete(){
   $("#mapb").onclick=()=>go("map");
   const n=$("#nxt");if(n)n.onclick=()=>go("quest",nq.id);
   $("#again").onclick=()=>go("quest",q.id);
-  if(readOn()){const parts=["Lantern lit! You practiced "+q.skill+".",dailyMsg,regMsg].concat(fresh.map(f=>"New treasure: "+f.t+"."));speak(parts.filter(Boolean).join(" "))}
+  if(readOn()){const parts=["Lantern lit! You practiced "+kidSkill(q),dailyMsg,regMsg].concat(fresh.map(f=>"New treasure: "+f.t+"."));speak(parts.filter(Boolean).join(" "))}
 }
 
 /* ---------- play ---------- */
