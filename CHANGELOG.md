@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Fixed
+- Idea Workshop: Why trails are no longer thrown away for having one question in a step, a short answer, or (for Seedlings) two steps. When nothing passes, the message says why shows what the model sent, and the review list shows each answer
+
+### Fixed
 - Idea Workshop: "The model did not return a list" is gone. Answers in other shapes are read, and when one still fails the message says what the model sent. Same for Make a Story, Pet Store Workshop and the AI path builder
 - Grown-ups: Pet's character no longer squeezes into the Activity title bar
 

@@ -903,29 +903,36 @@ function aiChainSteps(it){
 function validate(type,raw,bd){
   const arr=aiList(raw,["items","ideas","suggestions","trails","why_trails","chains","cards","questions","situations","activities","moves",type],type);
   if(!arr)throw new Error("The model did not return a list"+aiSeen(raw));
-  const out=[];
+  const out=[],aiWhy=[];
   arr.forEach(it=>{
     try{
       if(type==="chains"){
-        const steps=aiChainSteps(it);
-        const good=steps.length===3&&steps.every(s=>s.opts.length===2&&s.opts.every(o=>o.q.endsWith("?")&&o.a.length>=20));
-        const item={e:clean(it.emoji||it.e,4)||"💡",title:clean(it.title||it.name,40),start:clean(it.start||it.statement||it.fact,100),steps};
-        if(good&&item.title&&item.start)out.push(item);
+        const steps=aiChainSteps(it).filter(s=>s.opts.length);
+        const okOpt=o=>o.q.endsWith("?")&&o.q.length>=8&&o.a.length>=12;
+        const st3=steps.slice(0,3).map(s=>({opts:s.opts.map(o=>okOpt(o)?o:null).filter(Boolean)}));
+        const item={e:clean(it.emoji||it.e,4)||"💡",title:clean(it.title||it.name,40),start:clean(it.start||it.statement||it.fact,100),steps:st3};
+        const need=bd==="s"?2:3;
+        const bad=steps.length<need?"a trail had fewer than "+need+" steps":st3.some(s=>!s.opts.length)?"a step had no question ending with ? and a full answer":!item.title?"a trail had no title":!item.start?"a trail had no starting sentence":"";
+        if(!bad)out.push(item);else aiWhy.push(bad);
       }else if(type==="scenarios"){
         const ok=(Array.isArray(it.ok)?it.ok:String(it.ok||it.feelings||"").split(/[\s,;]+/)).map(x=>clean(x,20).toLowerCase()).filter(x=>FEEL_KEYS.includes(x)).slice(0,3);
         const item={e:clean(it.e||it.emoji,4)||"💭",t:clean(it.t||it.text||it.situation,140),ok,lvl:1,bands:bd};
-        if(item.t.length>=15&&ok.length)out.push(item);
+        if(item.t.length>=15&&ok.length)out.push(item);else aiWhy.push(item.t.length<15?"a situation was too short":"a situation had no feeling word from the list");
       }else if(type==="wonders"){
         const item={e:clean(it.e||it.emoji,4)||"💭",q:clean(it.q||it.question,100)};
-        if(item.q.endsWith("?")&&item.q.length>=12)out.push(item);
+        if(item.q.endsWith("?")&&item.q.length>=12)out.push(item);else aiWhy.push(!item.q.endsWith("?")?"a question did not end with ?":"a question was too short");
       }else if(type==="moves"){
         const item={e:clean(it.e,4)||"🏃",name:clean(it.name,30),how:clean(it.how,160),unit:clean(it.unit,12)||"reps"};
-        if(item.name&&item.how.length>=15&&!MOVE_BLOCK.test(item.how+" "+item.name))out.push(item);
+        if(item.name&&item.how.length>=15&&!MOVE_BLOCK.test(item.how+" "+item.name))out.push(item);else aiWhy.push(!item.name?"a move had no name":item.how.length<15?"a move had too little how-to":"a move was not safe indoors");
       }
     }catch(e){}
   });
-  const safe=out.filter(x=>!BLOCK.test(JSON.stringify(x)));
-  if(!safe.length)throw new Error("No usable items passed the safety and format checks. Try again.");
+  const safe=out.filter(x=>{const m=JSON.stringify(x).match(BLOCK);if(m)aiWhy.push("the word \""+m[0]+"\" is not allowed");return !m});
+  if(!safe.length){
+    const tally={};aiWhy.forEach(w=>{tally[w]=(tally[w]||0)+1});
+    const why=Object.entries(tally).map(([w,n])=>w+(n>1?" ("+n+")":"")).join("; ");
+    throw new Error("No usable items passed the safety and format checks. The model sent "+arr.length+" item"+(arr.length===1?"":"s")+(why?": "+why:"")+". Try again, or pick a bigger model.");
+  }
   return safe.map(x=>Object.assign(x,{band:bd,ai:true}));
 }
 function summary(p){
@@ -952,7 +959,7 @@ async function ollamaFetch(path,body){
 
 function bindWorkshop(){
   const mkg=$("#mkg");if(mkg)mkg.onclick=()=>{const t=($("#mktopic").value||"").trim();if(t.length<3){$("#mkmsg").textContent="Type a topic first.";return}$("#mkmsg").textContent="Making the story…";makeAIStory(t)};
-  const ai=S.settings.ai;let found=null;
+  const ai=S.settings.ai;let found=null,lastRaw="";
   const status=m=>{$("#aist").textContent=m};
   $("#aiurl").value=ai.url;
   $("#aiurl").onchange=e=>{ai.url=e.target.value.trim()||"http://localhost:11434";save()};
@@ -967,15 +974,17 @@ function bindWorkshop(){
   $("#aigen").onclick=async()=>{
     if(!ai.model)return status("Connect and choose a model first.");
     const type=$("#aitype").value,p=kid();if(!p)return status("Create an explorer first.");
-    status("Thinking… this can take a minute on a small model.");$("#aigen").disabled=true;$("#aiprev").innerHTML="";
+    status("Thinking… this can take a minute on a small model.");$("#aigen").disabled=true;$("#aiprev").innerHTML="";lastRaw="";
     try{
-      const j=await ollamaFetch("/api/chat",{model:ai.model,stream:false,format:"json",messages:[{role:"user",content:aiPrompt(type,p,clean($("#aihint").value,40))}],options:{temperature:.7}});
+      const j=await ollamaFetch("/api/chat",{model:ai.model,stream:false,format:"json",messages:[{role:"user",content:aiPrompt(type,p,clean($("#aihint").value,40))}],options:{temperature:.7,num_predict:2400}});
+      lastRaw=String(j.message.content||"");
       found=validate(type,aiParse(j.message.content),p.band);
       $("#aiprev").innerHTML=`<p class="muted">Review each idea. Only items you tick will be added. Please check facts before sharing.</p>`+found.map((it,i)=>`<label class="item pv"><input type="checkbox" data-i="${i}"> <span>${previewText(type,it)}</span></label>`).join("")+`<button class="big" id="aiadd">Add selected to Glimmer Trail</button>`;
       $("#aiadd").onclick=()=>{const sel=$$("#aiprev input:checked").map(x=>found[+x.dataset.i]);if(!sel.length)return status("Tick at least one idea.");
         const list=S.packs[type];sel.forEach(x=>list.push(x));while(list.length>30)list.shift();save();status(`Added ${sel.length}. Children will see them in rotation.`);$("#aiprev").innerHTML="";viewGrown()};
       status(`Got ${found.length} idea${found.length>1?"s":""} that passed the checks.`);
-    }catch(e){console.error(e);status("Could not use the response: "+e.message)}
+    }catch(e){console.error(e);status("Could not use the response: "+e.message);
+      if(lastRaw){$("#aiprev").innerHTML=`<details class="item"><summary>What the model sent</summary><pre style="white-space:pre-wrap;font-size:.8rem;max-height:220px;overflow:auto"></pre></details>`;const pre=$("#aiprev pre");if(pre)pre.textContent=lastRaw.slice(0,2500)}}
     finally{$("#aigen").disabled=false}
   };
   $("#aiweek").onclick=async()=>{
@@ -989,7 +998,7 @@ function bindWorkshop(){
 }
   
 function previewText(type,it){
-  if(type==="chains")return `${esc(it.e)} <b>${esc(it.title)}</b><br><small>${esc(it.start)}</small><br>${it.steps.map(s=>s.opts.map(o=>esc(o.q)).join(" / ")).join("<br>")}`;
+  if(type==="chains")return `${esc(it.e)} <b>${esc(it.title)}</b><br><small>${esc(it.start)}</small><br>${it.steps.map((s,k)=>`<small class="muted">Step ${k+1}</small><br>`+s.opts.map(o=>`❓ ${esc(o.q)}<br><small>✨ ${esc(o.a)}</small>`).join("<br>")).join("<br>")}`;
   if(type==="scenarios")return `${esc(it.e)} ${esc(it.t)}<br><small>Fits: ${esc(it.ok.join(", "))}</small>`;
   if(type==="wonders")return `${esc(it.e)} ${esc(it.q)}`;
   return `${esc(it.e)} <b>${esc(it.name)}</b><br><small>${esc(it.how)}</small>`;
