@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Fixed
+- Pet Store Workshop gives up after 2 minutes with a plain message, asks before removing an item a child owns, and holds at most 40 AI items; the Local AI card warns when its address is not on this computer or home network
+
+### Fixed
 - Grown-ups: every box and the text-size buttons have proper screen-reader names; Activity & progress comes first on the Progress tab; Make a Story is a folded section; plainer section names; an About line for what is in the app now; Undo last import; a lessons count in the activity summary; safer CSV export
 
 ### Added

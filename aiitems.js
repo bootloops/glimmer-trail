@@ -50,7 +50,8 @@ async function generate(cat,theme,count){
   const extra=cat==="wear"?' Add "where": "hat" or "glasses".':cat==="home"?' Add "where": "left", "right" or "top" (top means on the wall).':"";
   const prompt=`Invent ${count} different ${spec}${t?` with the theme "${t}"`:""}. Rules: kind, safe and fun for children ages 3 to 11; no brands, characters, weapons, scary or adult things. Name: 1 to 3 simple words. Emoji: exactly one emoji that matches the name.${extra} Price is a whole number from ${lo} to ${hi}. Return JSON only: {"items":[{"name":"...","emoji":"...","price":${Math.round((lo+hi)/2)}${cat==="wear"||cat==="home"?',"where":"..."':""}}]}`;
   const base=String(ai.url||"http://localhost:11434").replace(/\/+$/,"");
-  const r=await fetch(base+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:ai.model,stream:false,format:"json",messages:[{role:"user",content:prompt}],options:{temperature:.8}})});
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),120000);let r;
+  try{r=await fetch(base+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctl.signal,body:JSON.stringify({model:ai.model,stream:false,format:"json",messages:[{role:"user",content:prompt}],options:{temperature:.8}})})}finally{clearTimeout(to)}
   if(!r.ok)throw new Error("HTTP "+r.status);
   const j=await r.json(),J=window.GTAIJson;
   const raw=J?J.parse(j.message.content):JSON.parse(j.message.content);
@@ -78,6 +79,7 @@ function draw(){
     const pick=[...c.querySelectorAll("input[data-k]:checked")].map(x=>st.cands[+x.dataset.k]);
     if(!pick.length){st.msg="Tick at least one item first.";draw();return}
     S.petItems=Array.isArray(S.petItems)?S.petItems:[];
+    if(S.petItems.length+pick.length>40){st.msg="The store can hold 40 AI items. Remove some first.";draw();return}
     pick.forEach(i=>S.petItems.push(i));a.save();register();
     if(window.GTLog)window.GTLog.add("ai_items","",{n:pick.length});
     st.msg="Added "+pick.length+" item"+(pick.length===1?"":"s")+" to the Pet Store.";st.cands=[];draw();
@@ -85,7 +87,9 @@ function draw(){
   const mine=document.getElementById("ai-mine"),L=Array.isArray(S.petItems)?S.petItems:[];
   mine.innerHTML=L.length?L.map(i=>`<div class="item">${i.e} <b>${a.esc(i.n)}</b> <small class="muted">${(CATS.find(x=>x[0]===i.cat)||[0,0,i.cat])[2]} · ⭐ ${i.p}</small><br><button class="ghost danger" data-aidel="${a.esc(i.id)}" style="margin-top:6px">Remove</button></div>`).join(""):'<p class="muted">None yet.</p>';
   mine.querySelectorAll("[data-aidel]").forEach(b=>b.onclick=()=>{
-    const id=b.dataset.aidel;S.petItems=S.petItems.filter(x=>x.id!==id);a.save();
+    const id=b.dataset.aidel;const own=(S.profiles||[]).filter(p=>{try{return S.data[p.id].pet.owned[id]}catch(e){return false}}).length;
+    if(own&&!window.confirm(own+(own===1?" explorer already owns":" explorers already own")+" this item. Remove it anyway? They will not get their stars back."))return;
+    S.petItems=S.petItems.filter(x=>x.id!==id);a.save();
     const g=G();if(g){const k=g.ITEMS.findIndex(x=>x.id===id);if(k>=0)g.ITEMS.splice(k,1);delete g.BY[id]}
     draw();
   });
@@ -99,7 +103,7 @@ function bind(){
       register();
       const list=await generate(st.cat,document.getElementById("ai-theme").value,6);
       st.cands=list;st.msg=list.length?"Here are some ideas. Untick any you don't want.":"No usable ideas this time (they must be new, safe and have one emoji). Try again or change the theme.";
-    }catch(e){st.cands=[];st.msg="Could not make ideas. "+e.message}
+    }catch(e){st.cands=[];const m=e&&e.name==="AbortError"?"The AI took too long.":(e instanceof TypeError||/fetch|network/i.test(String(e&&e.message)))?"Cannot reach the local AI. Check the Local AI card at the top of this tab.":(e&&e.message)||"";st.msg="Could not make ideas. "+m}
     gen.disabled=false;draw();
   };
   draw();
