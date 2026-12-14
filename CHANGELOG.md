@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Fixed
+- Grown-ups: Explorers keep Pattern Lab in Play when the Show all Play games switch is on
+
+### Fixed
 - Grown-ups: the Pet's character card says which explorer's pet it shows
 
 ### Fixed

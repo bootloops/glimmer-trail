@@ -41,10 +41,10 @@ function decoratePlay(){
   const tiles=v.querySelector(".tiles");
   if(!tiles||!tiles.querySelector('[data-s="calm"]')||tiles.querySelector('[data-s="lab"]'))return;
   const add=(s,e,l)=>{const b=document.createElement("button");b.className="tile";b.dataset.s=s;b.innerHTML=`<span>${e}</span>${l}`;b.onclick=()=>open(s);tiles.appendChild(b)};
-  if(band()==="e"&&!showAll()){
-    ["bubble","pattern"].forEach(k=>{const t=tiles.querySelector(`[data-s="${k}"]`);if(t)t.remove()});
+  if(band()==="e"){
+    if(!showAll())["bubble","pattern"].forEach(k=>{const t=tiles.querySelector(`[data-s="${k}"]`);if(t)t.remove()});
     add("lab","🔬","Pattern Lab");
-    const p=v.querySelector("p.muted");if(p)p.textContent="Challenges and free play. No timers, no rush.";
+    const p=v.querySelector("p.muted");if(!showAll()&&p)p.textContent="Challenges and free play. No timers, no rush.";
   }
 }
 function open(s){if(s==="lab")labView()}
