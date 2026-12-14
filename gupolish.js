@@ -101,14 +101,36 @@ function undoButton(gu){
   };
   row.appendChild(b);
 }
+function glimBadge(gu){
+  const s=S();if(!s)return;
+  const log=Array.isArray(s.glimLog)?s.glimLog:[],seen=String((s.settings||{}).glimSeen||"");
+  const flagged=log.filter(x=>x&&x.f&&String(x.d||"")>seen);
+  const n=flagged.length,txtB=n?"⚠️ "+n+(n===1?" to review":" to review"):"";
+  const sp=$('.gu-panel[data-p="settings"]',gu),sec=sp&&findSec(sp,/Glim companion/);
+  const tab=$('.gu-tabs [data-t="settings"]',gu);
+  const put=(host)=>{if(!host)return;let b=$(".gup-badge",host);if(!n){if(b)b.remove();return}if(!b){b=document.createElement("span");b.className="gup-badge";host.appendChild(b)}b.textContent=txtB};
+  put(sec&&$("summary h3",sec));
+  put(tab);
+  if(sec&&!sec.dataset.gupSeen){
+    sec.dataset.gupSeen="1";
+    sec.addEventListener("toggle",()=>{
+      if(!sec.open)return;
+      const st=S();if(!st)return;
+      const l=Array.isArray(st.glimLog)?st.glimLog:[];
+      const last=l.reduce((m,x)=>x&&x.f&&String(x.d||"")>m?String(x.d):m,"");
+      if(last){st.settings=st.settings||{};st.settings.glimSeen=last;try{window.GT_API.save()}catch(e){}}
+      $$(".gup-badge",gu).forEach(b=>b.remove());
+    });
+  }
+}
 function run(){
   const gu=$("#view .gu");if(!gu||gu.dataset.tabs!=="1")return;
-  try{labels(gu);reorder(gu);foldStory(gu);rename(gu);aboutNote(gu);undoButton(gu)}catch(e){}
+  try{labels(gu);reorder(gu);foldStory(gu);rename(gu);aboutNote(gu);undoButton(gu);glimBadge(gu)}catch(e){}
 }
 function css(){
   if(document.getElementById("gup-css"))return;
   const s=document.createElement("style");s.id="gup-css";
-  s.textContent=".gu [data-ts].on{border-color:#8b5cf6;background:#f1eaff;box-shadow:0 0 0 3px rgba(139,92,246,.2)}";
+  s.textContent=".gu [data-ts].on{border-color:#8b5cf6;background:#f1eaff;box-shadow:0 0 0 3px rgba(139,92,246,.2)}.gup-badge{margin-left:8px;font-size:.8rem;font-weight:700;background:#fde68a;border-radius:999px;padding:2px 8px;white-space:nowrap}";
   document.head.appendChild(s);
 }
 function start(){
