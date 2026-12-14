@@ -34,9 +34,20 @@ function validate(raw,allowed){
   return {title:cleanText(raw.title,40)||"New path",e:cleanEmoji(raw.emoji)||"🧭",blurb:cleanText(raw.blurb,120),steps:ids.slice(0,MAX)};
 }
 
+/* models sometimes wrap the path, or name lessons as objects: make it {steps:[ids]} before checking */
+function normPath(raw){
+  if(Array.isArray(raw))raw={steps:raw};
+  if(!raw||typeof raw!=="object")return raw;
+  let o=raw;
+  if(!Array.isArray(o.steps)&&!Array.isArray(o.lessons)&&!Array.isArray(o.lesson_ids)){const inner=Object.values(o).find(x=>x&&typeof x==="object"&&!Array.isArray(x)&&(Array.isArray(x.steps)||Array.isArray(x.lessons)||Array.isArray(x.lesson_ids)));if(inner)o=Object.assign({},o,inner)}
+  const arr=Array.isArray(o.steps)?o.steps:Array.isArray(o.lessons)?o.lessons:Array.isArray(o.lesson_ids)?o.lesson_ids:[];
+  return Object.assign({},o,{steps:arr.map(x=>x&&typeof x==="object"?(x.id||x.lesson_id||x.lesson||x.name||""):x)});
+}
 /* ---------- the helper that needs no AI ---------- */
 const WORDS=[
   [/time|clock|hour|minute|o'?clock|watch/,["t_"]],
+  [/kitchen|cook|food|meal|sandwich|table|snack|recipe/,["kh_"]],
+  [/health|habit|teeth|tooth|brush|germ|water|hygiene|wash|sleep|bedtime/,["hh_","kh_wash"]],
   [/calm|breath|relax|settle|bedtime|sleep/,["q_breathe","q_stretch","q_thankjar","q_notice"]],
   [/feel|emotion|mood|kind|friend|empath|share|grateful|thank/,["q_nameit","q_kindheart","q_thankjar","q_tryagain","q_breathe"]],
   [/write|writing|letter|abc|alphabet|trace|handwrit|name/,["tr_"]],
@@ -80,8 +91,8 @@ async function suggestAI(tier,goal,n){
     if(!r.ok)throw new Error("HTTP "+r.status);
     j=await r.json();
   }finally{clearTimeout(to)}
-  let raw;try{raw=JSON.parse(j.message.content)}catch(e){throw new Error("The AI did not answer in the right format.")}
-  const v=validate(raw,allowed);
+  let raw;try{raw=window.GTAIJson?window.GTAIJson.parse(j.message.content):JSON.parse(j.message.content)}catch(e){throw new Error("The AI did not answer in the right format.")}
+  const v=validate(normPath(raw),allowed);
   if(!v)throw new Error("The AI did not pick enough real lessons.");
   v.steps=v.steps.slice(0,n);
   const dom=((list.find(s=>s.id===v.steps[0])||{}).dom)||"mind";v.color=COLORS[dom];

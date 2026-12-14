@@ -52,8 +52,11 @@ async function generate(cat,theme,count){
   const base=String(ai.url||"http://localhost:11434").replace(/\/+$/,"");
   const r=await fetch(base+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:ai.model,stream:false,format:"json",messages:[{role:"user",content:prompt}],options:{temperature:.8}})});
   if(!r.ok)throw new Error("HTTP "+r.status);
-  const j=await r.json(),raw=JSON.parse(j.message.content);
-  return validate(raw.items,cat);
+  const j=await r.json(),J=window.GTAIJson;
+  const raw=J?J.parse(j.message.content):JSON.parse(j.message.content);
+  const list=J?J.list(raw,["items","ideas","suggestions",cat+"s",cat],["name","emoji"]):raw.items;
+  if(!list)throw new Error("The model did not return a list"+(J?" (it sent "+J.seen(raw)+")":"")+". Try again.");
+  return validate(list,cat);
 }
 
 const st={cat:"food",cands:[],msg:""};

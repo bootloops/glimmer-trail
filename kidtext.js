@@ -42,8 +42,7 @@ function panel(){
 }
 function start(){
   const v=$("#view");if(!v)return;
-  new MutationObserver(panel).observe(v,{childList:true});
-  panel();
+  /* the Grown-ups page already lists every lesson skill and "ask at home" idea under "The skills", so this extra panel is no longer added */
 }
 window.GTKid={KID,panel};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();

@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Idea Workshop: "The model did not return a list" is gone. Answers in other shapes are read, and when one still fails the message says what the model sent. Same for Make a Story, Pet Store Workshop and the AI path builder
+- Grown-ups: Pet's character no longer squeezes into the Activity title bar
+
+### Changed
+- Grown-ups, Progress: lesson skills are listed once, with Heart Cove, Mind Meadow and Body Hills as sub-headings; the Activity list uses plain words for lessons, paths and mini lessons
+
 ### Changed
 - Time Match reads its name, what to do, and its prompts and hints aloud (when Read aloud is on), from the Game Room and from lessons
 
