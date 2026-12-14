@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Grown-ups: a "⚠️ N to review" badge on the Settings tab and the Glim companion section when a child's Glim chat was flagged and not yet seen
+
 ### Fixed
 - Make a Story: the title is cleaned and checked, the unsuitable-word list matches the other workshops, and a story with an unsuitable word gets one more try
 
