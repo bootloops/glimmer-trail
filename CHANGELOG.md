@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Fixed
+- Grown-ups: Explorers keep Pattern Lab in Play when "Show all Play games" is on
+
+### Fixed
 - Grown-ups: Explorers keep Pattern Lab in Play when the Show all Play games switch is on
 
 ### Fixed

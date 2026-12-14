@@ -39,7 +39,7 @@ function ruleSwitch(root,a){
       a.$$(".gm-opt",root).forEach(b=>b.onclick=()=>{
         const ok=b.dataset.ok==="true";
         if(ok){right++;a.tone(660,.25,.08);a.$("#gm-msg").textContent="Yes! "+pick(["Nice!","Great!","You got it!"])}
-        else{miss++;a.tone(180,.35,.09);a.$("#gm-msg").textContent="Not this one. Look at the rule and try again."}
+        else{miss++;b.disabled=true;b.classList.add("shake");a.tone(180,.35,.09);a.$("#gm-msg").textContent="Not this one. Look at the rule and try again.";return}
         if(--left<=0){round++;if(round>=total)return end();rule=round%3===0?ruleRound():rule;left=perRound}
         draw();
       });
@@ -66,9 +66,10 @@ function mirror(root,a){
       a.$$(".gm-opt",root).forEach(b=>b.onclick=()=>{
         const e=b.dataset.e;
         if(!first){first=b;b.classList.add("on");return}
+        if(b===first){b.classList.remove("on");first=null;return}
         const ok=e===first.dataset.e&&b!==first;
         if(ok){right++;a.tone(660,.25,.08);a.$("#gm-msg").textContent="A match! "+pick(["Nice!","Great!","You found it!"])}
-        else{miss++;a.tone(180,.35,.09);a.$("#gm-msg").textContent="Not a match. Look again and try another pair."}
+        else{miss++;a.tone(180,.35,.09);a.$("#gm-msg").textContent="Not a match. Look again and try another pair.";first.classList.remove("on");b.classList.add("shake");first=null;return}
         first=null;round++;
         if(round>=total)return end();
         draw();
@@ -81,7 +82,7 @@ function mirror(root,a){
 /* ---------- Counting Trail ---------- */
 function countRound(){
   const e=pick(["🍎","⭐","🦋","🎈","🐟"]),n=1+Math.floor(Math.random()*6);
-  const opts=shuf([n,Math.max(1,n-1),n+1].slice(0,3));
+  const opts=shuf([...new Set([n,Math.max(1,n-1),n+1,n+2])].slice(0,3));
   return {e,n,opts};
 }
 function counting(root,a){
@@ -96,7 +97,7 @@ function counting(root,a){
       a.$$(".gm-opt",root).forEach(b=>b.onclick=()=>{
         const ok=+b.dataset.n===r.n;
         if(ok){right++;a.tone(660,.25,.08);a.$("#gm-msg").textContent="Yes! "+r.n+" "+r.e}
-        else{miss++;a.tone(180,.35,.09);a.$("#gm-msg").textContent="Not this one. Count again."}
+        else{miss++;b.disabled=true;b.classList.add("shake");a.tone(180,.35,.09);a.$("#gm-msg").textContent="Not this one. Count again.";return}
         round++;
         if(round>=total)return end();
         draw();
