@@ -82,6 +82,9 @@ GT_API.S().settings.showAllGames=true;GT_API.save()
 | Where things stand in a room | `pethouse.js` `AREAS` (`x` across, `b` up from the floor, in percent) | per prop | no |
 | Where the bath and the bed are. The pet now reads the real props from the screen (`propaim.js`); these numbers are only the fallback if a prop cannot be read | `washtrip.js` `WASH_AREA`, `BATH_X`; `naptrip.js` `BED_AREA`, `BED_X` | 3 and .3; 0 and .8 | `GTProps.center("Bath")` |
 | How close to the middle of the bath counts as already there (room widths) | `washtrip.js` `NEAR` | .06 | no |
+| How high the pet sits in the tub (fraction of the tub's height, from its top, where the pet's feet rest) | `bathbed.js` `BB.SEAT` | .74 | `GTBathBed.BB.SEAT=.8` then wash |
+| How long the pet stays in the tub, in ms (and with reduced motion) | `bathbed.js` `BB.BATH_MS`, `BB.BATH_MS_REDUCED` | 3600 and 2000 | no |
+| Where the quilt starts on the sleeping pet and how far it reaches past the feet (fractions of the pet's width) | `bathbed.js` `BB.QUILT_FROM`, `BB.QUILT_OVER` | .34 and .12 | `GTBathBed.BB.QUILT_FROM=.2` |
 | Drawn pet: when it looks sad or sleepy | `petart.js` `syncMood`, `low<45` | 45 | no |
 | Drawn pet: how far the eyes follow a finger | `petart.js` `aim`, `2.6` and `2.2` | | no |
 | Game Room levels: how many good or poor rounds before a level change | `games2.js` `finish`, `perf>=.8`, `perf<.4`, `s.hi>=2` | 2 in a row | no |
