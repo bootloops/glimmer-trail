@@ -20,7 +20,7 @@ const tone=f=>{try{A().tone(f,.15,.07)}catch(e){}};
 const say=t=>{try{if(A().readOn&&A().readOn())A().speak(String(t).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,""))}catch(e){}};
 const realDay=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let PEND=null,CUR=null;
+let PEND=null,CUR=null,INTRO=false;
 const LEVELS=[[1,"o'clock"],[2,"half past"],[3,"quarters"],[4,"5 minutes"],[5,"any minute"]];
 const T=()=>{const d=D();const t=d.time=d.time||{};if(!t.lvl)t.lvl={s:1,p:2,e:3}[band()]||2;if(!t.mode)t.mode="d";t.hi=t.hi||0;t.lo=t.lo||0;t.boards=t.boards||0;t.done=t.done||{};return t};
 
@@ -51,6 +51,7 @@ function open(o){
   if(o.lvl>=1&&o.lvl<=5)t.lvl=o.lvl;
   if(o.mode==="d"||o.mode==="w")t.mode=o.mode;
   save();
+  INTRO=true;
   newBoard();
 }
 function newBoard(){
@@ -74,6 +75,7 @@ function newBoard(){
   $("#tm-new").onclick=newBoard;
   $("#tm-hint").onclick=()=>hint(S);
   paint(S);
+  if(INTRO){INTRO=false;say((lc?(((window.GTLessons._STEPS||{})[lc.s]||{}).title||"Time Match")+". ":"Time Match. ")+"Match each clock with its time. Tap a clock, then tap the time that goes with it.")}
 }
 const msg=t=>{const e=$("#tm-msg");if(e)e.textContent=t};
 function paint(S){
@@ -94,7 +96,7 @@ function tap(S,k,id){
   if(S.matched.has(id))return;
   tone(k==="c"?440:520);
   if(!S.sel||S.sel.k===k&&S.sel.id!==id||S.sel.k===k){S.sel={k,id};paint(S);
-    const p=S.pairs[id];msg(k==="c"?"Now tap the time that goes with this clock.":"Now tap the clock that goes with this time.");return}
+    const p=S.pairs[id];{const m=k==="c"?"Now tap the time that goes with this clock.":"Now tap the clock that goes with this time.";msg(m);say(m)}return}
   attempt(S,S.sel.k==="c"?S.sel.id:id,S.sel.k==="c"?id:S.sel.id);
 }
 function attempt(S,clockId,timeId){
@@ -104,7 +106,7 @@ function attempt(S,clockId,timeId){
   const cb=$(`.tm-clock[data-id="${clockId}"]`),tb=$(`.tm-time[data-id="${timeId}"]`);
   [cb,tb].forEach(x=>{if(x){x.classList.add("shake");x.classList.remove("sel");setTimeout(()=>x&&x.classList.remove("shake"),420)}});
   tone(220);
-  msg("Not a match yet. "+hintFor(S.pairs[clockId]));
+  {const m="Not a match yet. "+hintFor(S.pairs[clockId]);msg(m);say(m)}
 }
 function match(S,id){
   const p=S.pairs[id],c=C();
@@ -120,7 +122,7 @@ function hint(S){
   const left=S.pairs.filter(p=>!S.matched.has(p.id));if(!left.length)return;
   const p=left[Math.floor(Math.random()*left.length)];
   $$(`[data-id="${p.id}"]`).forEach(x=>{if(x.classList.contains("tm-card")){x.classList.add("hint");setTimeout(()=>x.classList.remove("hint"),2600)}});
-  msg("Try these two. "+hintFor(p));
+  {const m="Try these two. "+hintFor(p);msg(m);say(m)}
 }
 function finish(S){
   const t=T(),d=D(),key=t.lvl+"-"+t.mode;
