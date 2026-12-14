@@ -68,7 +68,7 @@ function minutes(list){
   return Math.max(list.length?1:0,Math.round(ms/60000));
 }
 function csv(pid,range){
-  const S=A().S(),p=S.profiles.find(x=>x.id===pid),q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+  const S=A().S(),p=S.profiles.find(x=>x.id===pid),q=v=>{let s=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
   const rows=[["explorer","date","time","type","what","stars","level","score_percent"]];
   entries(pid,range).forEach(e=>rows.push([p?p.name:pid,dkey(e.t),hhmm(e.t),e.k,describe(e),e.stars||"",e.lvl||"",e.perf==null?"":e.perf]));
   return rows.map(r=>r.map(q).join(",")).join("\n");
@@ -79,10 +79,10 @@ function body(){
   const pid=sel.who&&S.profiles.find(p=>p.id===sel.who)?sel.who:(S.current||(S.profiles[0]||{}).id);
   const d=S.data[pid]||{},list=entries(pid,sel.range);
   const done=list.filter(e=>e.k==="quest_done").length,games=list.filter(e=>e.k==="game").length,care=list.filter(e=>e.k==="pet_care").length;
-  const stars=list.reduce((s,e)=>s+(e.stars||0),0),buys=list.filter(e=>e.k==="buy").length;
+  const stars=list.reduce((s,e)=>s+(e.stars||0),0),buys=list.filter(e=>e.k==="buy").length,lessons=list.filter(e=>e.k==="mini"||e.k==="trace"||e.k==="time_match").length;
   const days={};list.forEach(e=>{(days[dkey(e.t)]=days[dkey(e.t)]||[]).push(e)});
   const keys=Object.keys(days).sort().reverse(),todayK=dkey(Date.now());
-  const pills=`<div class="row act-pills"><span class="pill">🏮 ${done} quests</span><span class="pill">🎮 ${games} games</span><span class="pill">⭐ ${stars} earned</span><span class="pill">🐾 ${care} pet care</span><span class="pill">🛍️ ${buys} bought</span><span class="pill">⏱️ ≈ ${minutes(list)} min</span></div>`;
+  const pills=`<div class="row act-pills"><span class="pill">🏮 ${done} quests</span><span class="pill">🎮 ${games} games</span><span class="pill">⭐ ${stars} earned</span><span class="pill">🐾 ${care} pet care</span><span class="pill">📚 ${lessons} lessons</span><span class="pill">🛍️ ${buys} bought</span><span class="pill">⏱️ ≈ ${minutes(list)} min</span></div>`;
   const dayHTML=keys.length?keys.map(k=>{
     const L=days[k];
     return `<details class="act-day" ${k===todayK?"open":""}><summary><b>${dayLabel(k)}</b> · ${L.filter(e=>e.k==="quest_done").length} quests · ${L.filter(e=>e.k==="game").length} games · ≈ ${minutes(L)} min</summary><ul>${L.slice().reverse().map(e=>`<li><span class="act-t">${hhmm(e.t)}</span> ${esc(describe(e))}</li>`).join("")}</ul></details>`}).join(""):'<p class="muted">Nothing recorded in this time range yet.</p>';

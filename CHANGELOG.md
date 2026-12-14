@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Grown-ups: every box and the text-size buttons have proper screen-reader names; Activity & progress comes first on the Progress tab; Make a Story is a folded section; plainer section names; an About line for what is in the app now; Undo last import; a lessons count in the activity summary; safer CSV export
+
 ### Added
 - Two new learning paths: Number Fun (counting, more or fewer, shapes, patterns, adding, measuring, fair shares) and Little Scientists (living things, plants, animals, float or sink, weather, senses, space, how scientists work), 15 new Mini Lessons
 
