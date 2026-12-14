@@ -12,6 +12,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const cfg=()=>{try{return window.GT_API.S().settings.ai||{}}catch(e){return {}}};
 const lab=el=>{const p=el&&el.previousElementSibling;return p&&p.tagName==="LABEL"?p:null};
 const base=()=>String(cfg().url||"http://localhost:11434").replace(/\/+$/,"");
+const isLan=u=>{try{const h=new URL(/^[a-z]+:\/\//i.test(u)?u:"http://"+u).hostname.toLowerCase().replace(/^\[|\]$/g,"");return h==="localhost"||h==="::1"||/^127\./.test(h)||/^10\./.test(h)||/^192\.168\./.test(h)||/^172\.(1[6-9]|2\d|3[01])\./.test(h)||/^169\.254\./.test(h)||/\.local$/.test(h)||h.indexOf(".")<0}catch(e){return true}};
 const local=u=>/^https?:\/\/(localhost|127\.\d+\.\d+\.\d+|\[::1\])(:|\/|$)/i.test(String(u||""));
 let last="",st="unset",tok=0;
 
@@ -35,6 +36,7 @@ function paint(hub){
   if(tg&&!tg.dataset.touched){const open=st!=="ok";body.hidden=!open;tg.setAttribute("aria-expanded",String(open));tg.textContent=open?"Hide":"Change"}
   const secure=location.protocol==="https:"&&/^http:\/\//i.test(String(cfg().url||""))&&!local(cfg().url);
   $("#ai-hub-https",hub).hidden=!secure;
+  const rp=$("#ai-hub-remote",hub);if(rp)rp.hidden=!cfg().url||isLan(cfg().url);
   const hint=$("#ai-story-hint");if(hint){hint.hidden=st==="ok";hint.textContent=st==="down"?"The local AI cannot be reached right now. Check the Local AI card above.":"The local AI is not ready yet. Use the Local AI card above first."}
 }
 function fill(names){
@@ -77,7 +79,7 @@ function build(gu){
   if(!url||!conn||!model)return;
   const hub=document.createElement("div");hub.id="ai-hub";hub.className="card ai-hub";
   hub.innerHTML='<div class="ai-hub-head"><span class="ai-dot" aria-hidden="true"></span><div class="ai-hub-txt"><b id="ai-hub-t"></b><span class="muted" id="ai-hub-s"></span></div><button type="button" class="ghost" id="ai-hub-toggle" aria-expanded="false" aria-controls="ai-hub-body">Set up</button></div>'
-   +'<div class="ai-hub-body" id="ai-hub-body" hidden><p class="muted ai-hub-https" id="ai-hub-https" hidden>This page is opened over https. Some browsers block a plain http address on your network. If Connect fails, open Can\'t connect? below.</p><div id="ai-hub-slot"></div><div class="muted ai-hub-msg" id="ai-hub-msg" role="status" aria-live="polite"></div>'
+   +'<div class="ai-hub-body" id="ai-hub-body" hidden><p class="muted ai-hub-https" id="ai-hub-remote" hidden>This address is not on your own computer or home network. Ideas, stories and progress summaries would be sent there. Use an address you run yourself.</p><p class="muted ai-hub-https" id="ai-hub-https" hidden>This page is opened over https. Some browsers block a plain http address on your network. If Connect fails, open Can\'t connect? below.</p><div id="ai-hub-slot"></div><div class="muted ai-hub-msg" id="ai-hub-msg" role="status" aria-live="polite"></div>'
    +'<details class="ai-help"><summary>Can\'t connect?</summary><ul><li>Ollama must be running. Use its address, like http://localhost:11434, or the computer\'s network address, like http://192.168.1.20:11434.</li><li>To reach it from another device, start Ollama with OLLAMA_HOST=0.0.0.0.</li><li>Allow this site to talk to Ollama: set OLLAMA_ORIGINS to this site\'s address, then restart Ollama.</li><li>Chrome and Edge may ask to connect to devices on your network. Choose Allow.</li><li>Safari and Firefox can block a plain http address from a secure page. Serve the app from your own network, or put Ollama behind an https address.</li></ul></details></div>';
   const slot=$("#ai-hub-slot",hub);
   [lab(url),url,(conn.parentElement&&conn.parentElement!==conn.closest(".card")&&!conn.parentElement.querySelector("#aigen,#aimodel,#aiurl"))?conn.parentElement:conn,lab(model),model].forEach(n=>{if(n)slot.appendChild(n)});
@@ -92,6 +94,7 @@ function build(gu){
       paint(hub)}
   }).observe(aist,{childList:true,characterData:true,subtree:true});
   model.addEventListener("change",()=>setTimeout(()=>ping(hub),80));
+  url.addEventListener("change",()=>setTimeout(()=>paint(hub),60));
   paint(hub);ping(hub);
 }
 function run(){
