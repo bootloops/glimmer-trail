@@ -86,6 +86,8 @@ GT_API.S().settings.showAllGames=true;GT_API.save()
 | How long the pet stays in the tub, in ms (and with reduced motion) | `bathbed.js` `BB.BATH_MS`, `BB.BATH_MS_REDUCED` | 3600 and 2000 | no |
 | Where the sleeping pet's feet rest on the bed (fraction of the bed picture's height, from its top; smaller = higher) | `bathbed.js` `BB.BED_SEAT` | .86 | `GTBathBed.BB.BED_SEAT=.8` (picked up within a second) |
 | How much the sleeping pet is turned on the bed, in degrees (0 = sitting up in its blanket picture, -72 was lying on its side) | `bathbed.js` `BB.BED_TILT` | 0 | `GTBathBed.BB.BED_TILT=-10` |
+| Taps for each Bath Time step: scrub, shampoo, rinse, towel | `bathtime.js` `BT.SCRUB`, `BT.LATHER`, `BT.RINSE`, `BT.DRY` | 8, 6, 5, 6 | `GTBathTime.BT.SCRUB=3` |
+| How long the pet stays in the tub after the last step, in ms | `bathtime.js` `BT.AFTER_MS` | 2400 | no |
 | Drawn pet: when it looks sad or sleepy | `petart.js` `syncMood`, `low<45` | 45 | no |
 | Drawn pet: how far the eyes follow a finger | `petart.js` `aim`, `2.6` and `2.2` | | no |
 | Game Room levels: how many good or poor rounds before a level change | `games2.js` `finish`, `perf>=.8`, `perf<.4`, `s.hi>=2` | 2 in a row | no |
