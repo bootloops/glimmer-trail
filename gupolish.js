@@ -123,9 +123,21 @@ function glimBadge(gu){
     });
   }
 }
+document.addEventListener("click",e=>{
+  const b=e.target&&e.target.closest&&e.target.closest("#au-on,#snd-btn");if(!b)return;
+  setTimeout(()=>{
+    const st=S(),on=!!(st&&st.settings&&st.settings.sound);
+    ["#ssound","#au-on"].forEach(q=>{const x=$(q);if(x){x.textContent=on?"On":"Off";x.classList.toggle("on",on)}});
+  },60);
+},true);
+function mapNote(gu){
+  const p=$("#wm-sec p",gu);if(!p||p.dataset.gup)return;
+  p.dataset.gup="1";
+  p.innerHTML='Move the quest lanterns on the map: drag each one where you like, then press <b>Done</b>. Changes stay on this device only and are not part of a backup. <small class="muted">(For developers: <b>Copy layout</b> gives text to paste into mapdata.js.)</small>';
+}
 function run(){
   const gu=$("#view .gu");if(!gu||gu.dataset.tabs!=="1")return;
-  try{labels(gu);reorder(gu);foldStory(gu);rename(gu);aboutNote(gu);undoButton(gu);glimBadge(gu)}catch(e){}
+  try{labels(gu);reorder(gu);foldStory(gu);rename(gu);aboutNote(gu);undoButton(gu);glimBadge(gu);mapNote(gu)}catch(e){}
 }
 function css(){
   if(document.getElementById("gup-css"))return;
