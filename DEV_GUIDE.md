@@ -91,6 +91,12 @@ GT_API.S().settings.showAllGames=true;GT_API.save()
 | Drawn pet: when it looks sad or sleepy | `petart.js` `syncMood`, `low<45` | 45 | no |
 | Drawn pet: how far the eyes follow a finger | `petart.js` `aim`, `2.6` and `2.2` | | no |
 | Game Room levels: how many good or poor rounds before a level change | `games2.js` `finish`, `perf>=.8`, `perf<.4`, `s.hi>=2` | 2 in a row | no |
+| Difficulty by age group: multipliers for how many things (`qty`), how big numbers get (`range`), how many rounds (`rounds`) and how long windows last (`time`) | `difficulty.js` `PROFILES` (Seedlings, Sprouts, Explorers) | `qty` .8 / 1 / 1.4, `range` .7 / 1 / 1.5, `rounds` .75 / 1 / 1.25, `time` 1.3 / 1 / .8 | `GTDifficulty.PROFILES.e.qty=1.6` |
+| Difficulty for one game and one age group only | `difficulty.js` `GAMES` | none | `GTDifficulty.GAMES.mirror={e:{qty:1.8}}` |
+| Easier or harder for everyone (no Grown-ups control yet) | `settings.diffBias` read by `difficulty.js` | 0 (-1 easier, 1 harder: multipliers by .8 or 1.25) | `GT_API.S().settings.diffBias=1;GT_API.save()` |
+| Mirror Match: cards by level, rounds | `games2.js` `mirror`: `[3,3,4,4,5]`, `DF("rounds",band,8,...)` | 3 to 5 cards, 8 rounds, then times the age group (Explorers 4 to 7 cards, 10 rounds) | no |
+| Counting Trail: biggest number by level, answer choices, rounds | `games2.js` `counting`: `[5,6,8,10,12]`, `DF("qty",band,3,...)`, `DF("rounds",band,8,...)` | up to 5 to 12, 3 choices, 8 rounds, then times the age group (Explorers up to 8 to 15, 4 choices, 10 rounds) | no |
+| Rule Switch Sort: rounds, rounds before the rule can switch | `games2.js` `ruleSwitch`: `DF("rounds",band,8,...)`, `DF("qty",band,3,...,inverse)` | 8 rounds, switch every 3; Seedlings 6 and 4, Explorers 10 and 2 | no |
 | Code Lab unlock prize | `codetrail.js` `checkUnlock` | 5 stars | no |
 | Word Detective stars: Word of the Day, per practice word, practice words per day | `worddetective.js` `WD` | 2, 1, 6 | no |
 | Word Detective word length, tries and hints by band and level | `worddetective.js` `LEN`, `TRIES`, `HINTS` | Seedlings 3-4 letters, Sprouts 4-5, Explorers 5-6; 6 or 7 tries; 3, 2, 1 hints | no |
@@ -215,7 +221,7 @@ GTLessons.addPath({id:"my_path",title:"My path",steps:["my_step"]})
 
 `done()` must be true when the lesson is finished; the Lessons tab then shows the "Lesson complete" card by itself.
 
-**A new Game Room game**: push an entry onto `window.GTGames` like `games2.js` does (`id`, `emoji`, `title`, `skill`, `run(root,a)`). Use `a.SK(id)` for its level and `finish()`-style rewards.
+**A new Game Room game**: push an entry onto `window.GTGames` like `games2.js` does (`id`, `emoji`, `title`, `skill`, `run(root,a)`). Use `a.SK(id)` for its level and `finish()`-style rewards. Read its numbers through `GTDifficulty.n(kind, band, baseForThisLevel, {id, min, max})` (see the top of `difficulty.js`) so it gets easier for Seedlings and harder for Explorers like every other game, and add its rows to the knob table.
 
 ## 7. How we change things
 
@@ -223,6 +229,7 @@ GTLessons.addPath({id:"my_path",title:"My path",steps:["my_step"]})
 - Patches are Python scripts that match exact text ("anchors") and stop without changing anything if an anchor is missing or appears more than once. Keep that habit.
 - Stars reward effort, never speed. A wrong answer must not advance a game. Test the wrong path.
 - No timers or penalties for children. Everything stays on the device.
+- Every game scales by age group through `difficulty.js`. A new game must say which of `qty`, `range`, `rounds` and `time` it uses and must still work if `GTDifficulty` is missing.
 
 ## 8. When something goes wrong
 

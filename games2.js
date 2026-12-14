@@ -8,6 +8,7 @@ const A=()=>window.GT_API;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const shuf=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+const DF=(k,b,base,o)=>window.GTDifficulty?window.GTDifficulty.n(k,b,base,o):base;
 const dots=(n,i,miss)=>`<div class="gm-dots" aria-hidden="true">${Array.from({length:n},(_,k)=>`<i class="${k<i?"on":""} ${k===i?"now":""} ${miss&&k===i?"miss":""}"></i>`).join("")}</div>`;
 function intro(root,o){const a=A();root.innerHTML=`<div class="card center"><div style="font-size:4rem" aria-hidden="true">${o.emoji}</div><h2>${o.title}</h2><p>${o.text}</p><p class="muted">Level ${o.level}</p><button class="big" id="gm-start">Let's go!</button></div>`;a.$("#gm-start").onclick=o.start;if(a.readOn())a.speak(o.text)}
 function finish(root,o){
@@ -29,8 +30,8 @@ const RULES=[
 ];
 function ruleRound(){const r=pick(RULES),v=pick(r.vals),others=r.vals.filter(x=>x!==v);return {rule:r,v,others,items:shuf([r.e[v],r.e[others[0]],r.e[others[1]]])}}
 function ruleSwitch(root,a){
-  const ID="ruleswitch",TITLE="Rule Switch Sort",L=a.SK(ID).lvl;
-  const total=8,perRound=[3,3,3,2,2][L-1]||3;
+  const ID="ruleswitch",TITLE="Rule Switch Sort",L=a.SK(ID).lvl,band=a.band();
+  const total=DF("rounds",band,8,{id:ID,min:5,max:14}),perRound=[3,3,3,2,2][L-1]||3,every=DF("qty",band,3,{id:ID,min:2,max:4,inverse:true});
   function play(){
     let round=0,right=0,miss=0,rule=ruleRound(),left=perRound;
     function end(){const tries=right+miss,perf=tries?right/tries:0;finish(root,{id:ID,title:TITLE,emoji:"🔀",line:"You followed the rules and switched when needed!",right,total:tries,perf,again:()=>ruleSwitch(root,a)})}
@@ -40,7 +41,7 @@ function ruleSwitch(root,a){
         const ok=b.dataset.ok==="true";
         if(ok){right++;a.tone(660,.25,.08);a.$("#gm-msg").textContent="Yes! "+pick(["Nice!","Great!","You got it!"])}
         else{miss++;b.disabled=true;b.classList.add("shake");a.tone(180,.35,.09);a.$("#gm-msg").textContent="Not this one. Look at the rule and try again.";return}
-        if(--left<=0){round++;if(round>=total)return end();rule=round%3===0?ruleRound():rule;left=perRound}
+        if(--left<=0){round++;if(round>=total)return end();rule=round%every===0?ruleRound():rule;left=perRound}
         draw();
       });
     }
@@ -49,18 +50,19 @@ function ruleSwitch(root,a){
   intro(root,{emoji:"🔀",title:TITLE,level:L,text:"Follow the rule. After a few rounds, the rule changes. Look carefully!",start:play});
 }
 /* ---------- Mirror Match ---------- */
-function mirrorRound(){
+function mirrorRound(n){
   const e=pick(["🍎","🍓","🦋","🐝","🌟","🌙","🎈","🚗","🧸","🐟"]);
-  return shuf([e,e,pick(["🍇","🚀","🌸","🐢","☂️","🍪"])]);
+  const rest=shuf(["🍎","🍓","🦋","🐝","🌟","🌙","🎈","🚗","🧸","🐟","🍇","🚀","🌸","🐢","☂️","🍪"].filter(x=>x!==e)).slice(0,Math.max(1,(n||3)-2));
+  return shuf([e,e].concat(rest));
 }
 function mirror(root,a){
-  const ID="mirror",TITLE="Mirror Match",L=a.SK(ID).lvl;
-  const total=8;
+  const ID="mirror",TITLE="Mirror Match",L=a.SK(ID).lvl,band=a.band();
+  const total=DF("rounds",band,8,{id:ID,min:5,max:14}),nCards=DF("qty",band,[3,3,4,4,5][L-1]||3,{id:ID,min:3,max:8});
   function play(){
     let round=0,right=0,miss=0;
     function end(){const tries=right+miss,perf=tries?right/tries:0;finish(root,{id:ID,title:TITLE,emoji:"🪞",line:"You found the matching pairs!",right,total:tries,perf,again:()=>mirror(root,a)})}
     function draw(){
-      const cards=mirrorRound();
+      const cards=mirrorRound(nCards);
       root.innerHTML=dots(total,round,miss>0)+`<div class="card center"><p class="muted">Find the two that match.</p><div class="gm-opts">${cards.map((x,i)=>`<button class="gm-opt" data-i="${i}" data-e="${x}">${x}</button>`).join("")}</div><p class="muted" id="gm-msg">Tap one, then tap its match.</p></div>`;
       let first=null;
       a.$$(".gm-opt",root).forEach(b=>b.onclick=()=>{
@@ -80,19 +82,20 @@ function mirror(root,a){
   intro(root,{emoji:"🪞",title:TITLE,level:L,text:"Find the two that match. Take your time.",start:play});
 }
 /* ---------- Counting Trail ---------- */
-function countRound(){
-  const e=pick(["🍎","⭐","🦋","🎈","🐟"]),n=1+Math.floor(Math.random()*6);
-  const opts=shuf([...new Set([n,Math.max(1,n-1),n+1,n+2])].slice(0,3));
+function countRound(maxN,nOpts,hard){
+  const e=pick(["🍎","⭐","🦋","🎈","🐟"]),n=1+Math.floor(Math.random()*(maxN||6));
+  const cand=[n-1,n+1,n-2,n+2,n-3,n+3,n-4,n+4].filter(x=>x>=1);
+  const opts=shuf([n].concat((hard?cand:shuf(cand.slice(0,6))).slice(0,(nOpts||3)-1)));
   return {e,n,opts};
 }
 function counting(root,a){
-  const ID="counting",TITLE="Counting Trail",L=a.SK(ID).lvl;
-  const total=8;
+  const ID="counting",TITLE="Counting Trail",L=a.SK(ID).lvl,band=a.band();
+  const total=DF("rounds",band,8,{id:ID,min:5,max:14}),maxN=DF("range",band,[5,6,8,10,12][L-1]||6,{id:ID,min:3,max:15}),nOpts=DF("qty",band,3,{id:ID,min:3,max:5});
   function play(){
     let round=0,right=0,miss=0;
     function end(){const tries=right+miss,perf=tries?right/tries:0;finish(root,{id:ID,title:TITLE,emoji:"🔢",line:"You counted so carefully!",right,total:tries,perf,again:()=>counting(root,a)})}
     function draw(){
-      const r=countRound();
+      const r=countRound(maxN,nOpts,band!=="s");
       root.innerHTML=dots(total,round,miss>0)+`<div class="card center"><p class="muted">How many do you see?</p><div class="gm-call" style="font-size:2.4rem">${r.e.repeat(r.n)}</div><div class="gm-opts">${r.opts.map(x=>`<button class="gm-opt" data-n="${x}">${x}</button>`).join("")}</div><p class="muted" id="gm-msg">Tap the answer.</p></div>`;
       a.$$(".gm-opt",root).forEach(b=>b.onclick=()=>{
         const ok=+b.dataset.n===r.n;

@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- difficulty.js: one shared table that scales every game by age group (how many things, how big numbers get, how many rounds, how long windows last). Mirror Match, Counting Trail and Rule Switch Sort use it first: Explorers get more cards, bigger numbers and more rounds, Seedlings get fewer
+
 ### Fixed
 - Grown-ups: Explorers keep Pattern Lab in Play when "Show all Play games" is on
 
