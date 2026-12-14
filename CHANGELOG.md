@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Adventure test pond: scenery (trees, flowers, clouds, birds, animals that react to the pet), seasons (auto by date, or chosen in Grown-ups, Settings), a signpost, a glow over the lantern station and dotted jump arcs for the younger groups
+
 
 ### Changed Explorer Label
 - Explorers age label is now 9+ (data.js, Play Lab, notes).
