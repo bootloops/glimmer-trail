@@ -18,7 +18,7 @@ const LEVELS={
 };
 const ORDER=["s","p","e"];
 const PAGES=[4,6,8,10,12,16,20];
-const BAD=/\b(kill|killed|killer|death|die|died|dying|dead|blood|bloody|gun|guns|weapon|sex|sexy|drug|drugs|alcohol|beer|wine|vodka|hate|stupid|dumb|suicide|knife|punch|ghost|zombie|devil|demon|nude|bomb)\b/i;
+const BAD=/\b(kill|killed|killer|death|die|died|dying|dead|blood|bloody|gun|guns|weapon|sex|sexy|drug|drugs|alcohol|beer|wine|vodka|hate|stupid|dumb|suicide|knife|punch|ghost|zombie|devil|demon|nude|bomb|murder|murdered|stab|stabbed|cigarette|cigar|smoking|skull|poop|damn|crap|idiot|disney|pokemon|marvel|barbie|nintendo|batman|spiderman|pepsi|mcdonalds|starbucks)\b/i;
 const wc=t=>String(t||"").trim().split(/\s+/).filter(Boolean).length;
 const defaults=()=>({pages:"auto",level:"auto",len:"auto"});
 function opts(){
@@ -74,6 +74,7 @@ function feedback(c,pl){
   if(c.count!==n)p.push(`You wrote ${c.count} pages but I need exactly ${n}. ${c.count<n?"Add pages by telling the story in smaller steps":"Combine or remove pages"}, keeping the same story and the same calm ending.`);
   if(c.long.length)p.push(`Pages ${c.long.slice(0,8).join(", ")} are too long. Each page must be ${L.ask}.`);
   if(c.short.length)p.push(`Pages ${c.short.slice(0,8).join(", ")} are too short. Each page must be ${L.ask}.`);
+  if(c.bad)p.push("Some words in your story are not suitable for young children. Rewrite it using only gentle, kind words.");
   return p.join(" ")+` Return the full corrected story as JSON only, with exactly ${n} items in "pages".`;
 }
 /* the final list: right size, ending kept */
@@ -101,8 +102,8 @@ async function make(topic,ctx){
     const prompt=buildPrompt(topic,ages,pl),msgs=[{role:"user",content:prompt}];
     const a=await ask(msgs),ca=check(a.list,pl);
     let best=a,cb=ca;
-    if(!ca.ok&&!ca.bad&&(ca.count<pl.n||ca.long.length||ca.short.length)){
-      prog(`Checking the story: ${ca.count} pages, asking for ${pl.n}. One more try…`);
+    if(!ca.ok&&(ca.bad||ca.count<pl.n||ca.long.length||ca.short.length)){
+      prog(ca.bad?"Checking the words in the story. One more try…":`Checking the story: ${ca.count} pages, asking for ${pl.n}. One more try…`);
       try{
         const b=await ask(msgs.concat([{role:"assistant",content:a.content},{role:"user",content:feedback(ca,pl)}]));
         const cc=check(b.list,pl);
@@ -110,7 +111,8 @@ async function make(topic,ctx){
       }catch(e){}
     }
     if(gone)return;
-    const title=String((best.raw&&best.raw.title)||"A New Story").replace(/<[^>]*>/g,"").slice(0,50);
+    let title=(best.raw&&typeof best.raw.title==="string"?best.raw.title:"").replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim().slice(0,50);
+    if(!title||BAD.test(title))title="A New Story";
     const used=finish(best.list,pl);
     const pages=used.map(x=>x.t),art=used.map(x=>x.a||(ctx.words?ctx.words(x.t):""));
     const book={id:"ai"+Date.now(),band:pl.band,emoji:"✨",title,pages,art};
