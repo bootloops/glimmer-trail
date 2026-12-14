@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Time Match reads its name, what to do, and its prompts and hints aloud (when Read aloud is on), from the Game Room and from lessons
+
 ### Added
 - Two new learning paths: Kitchen Helper (6 lessons) and Healthy Habits (6 lessons plus Stretch), made from a new mini lesson engine with pick, sort and put-in-order cards
 
