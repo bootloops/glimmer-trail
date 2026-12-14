@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- The stars and glow-days pills at the top open sheets: My stars (balance, today, Glow Jar, Pet Store button, ways to earn) and My glow days (this week, sparkle streak, Today's Trail, Grand Glow, prize chest button)
+
 ### Fixed
 - Idea Workshop: Why trails are no longer thrown away for having one question in a step, a short answer, or (for Seedlings) two steps. When nothing passes, the message says why shows what the model sent, and the review list shows each answer
 
