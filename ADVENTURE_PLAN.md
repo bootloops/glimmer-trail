@@ -1,0 +1,71 @@
+# Adventure levels (plan)
+
+Status: plan only. Nothing in the app uses this yet. Written 2026-12-14.
+
+## The idea
+
+Today a child taps an island on the map, the pet walks to it, and the quest opens. An adventure level is an optional step in between: the quest's island opens a small side-scrolling world. The pet is the character. The child explores, collects a few things, and reaches a lantern station at the end. The station opens the normal quest, exactly as it opens today. Finishing the quest lights the lantern, gives the stars and logs the activity, exactly as today.
+
+First level: **Bubble Pond**, for the Breathe quest (`breathe`, Heart Cove). If we do not like it, we turn it off or revert it, and the app is as it was.
+
+## Rules (the same gentle rules as the rest of the app)
+
+- No timers, no lives, no enemies, no scores that go down. A fall is a soft bounce back to the last checkpoint with a kind line.
+- Stars reward effort, never speed. The level gives no stars of its own in the first version; the quest does. Anything we add later is capped per day like the other games.
+- Always a **Skip** button that goes straight to the quest, and a Grown-ups switch (**Off** until we decide to keep it).
+- Everything stays on the device. Nothing is sent anywhere.
+- Reduce Motion is respected: no camera shake, no parallax, a plain fade between screens.
+- A wrong answer in the quest never advances it (unchanged).
+
+## What the child sees (Bubble Pond)
+
+A calm pond at dusk. Lily pads and mossy stones are the platforms. The pet starts at the left. Glowing bubbles float above the platforms; collecting a few of them is the "game". Two lotus rings along the way invite a slow breath: stand in a ring and a big soft bubble grows and shrinks with the pet (three slow breaths, no counting score, can be skipped by walking on). The level ends at a stone pedestal with an unlit lantern: the **lantern station**. "Ready?" with a big Start button (opens the Breathe quest) and a small Skip link.
+
+Length: about one minute to start. It is a setting (see Knobs), and we judge it by playing it on a phone. Seedlings get a shorter one.
+
+## Controls (phone first)
+
+- **Tap to walk:** tap anywhere on the ground ahead and the pet walks there, with a small ripple where you tapped. This is the main control for every age.
+- **Jump:** a large round jump button (bottom right) and swipe up anywhere. Both always work. For Seedlings the level needs no jumping: gaps are small enough to be crossed by walking, and the jump button is only for fun.
+- **Keyboard** (desktop): arrow keys or A and D to walk, space to jump.
+- Buttons are at least 56 px, all have text labels for screen readers, and nothing requires holding or two fingers.
+
+## Pet and art
+
+The pets are front-facing SVG drawings (`petart.js`). The first version draws the child's own pet in the same front-facing art, slides it along the ground with a small bounce and a squash on landing, and flips it left or right to face where it is going. Side-view walking art can come later. Pets with no drawn art keep their emoji. The pet's personality (`petchar.js`) can change what it says, later.
+
+## Difficulty
+
+Numbers come from `difficulty.js` (`GTDifficulty.n`): `range` scales gap widths and level length, `qty` scales how many bubbles there are, `rounds` how many breath rings. Seedlings need no jumping.
+
+## How it plugs in (small and reversible)
+
+- Hook: when `go("quest", id)` is called while the child is on the map (`body.view-map`), no level is running, the Grown-ups switch is on, and a level exists for `id`, open the level instead. The station calls the original `go("quest", id)` with a one-time bypass flag. Quests opened from Lessons paths or anywhere else are never intercepted.
+- Everything new is in new files with a `pf-` prefix (`platformer.js` engine, `pflevels.js` level data, `pfhook.js` the hook) and one injected `<style id="pf-css">`. No existing file is changed except `index.html`, `sw.js` and the docs.
+- Saved data: a tiny `d.adv = {v:1, seen:{breathe:n}}` per explorer. Nothing else.
+- Activity log: `adv_level` (level id, bubbles collected, skipped or not), described in Grown-ups, Activity.
+- Revert: turn the switch Off, or remove the `pf` script lines from `index.html`, or revert the pull request.
+
+## Knobs (to go in the DEV_GUIDE knob table when they exist)
+
+Walk speed, jump height, gravity, camera lead, level length, gap widths, bubbles per level, breath rings per level, checkpoint spacing, how long the kind line shows.
+
+## Build order (one small pull request each, one merged before the next)
+
+1. This plan.
+2. The engine behind the Off switch: canvas, front-facing pet, tap to walk, jump button and swipe, soft landings, one test level opened from a button in Grown-ups (not from the map yet). You try it on your phone.
+3. Bubble Pond itself: pond art, bubbles, lotus rings, lantern station.
+4. The island hook and the station that opens the Breathe quest, plus Skip.
+5. Polish: sounds (`GTAudio`), read-aloud lines, activity log line, Grown-ups switch text.
+6. Decide: keep, change, or revert. Only then a second island.
+
+## How we test each step
+
+- A scripted check in a browser page that loads the new file with stand-ins for the app, run before every patch is sent.
+- Then on your phone and on a desktop window: the Console shows no red errors, Back and Skip always return to the map, Reduce Motion works, the quest still lights its lantern, and the Off switch really turns it all off.
+
+## Open questions
+
+- Level length (start at about a minute and tune by playing).
+- Whether collecting bubbles should do anything (a small Glow Jar nudge, a Pet House souvenir) or stay just for fun.
+- Whether other islands get levels of the same kind, and what each theme is.

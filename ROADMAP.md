@@ -17,6 +17,7 @@ Status as of December 2026. Small patches, one pull request at a time. `main` is
 - Delete old merged feature branches on GitHub
 
 ## Next
+- Adventure levels: tap an island, explore a small side-scrolling level with your pet, reach a lantern station that opens the quest. First level: Bubble Pond for Breathe, behind a Grown-ups switch. See ADVENTURE_PLAN.md
 - Tap the Beat: add a count-in so children know when to start tapping
 - More Code Trail levels and Code Lab sharing ideas (save more than one board)
 - More Story Nook books for every age band
