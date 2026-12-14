@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- platformer.js: a preview of side-scrolling adventure levels (a test level you can try from Grown-ups, Settings; not on the map yet)
+
+### Added
 - ADVENTURE_PLAN.md: the plan for side-scrolling adventure levels (document only)
 
 ### Added
