@@ -23,6 +23,9 @@ function add(k,a,x){
     api.save();
   }catch(e){}
 }
+const lessonTitle=id=>{try{const s=window.GTLessons.steps().find(x=>x.id===id);return s?s.title:id}catch(e){return id}};
+const pathTitle=id=>{try{const p=window.GTLessons.paths().find(x=>x.id===id);return p?p.title:id}catch(e){return id}};
+const nice=k=>{const s=String(k).replace(/_/g," ");return s.charAt(0).toUpperCase()+s.slice(1)};
 function describe(e){
   switch(e.k){
     case "open":return "Opened the app";
@@ -44,7 +47,13 @@ function describe(e){
     case "pet_clean":return "Practiced in the Pet House washroom: "+e.a;
     case "story_kept":return "Kept a story: "+e.a;
     case "ai_items":return "Added "+(e.n||"")+" new store items";
-    default:return e.k+(e.a?": "+e.a:"");
+    case "mini":return "Finished the mini lesson: "+lessonTitle(e.a);
+    case "lesson":return "Opened the lesson: "+lessonTitle(e.a);
+    case "lesson_path":return "Finished the path: "+pathTitle(e.a);
+    case "path_added":return "A grown-up added a learning path";
+    case "trace":return "Traced "+e.a;
+    case "time_match":return "Played Time Match";
+    default:return nice(e.k)+(e.a?": "+e.a:"");
   }
 }
 function entries(pid,range){

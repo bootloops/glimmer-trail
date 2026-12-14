@@ -17,6 +17,8 @@ Everything lives in the repo root. Scripts are plain `<script>` files loaded by 
 | `styles.css` | All styles |
 | `data.js` | Content: bands, regions, quests, scenarios, stories text, game data (`GT.*`) |
 | `app.js` | Core app: state and saving, routing, map, quest runtime, completion, Play, Journal, Garden, Grown-ups base |
+| `aijson.js` | Reads what a local model sends back: `GTAIJson.parse(text)` (code fences, text before the JSON) and `GTAIJson.list(raw, hints, itemKeys)` (any wrapper key, one item on its own, a bare list). Used by the Idea Workshop and Make a Story in `app.js`, `aiitems.js` and `pathbuilder.js`. Loaded before `app.js` |
+| `gufix.js` | Grown-ups repair: if a section is added after `grownups.js` made the tabs and lands inside another panel's title bar, it is moved out into its own folded section. Does nothing when the page is in order |
 | `beatfix.js` | Styles for Tap the Beat feedback written in `app.js` (`RUN.beat`): green `ok` and orange `miss` dots in `.beatdots`, the `win` pop, and the `bt-auto` timer line on the Next button (`--auto` is its duration). The auto-advance follows `settings.autoNext` and waits for read-aloud |
 | `games.js`, `games2.js` | Game Room games (Word Builder, Freeze Fireflies, Glim's Trail, Letter Blast, Story Order, Garden Math, Rule Switch Sort, Mirror Match, Counting Trail) |
 | `playlab.js` | Play tab tiles and extra games |

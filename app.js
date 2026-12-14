@@ -854,8 +854,8 @@ function makeAIStory(topic){
   const v=$("#view");v.innerHTML=`<div class="qbar"><button class="qbtn" id="pb" aria-label="Back">←</button><h2 style="margin:0;flex:1">Making a story…</h2></div><div class="card center"><div style="font-size:4rem">✨</div><p class="muted">Glim is writing a little story. This can take a minute.</p></div>`;
   $("#pb").onclick=()=>go("nook");
   ollamaFetch("/api/chat",{model:ai.model,stream:false,format:"json",messages:[{role:"user",content:prompt}],options:{temperature:.7}}).then(j=>{
-    const raw=JSON.parse(j.message.content);const title=String(raw.title||"A New Story").slice(0,50);
-    const items=(Array.isArray(raw.pages)?raw.pages:[]).map(x=>(x&&typeof x==="object")?{t:String(x.text||x.sentence||"").trim(),a:cleanScene(x.scene)}:{t:String(x).trim(),a:""}).filter(x=>x.t&&x.t.length<220).slice(0,8);
+    const raw=aiParse(j.message.content);const title=String(raw.title||"A New Story").slice(0,50);
+    const items=(aiList(raw,["pages","story","sentences","scenes","paragraphs"])||[]).map(x=>(x&&typeof x==="object")?{t:String(x.text||x.sentence||"").trim(),a:cleanScene(x.scene)}:{t:String(x).trim(),a:""}).filter(x=>x.t&&x.t.length<220).slice(0,8);
     const pages=items.map(x=>x.t),art=items.map(x=>x.a||sceneWords(x.t));
     if(pages.length<3)throw new Error("The story was too short.");
     const book={id:"ai"+Date.now(),band:p.band,emoji:"✨",title,pages,art};
@@ -878,23 +878,45 @@ const BLOCK=/\b(kill|death|die|dead|blood|gun|weapon|sex|drug|alcohol|beer|wine|
 const MOVE_BLOCK=/(flip|somersault|handstand|cartwheel|climb|dizzy|hold your breath|spin|run indoors|from a height|jump off|stairs|couch|furniture|bed)/i;
 const clean=(s,max)=>String(s==null?"":s).replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim().slice(0,max);
 const FEEL_KEYS=GT.FEEL_WORDS.map(f=>f.k);
+/* Tolerant reading of what a local model sends back: aijson.js does the work (any wrapper key, a single item, code fences). */
+const aiParse=t=>window.GTAIJson?window.GTAIJson.parse(t):JSON.parse(t);
+const AI_KEYS={chains:["title","steps"],scenarios:["t","ok"],wonders:["q"],moves:["name","how"]};
+const aiList=(raw,hints,type)=>window.GTAIJson?window.GTAIJson.list(raw,hints,AI_KEYS[type]||[]):(Array.isArray(raw)?raw:(raw&&Array.isArray(raw.items)?raw.items:null));
+const aiSeen=raw=>window.GTAIJson?" (it sent "+window.GTAIJson.seen(raw)+"). Try again, or pick a bigger model":"";
+function aiChainSteps(it){
+  const one=o=>{
+    if(!o||typeof o!=="object")return null;
+    const q0=o.q||o.question||o.why||o.ask;if(!q0)return null;
+    let q=clean(q0,100);if(q&&!/\?$/.test(q))q=q.replace(/[.!]+$/,"")+"?";
+    return {q,a:clean(o.a||o.answer||o.reply||o.because,260)};
+  };
+  const optsOf=s=>{
+    if(Array.isArray(s))return s;
+    if(s&&typeof s==="object"){const k=["opts","options","questions","choices"].find(x=>Array.isArray(s[x]));if(k)return s[k];if(s.q||s.question)return [s]}
+    return [];
+  };
+  let raw=it.steps||it.levels||it.trail||[];if(!Array.isArray(raw))raw=[];
+  let groups=raw.map(optsOf);
+  if(groups.length>=6&&groups.every(g=>g.length===1))groups=[0,1,2].map(i=>[groups[i*2][0],groups[i*2+1][0]]);
+  return groups.slice(0,3).map(g=>({opts:g.slice(0,2).map(one).filter(Boolean)}));
+}
 function validate(type,raw,bd){
-  const arr=Array.isArray(raw)?raw:(raw&&Array.isArray(raw.items)?raw.items:null);
-  if(!arr)throw new Error("The model did not return a list");
+  const arr=aiList(raw,["items","ideas","suggestions","trails","why_trails","chains","cards","questions","situations","activities","moves",type],type);
+  if(!arr)throw new Error("The model did not return a list"+aiSeen(raw));
   const out=[];
   arr.forEach(it=>{
     try{
       if(type==="chains"){
-        const steps=(it.steps||[]).slice(0,3).map(s=>({opts:(s.opts||[]).slice(0,2).map(o=>({q:clean(o.q,100),a:clean(o.a,260)}))}));
+        const steps=aiChainSteps(it);
         const good=steps.length===3&&steps.every(s=>s.opts.length===2&&s.opts.every(o=>o.q.endsWith("?")&&o.a.length>=20));
-        const item={e:clean(it.emoji||it.e,4)||"💡",title:clean(it.title,40),start:clean(it.start,100),steps};
+        const item={e:clean(it.emoji||it.e,4)||"💡",title:clean(it.title||it.name,40),start:clean(it.start||it.statement||it.fact,100),steps};
         if(good&&item.title&&item.start)out.push(item);
       }else if(type==="scenarios"){
-        const ok=(it.ok||[]).map(x=>clean(x,20).toLowerCase()).filter(x=>FEEL_KEYS.includes(x)).slice(0,3);
-        const item={e:clean(it.e,4)||"💭",t:clean(it.t,140),ok,lvl:1,bands:bd};
+        const ok=(Array.isArray(it.ok)?it.ok:String(it.ok||it.feelings||"").split(/[\s,;]+/)).map(x=>clean(x,20).toLowerCase()).filter(x=>FEEL_KEYS.includes(x)).slice(0,3);
+        const item={e:clean(it.e||it.emoji,4)||"💭",t:clean(it.t||it.text||it.situation,140),ok,lvl:1,bands:bd};
         if(item.t.length>=15&&ok.length)out.push(item);
       }else if(type==="wonders"){
-        const item={e:clean(it.e,4)||"💭",q:clean(it.q,100)};
+        const item={e:clean(it.e||it.emoji,4)||"💭",q:clean(it.q||it.question,100)};
         if(item.q.endsWith("?")&&item.q.length>=12)out.push(item);
       }else if(type==="moves"){
         const item={e:clean(it.e,4)||"🏃",name:clean(it.name,30),how:clean(it.how,160),unit:clean(it.unit,12)||"reps"};
@@ -917,7 +939,7 @@ const PACK_LABEL={chains:"Why trails",scenarios:"Feelings situations",wonders:"W
 function aiPrompt(type,p,hint){
   const ctx=summary(p),topic=hint?` Topic idea from the grown-up: "${hint}".`:"";
   const common=`You write short learning content for children. Reading level must suit the age group. Be warm, accurate, gentle, and never scary, violent, romantic, or adult. Use plain words. ${ctx}${topic} Prefer topics that stretch the areas with the least progress, and build gently on interests shown in the recent wonders. Respond with JSON only.`;
-  if(type==="chains")return common+` Create 2 "why trails". JSON: {"items":[{"title":"short title","emoji":"one emoji","start":"one simple TRUE statement","steps":[{"opts":[{"q":"a why or how question ending with ?","a":"accurate kid-friendly answer, 1-2 sentences"},{"q":"another question ending with ?","a":"answer"}]}, ...exactly 3 steps]}]}`;
+  if(type==="chains")return common+` Create 2 "why trails". Return one JSON object with one key, "items", whose value is an array of exactly 2 trails. Each trail has "title" (short), "emoji" (one emoji), "start" (one simple TRUE statement) and "steps": an array of exactly 3 steps. Each step is {"opts":[...]} with exactly 2 options, and each option is {"q":"a why or how question ending with ?","a":"an accurate, kid-friendly answer in 1 or 2 sentences"}. Example of the shape, with one step shown: {"items":[{"title":"Rain","emoji":"🌧️","start":"Rain falls from clouds.","steps":[{"opts":[{"q":"Why do clouds make rain?","a":"Tiny drops of water in a cloud join together until they are heavy and fall."},{"q":"How do clouds float?","a":"The tiny drops are so light that moving air keeps them up."}]}]}]}`;
   if(type==="scenarios")return common+` Create 5 everyday situations for practicing naming feelings. JSON: {"items":[{"e":"one emoji","t":"one or two simple sentences describing a situation","ok":["1 to 3 feeling keys that plausibly fit, chosen only from: happy, sad, angry, scared, surprised, proud, embarrassed, disappointed"]}]}`;
   if(type==="wonders")return common+` Create 6 curiosity questions a child might wonder about the world. JSON: {"items":[{"e":"one emoji","q":"a question ending with ?"}]}`;
   return common+` Create 4 safe movement activities for a small indoor space with no equipment. Avoid jumping from anything, flips, climbing, spinning until dizzy, or running indoors. JSON: {"items":[{"e":"one emoji","name":"short name","how":"one clear sentence of instructions","unit":"a word for the reps, like hops or steps"}]}`;
@@ -948,7 +970,7 @@ function bindWorkshop(){
     status("Thinking… this can take a minute on a small model.");$("#aigen").disabled=true;$("#aiprev").innerHTML="";
     try{
       const j=await ollamaFetch("/api/chat",{model:ai.model,stream:false,format:"json",messages:[{role:"user",content:aiPrompt(type,p,clean($("#aihint").value,40))}],options:{temperature:.7}});
-      found=validate(type,JSON.parse(j.message.content),p.band);
+      found=validate(type,aiParse(j.message.content),p.band);
       $("#aiprev").innerHTML=`<p class="muted">Review each idea. Only items you tick will be added. Please check facts before sharing.</p>`+found.map((it,i)=>`<label class="item pv"><input type="checkbox" data-i="${i}"> <span>${previewText(type,it)}</span></label>`).join("")+`<button class="big" id="aiadd">Add selected to Glimmer Trail</button>`;
       $("#aiadd").onclick=()=>{const sel=$$("#aiprev input:checked").map(x=>found[+x.dataset.i]);if(!sel.length)return status("Tick at least one idea.");
         const list=S.packs[type];sel.forEach(x=>list.push(x));while(list.length>30)list.shift();save();status(`Added ${sel.length}. Children will see them in rotation.`);$("#aiprev").innerHTML="";viewGrown()};
@@ -982,7 +1004,7 @@ function viewGrown(){
   <div class="card"><h2>About Glimmer Trail</h2><p>A free, private, gentle game that teaches children <b>how to learn</b> across three areas: <b>Heart</b> (feelings, kindness, gratitude, resilience), <b>Mind</b> (attention, curiosity, memory, thinking, explaining), and <b>Body</b> (stretching, animal moves, rhythm). Stars reward effort, not speed. There are no ads, no accounts, no open chat (Glim Chat is optional, off by default and local-only), and no links out. All progress stays on this device.</p><p class="muted">This is an educational game, not a clinical or therapeutic tool.</p></div>
   <h3>How Glimmer adapts</h3><div class="card"><p>Glimmer quietly adjusts difficulty on this device, with no AI needed. Games such as Memory Lanterns, Focus Finder, Sort It, patterns, and Tap the Beat move up a level after two strong sessions and ease back after two tough ones. Each day, <b>Today's Trail</b> suggests one activity for the heart, one for the mind, and one for the body, preferring ones that have not been played recently.</p></div>
   <h3>Progress</h3><div class="card" style="overflow-x:auto"><table><tr><th>Explorer</th><th>Group</th><th>⭐</th><th>💗</th><th>🧠</th><th>💪</th><th>Days</th></tr>${S.profiles.map(p=>{const d=S.data[p.id]||{stars:0,done:{},visits:[]};const c=r=>r.quests.filter(q=>(d.done||{})[q]).length+"/"+r.quests.length;return `<tr><td>${p.avatar} ${esc(p.name)}</td><td>${GT.BANDS[p.band].label}</td><td>${d.stars||0}</td><td>${c(GT.REGIONS[0])}</td><td>${c(GT.REGIONS[1])}</td><td>${c(GT.REGIONS[2])}</td><td>${(d.visits||[]).length}</td></tr>`}).join("")||"<tr><td colspan=7>No explorers yet</td></tr>"}</table></div>
-  <h3>The skills (and a question to ask at home)</h3>${GT.REGIONS.map(r=>`<h3>${r.emoji} ${r.title}</h3>`+r.quests.map(id=>{const q=QUEST(id);return `<div class="item"><b>${q.emoji} ${q.title}</b><br>${esc(q.skill)}<small>Ask: ${esc(q.home)}</small></div>`}).join("")).join("")}
+  <h3>The skills (and a question to ask at home)</h3>${GT.REGIONS.map(r=>`<h4 class="gu-sub" style="margin:12px 0 4px">${r.emoji} ${r.title}</h4>`+r.quests.map(id=>{const q=QUEST(id);return `<div class="item"><b>${q.emoji} ${q.title}</b><br>${esc(q.skill)}<small>Ask: ${esc(q.home)}</small></div>`}).join("")).join("")}
   <h3>✨ Idea Workshop (optional local AI)</h3><div class="card"><p>If you run <b>Ollama</b> on this device, it can draft new activities tailored to a child's age and progress. The AI never talks to the child unless you switch on Glim Chat in Settings (off by default). You review every idea, and only the ones you approve are added. Text is checked for format and basic safety, but please verify facts.</p><p class="muted">Needs Ollama running locally. Serve this site with a local web server and set OLLAMA_ORIGINS if the browser blocks the request. Progress (not the nickname) is sent only to your own Ollama.</p>
    <label>Ollama address</label><input id="aiurl" type="text" spellcheck="false"><div class="row" style="margin:8px 0"><button class="ghost" id="aiconn">Connect</button></div>
    <label>Model</label><select id="aimodel"><option value="">Connect first</option></select>
