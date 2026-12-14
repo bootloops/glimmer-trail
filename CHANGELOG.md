@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Pet House: the pet now walks to where the bed and the bath really are (read from the screen), instead of fixed numbers that the moved furniture left behind. Tapping the Bath takes the pet to the middle of the tub
+
 ### Added
 - The stars and glow-days pills at the top open sheets: My stars (balance, today, Glow Jar, Pet Store button, ways to earn) and My glow days (this week, sparkle streak, Today's Trail, Grand Glow, prize chest button)
 

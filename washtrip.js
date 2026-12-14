@@ -8,18 +8,17 @@
 const A=()=>window.GT_API;
 const $=(s,r=document)=>r.querySelector(s);
 const reduced=()=>document.body.classList.contains("reduce")||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-const WASH_AREA=3,BATH_X=.3,NEAR=.3;
+const WASH_AREA=3,BATH_X=.3,NEAR=.06;
+const bathPF=()=>{try{const c=window.GTProps&&window.GTProps.center("Bath");if(c!=null)return c}catch(e){}return WASH_AREA+BATH_X};
 let trip=0,tripT=0;
 const say=t=>{const e=$("#ph-say");if(e)e.textContent=t;try{if(A().readOn&&A().readOn())A().speak(String(t).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,""))}catch(e2){}};
 const roomsOn=()=>{const R=window.GTRooms;return !!(R&&R.state&&$("#ph-room .pm-world"))};
-const atBath=()=>{const s=window.GTRooms.state;return s.place==="in"&&Math.abs(s.pf.in-(WASH_AREA+BATH_X))<=NEAR};
+const atBath=()=>{const s=window.GTRooms.state;return s.place==="in"&&Math.abs(s.pf.in-bathPF())<=NEAR};
 const bathProp=()=>$('#ph-room .pm-world.in .pm-prop[data-i="'+WASH_AREA+'"][data-j="0"]');
 function finish(){trip=0;clearTimeout(tripT)}
 function go(){
-  const p=bathProp();
-  if(p){p.click();return}
-  const R=window.GTRooms,btn=$('#ph-dock [data-act="wash"]');
-  R.walkTo(WASH_AREA+BATH_X-.11,()=>{if(btn&&btn.isConnected){trip=2;btn.click()}});
+  const R=window.GTRooms;
+  R.walkTo(bathPF(),()=>{const b=$('#ph-dock [data-act="wash"]');if(b&&b.isConnected){trip=2;b.click()}else finish()});
 }
 function start(){
   const R=window.GTRooms;
