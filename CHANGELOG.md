@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Bath Time now opens a card at the top of the room (the old buttons were in a row this layout does not show), with a visible X to stop; the other pet buttons wait during the bath instead of starting things
+
 ### Added
 - Pet House: Bath Time. Washing the pet is now five little steps (check the water is warm, scrub, shampoo, rinse, towel) with the pet in the tub, ending with the usual Wash. No extra stars
 
