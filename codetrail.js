@@ -1,4 +1,4 @@
-/* Glimmer Trail: Code Trail. A block-coding puzzle for Explorers (ages 9-11).
+/* Glimmer Trail: Code Trail. A block-coding puzzle for Explorers (ages 9+).
    Snap blocks together to guide your buddy around the grid and light every lantern. Ten levels teach sequences, loops,
    nested loops, "if" decisions and debugging. Stars reward fewer blocks, never speed. No typing, nothing leaves the device.
    Loaded after playlab.js. Uses window.GT_API; sounds come from window.GTAudio when present. */
