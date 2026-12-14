@@ -545,10 +545,33 @@ RUN.beat=()=>{
     const gaps=pick(GT.BEATS[Math.max(0,Math.min(4,L-1+(r===2&&L<5?1:0)))]),N=gaps.length+1;
     const times=[0];gaps.forEach(g=>times.push(times[times.length-1]+g*unit));
     const sum=gaps.reduce((a,c)=>a+c,0);let taps=[],ready=false,tries=0,idle=null;
-    stage(r===0?"Listen to the beat. Then tap it back on the drum!":`Round ${r+1}: a new rhythm!`,`<div class="beatdots" id="bd">${times.map(()=>`<i></i>`).join("")}</div><div class="center"><button class="pad2" id="pd" aria-label="Drum"><span>🥁</span></button></div><div id="nd" class="nudge" style="text-align:center">Listen…</div><div class="row" style="justify-content:center"><button class="ghost" id="lis">👂 Listen again</button><button class="ghost" id="snd">${S.settings.sound?"🔊 Sound on":"🔇 Sound off"}</button></div><button class="big" id="go" hidden>Next</button>`);
+    stage(r===0?"Listen to the beat. Then tap it back on the drum!":`Round ${r+1}: a new rhythm!`,`<div class="beatdots" id="bd">${times.map(()=>`<i></i>`).join("")}</div><div class="center"><button class="pad2" id="pd" aria-label="Drum"><span>🥁</span></button></div><div id="nd" class="nudge" style="text-align:center">Listen…</div><div class="row" style="justify-content:center"><button class="ghost" id="lis">👂 Listen again</button><button class="ghost" id="snd">${S.settings.sound?"🔊 Sound on":"🔇 Sound off"}</button><button class="ghost" id="bstay" hidden>⏸ Stay</button></div><button class="big" id="go" hidden>Next</button>`);
     const pad=$("#pd"),dotsEl=$$("#bd i");
     const hit=()=>{pad.classList.remove("bounce");void pad.offsetWidth;pad.classList.add("bounce");tone(220,.25,.14);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
-    const listen=()=>{ready=false;taps=[];dotsEl.forEach(x=>x.classList.remove("on"));$("#nd").className="nudge";$("#nd").textContent="Listen…";
+    /* a green dot for every tap that matches the beat (an orange one when it does not) */
+    const mark=k=>{
+      const d=dotsEl[k];if(!d)return;
+      let okTap=true;
+      if(k>0){const exp=gaps[k-1]*unit,act=taps[k]-taps[k-1];okTap=Math.abs(act-exp)<=Math.max(140,exp*.3)}
+      d.classList.remove("ok","miss");void d.offsetWidth;d.classList.add(okTap?"ok":"miss");
+      if(k<N-1)$("#nd").textContent=okTap?`Nice! ${k+1} of ${N}. Keep going!`:"Not quite that one. Keep the beat going!";
+    };
+    /* after a matched rhythm the Next button moves on by itself, with a thin line showing the time left (Stay holds it) */
+    const beatAuto=adv=>{
+      const go=$("#go"),stay=$("#bstay"),bd=$("#bd");if(bd)bd.classList.add("win");
+      if(S.settings.autoNext===false)return;
+      const ms=b==="s"?3600:2800;let t=0,waited=0;
+      go.classList.add("bt-auto");go.style.setProperty("--auto",ms+"ms");
+      if(stay){stay.hidden=false;stay.onclick=()=>{clearTimeout(t);go.classList.remove("bt-auto");stay.hidden=true;$("#nd").textContent="Take your time. Tap Next when you are ready."}}
+      const fire=()=>{
+        if(!go.isConnected)return;
+        let sp=false;try{sp=!!(window.speechSynthesis&&window.speechSynthesis.speaking)}catch(e){}
+        if(sp&&waited<6000){waited+=300;t=later(fire,300);return}
+        adv();
+      };
+      t=later(fire,ms);
+    };
+    const listen=()=>{ready=false;taps=[];dotsEl.forEach(x=>x.classList.remove("on","ok","miss"));const bd0=$("#bd");if(bd0)bd0.classList.remove("win");$("#nd").className="nudge";$("#nd").textContent="Listen…";
       times.forEach((t,i)=>later(()=>{dotsEl[i].classList.add("on");hit()},500+t));
       later(()=>{ready=true;dotsEl.forEach(x=>x.classList.remove("on"));$("#nd").textContent=`Your turn! Tap ${N} beats.`},500+times[times.length-1]+600)};
     const evaluate=()=>{
@@ -558,11 +581,11 @@ RUN.beat=()=>{
       const tempo=actGaps.reduce((a,c)=>a+c,0)/sum;
       let good=tempo>=unit*.55&&tempo<=unit*1.7,tooFast=tempo<unit*.55,tooSlow=tempo>unit*1.7;
       for(let i=0;i<actGaps.length;i++){const exp=expGaps[i],act=actGaps[i];if(Math.abs(act-exp)>Math.max(140,exp*.3))good=false}
-      if(good){if(!tries)ok++;$("#nd").className="nudge ok";$("#nd").textContent="You matched the rhythm! 🎉";chime("done");$("#go").hidden=false;$("#go").onclick=r===R-1?()=>{record("beat",ok/R);next()}:next}
+      if(good){if(!tries)ok++;$("#nd").className="nudge ok";$("#nd").textContent="You matched the rhythm! 🎉";chime("done");$("#go").hidden=false;const adv=r===R-1?()=>{record("beat",ok/R);next()}:next;$("#go").onclick=adv;beatAuto(adv)}
       else{tries++;D().brave++;save();$("#nd").className="nudge";$("#nd").textContent=tooFast?"A little too fast. Listen again and keep the same speed. 🐢":tooSlow?"A little too slow. Listen again and keep the same speed. 🐇":"Not yet! Listen again for the pattern, then try 💪";later(listen,1300)}
     };
-    pad.onpointerdown=e=>{e.preventDefault();if(!ready)return;hit();taps.push(performance.now());clearTimeout(idle);
-      if(taps.length>=N)evaluate();else idle=later(()=>{taps=[];$("#nd").textContent=`Take your time. Tap all ${N} beats, then I will check!`},3200)};
+    pad.onpointerdown=e=>{e.preventDefault();if(!ready)return;hit();taps.push(performance.now());clearTimeout(idle);mark(taps.length-1);
+      if(taps.length>=N)evaluate();else idle=later(()=>{taps=[];dotsEl.forEach(x=>x.classList.remove("ok","miss"));$("#nd").textContent=`Take your time. Tap all ${N} beats, then I will check!`},3200)};
     $("#lis").onclick=listen;
     $("#snd").onclick=()=>{S.settings.sound=!S.settings.sound;save();$("#snd").textContent=S.settings.sound?"🔊 Sound on":"🔇 Sound off"};
     later(listen,300);

@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Tap the Beat: every tap that matches the beat lights a green dot (orange if it is off), and after a matched rhythm the Next button moves on by itself with a timer line and a Stay button
+
 ### Added
 - More to play: 13 Kind Heart situations, 8 Teach a Friend sequences, 14 Feelings Detective situations with 7 new feeling words, more Thank-You Jar and Wonder choices; washing hands now has its scrub step
 
