@@ -64,7 +64,7 @@ document.addEventListener("click",e=>{
 const still=e=>{
   if(!bath)return;
   const t=e.target;if(!t||!t.closest||!t.closest("#ph-room"))return;
-  if(t.closest("#ph-pet,.pm-shop,.ph-juke,.bt-card"))return;
+  if(t.closest("#ph-pet,.pm-shop,.ph-juke,.bth-card"))return;
   e.stopPropagation();if(e.type==="click")e.preventDefault();
 };
 ["click","pointerdown","pointerup"].forEach(t=>document.addEventListener(t,still,true));
