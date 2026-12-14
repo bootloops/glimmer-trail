@@ -348,14 +348,15 @@ RUN.tryagain=()=>{
 /* ===== MIND MEADOW ===== */
 RUN.notice=()=>{
   const b=band(),n={s:3,p:4,e:5}[b],got=[];
-  const steps=GT.SENSES.slice(0,n).map(s=>()=>{
+  const body=shuf(GT.SENSES.filter(x=>x.k!=="mind")).slice(0,b==="s"?3:n-1),mind=GT.SENSES.find(x=>x.k==="mind");
+  const steps=[...body,...(b!=="s"&&mind?[mind]:[])].map(s=>()=>{
     if(b==="e"){
       stage(s.say.e,`<div class="q-card"><label for="ni"><b>${s.e}</b> What do you notice?</label><input id="ni" type="text" maxlength="60" autocomplete="off" placeholder="I notice…"><button class="big" id="go" disabled>Next</button></div>`);
       const inp=$("#ni");inp.oninput=()=>{$("#go").disabled=inp.value.trim().length<3};
       $("#go").onclick=()=>{got.push([s.e,inp.value.trim()]);next()};
     }else{
       let sel;
-      stage(s.say[b],`<div class="chips" id="sch">${s.opts.map(o=>`<button class="chip" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div><button class="big" id="go" disabled>Next</button>`);
+      stage(s.say[b],`<div class="chips" id="sch">${shuf(s.opts).slice(0,5).map(o=>`<button class="chip" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div><button class="big" id="go" disabled>Next</button>`);
       chipPick($("#sch"),v=>{sel=v;$("#go").disabled=false});
       $("#go").onclick=()=>{got.push([s.e,sel]);next()};
     }
@@ -387,8 +388,8 @@ RUN.wonder=()=>{
       $("#go").onclick=()=>{q=sel==="__own"?$("#own").value.trim():sel;next()}},
     howStep(false)]}
   return [
-    ()=>{stage("Write a question you really wonder about. Tap a starter if you like.",`<div class="chips" id="sc">${GT.WONDER_STEMS.map(s=>`<button class="chip" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div><textarea id="wq" maxlength="160" placeholder="I wonder why…"></textarea><div class="count">At least 5 words</div><button class="big" id="go" disabled>Next</button>`);
-      const ta=$("#wq");chipPick($("#sc"),v=>{if(!ta.value.trim())ta.value=v+" ";ta.focus()});
+    ()=>{stage("Write a question you really wonder about. Tap a starter if you like.",`<div class="chips" id="sc">${GT.WONDER_STEMS.map(s=>`<button class="chip" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div>${(GT.WONDER_IDEAS||[]).length?`<p class="muted" style="margin:8px 0 2px">Need an idea? Tap one to start with it.</p><div class="chips" id="ide" style="flex-direction:column">${shuf(GT.WONDER_IDEAS).slice(0,4).map(x=>`<button class="chip" data-v="${esc(x)}">💭 ${esc(x)}</button>`).join("")}</div>`:`<div id="ide"></div>`}<textarea id="wq" maxlength="160" placeholder="I wonder why…"></textarea><div class="count">At least 5 words</div><button class="big" id="go" disabled>Next</button>`);
+      const ta=$("#wq");chipPick($("#sc"),v=>{if(!ta.value.trim())ta.value=v+" ";ta.focus()});chipPick($("#ide"),v=>{ta.value=v;ta.focus();ta.oninput&&ta.oninput()});
       ta.oninput=()=>{$("#go").disabled=words(ta.value)<5};$("#go").onclick=()=>{q=ta.value.trim();next()}},
     ()=>{stage("Make a prediction! What do you think the answer might be?",`<div class="answer">💭 ${esc(q)}</div><textarea id="gs" maxlength="200" placeholder="I think…"></textarea><div class="count">At least 4 words. A guess is great, being right is not required.</div><button class="big" id="go" disabled>Next</button>`);
       const ta=$("#gs");ta.oninput=()=>{$("#go").disabled=words(ta.value)<4};$("#go").onclick=()=>{guess=ta.value.trim();next()}},
