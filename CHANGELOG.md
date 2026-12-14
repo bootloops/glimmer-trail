@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Fixed
+- Bath Time popup now shows (its style sheet id clashed with another file's, so it sat hidden); it now looks like the sink popup, has its own unique names, and the tub picture is put back if the window is resized mid-bath
+
+### Fixed
 - Bath Time now opens a card at the top of the room (the old buttons were in a row this layout does not show), with a visible X to stop; the other pet buttons wait during the bath instead of starting things
 
 ### Added
