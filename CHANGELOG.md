@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Grown-ups: the sound switches (Settings, Sound section, top bar) always show the same state; the Map layout card is in plain words
+
 ### Added
 - Grown-ups: a "⚠️ N to review" badge on the Settings tab and the Glim companion section when a child's Glim chat was flagged and not yet seen
 
