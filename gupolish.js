@@ -135,9 +135,17 @@ function mapNote(gu){
   p.dataset.gup="1";
   p.innerHTML='Move the quest lanterns on the map: drag each one where you like, then press <b>Done</b>. Changes stay on this device only and are not part of a backup. <small class="muted">(For developers: <b>Copy layout</b> gives text to paste into mapdata.js.)</small>';
 }
+function petWho(gu){
+  const c=$("#pc-gu",gu);if(!c||c.dataset.gup)return;
+  let p=null;try{p=window.GT_API.prof()}catch(e){}
+  if(!p||!p.name)return;
+  c.dataset.gup="1";
+  const esc=x=>String(x==null?"":x).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+  c.insertAdjacentHTML("afterbegin",'<p class="muted">Showing '+esc(p.avatar||"")+" <b>"+esc(p.name)+"</b>'s pet. To see another explorer's pet, tap the name at the top and switch.</p>");
+}
 function run(){
   const gu=$("#view .gu");if(!gu||gu.dataset.tabs!=="1")return;
-  try{labels(gu);reorder(gu);foldStory(gu);rename(gu);aboutNote(gu);undoButton(gu);glimBadge(gu);mapNote(gu)}catch(e){}
+  try{labels(gu);reorder(gu);foldStory(gu);rename(gu);aboutNote(gu);undoButton(gu);glimBadge(gu);mapNote(gu);petWho(gu)}catch(e){}
 }
 function css(){
   if(document.getElementById("gup-css"))return;
