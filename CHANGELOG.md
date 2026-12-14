@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Lessons: quests opened from a path keep the path bar, show the Lesson complete popup with Up next and a countdown, and their back buttons return to the path
+
 ### Fixed
 - Pet House Kitchen: the Recipe board no longer overlaps the window
 
