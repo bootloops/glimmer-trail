@@ -9,7 +9,7 @@
 "use strict";
 const A=()=>window.GT_API;
 const $=(s,r=document)=>r.querySelector(s);
-const KN={H:300,PET:46,WALK:120,ACCEL:900,GRAV:1900,JUMP:640,AIR:1.4,COYOTE:.12,BUFFER:.14,SWIPE_PX:36,SWIPE_MS:450,TAP_PX:12,LEAD:50,EASE:6,SQUASH:.18,BREATH_IN:3.5,BREATH_OUT:3.5,BREATHS:2,MSG_S:2.8,FALL_Y:380,NEAR_ST:34,PICK_R:34,EDGE:8,HOP_LOOK:12,HOP_REACH:118,RING_R:26,RING_LEAVE:70,REARM:90};
+const KN={H:300,PET:46,WALK:120,ACCEL:900,GRAV:1900,JUMP:640,AIR:1.4,COYOTE:.12,BUFFER:.14,SWIPE_PX:36,SWIPE_MS:450,TAP_PX:12,LEAD:50,EASE:6,SQUASH:.18,BREATH_IN:3.5,BREATH_OUT:3.5,BREATHS:2,MSG_S:2.8,FALL_Y:380,NEAR_ST:34,PICK_R:34,EDGE:8,HOP_LOOK:12,HOP_REACH:118,RING_R:26,RING_LEAVE:70,REARM:90,WATER:262,SURF:274,SWIM:90,SWIM_EDGE:16,CLIMB_T:.45,PUSH_T:.45,JUMPOUT_R:70,RESCUE_S:20,AUTO_S:1,HINT_S:6};
 const DF=(k,b,base,o)=>window.GTDifficulty?window.GTDifficulty.n(k,b,base,o):base;
 const reduced=()=>document.body.classList.contains("reduce")||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -59,14 +59,80 @@ function jump(){
   const S=ST;
   if(!S||S.done||S.popup)return;
   const p=S.pet;
+  if(p.climb)return;
+  if(p.swim){swimJump();return}
   if(!p.air||p.coyote>0){p.vy=-KN.JUMP;p.air=true;p.coyote=0;S.buf=0;S.squash=-.6;sfx("chirp",660,.2,.05);hideHint()}
   else S.buf=KN.BUFFER;
 }
 function hideHint(){const h=$("#pf-hint");if(h&&!h.hidden)h.hidden=true}
 function respawn(){
   const S=ST,p=S.pet;
-  p.x=S.check.x;p.y=S.check.y;p.vx=0;p.vy=0;p.air=false;p.coyote=KN.COYOTE;S.target=null;S.falls++;S.blink=1;
+  p.x=S.check.x;p.y=S.check.y;p.vx=0;p.vy=0;p.air=false;p.swim=0;p.climb=null;p.coyote=KN.COYOTE;S.target=null;S.falls++;S.blink=1;
   say("Whoops! A bubble floated you back. 🫧",true);sfx("bubble",520,.2,.05);
+}
+/* ---------- swimming: falling in the pond is a splash, not a restart ---------- */
+function gapAt(L,x){
+  let l=-1e9,r=1e9;
+  L.plats.forEach(p=>{const e=p.x+p.w;if(e<=x&&e>l)l=e;if(p.x>=x&&p.x<r)r=p.x});
+  return {l:l<-1e8?0:l,r:r>1e8?L.w:r};
+}
+function edgePlat(L,g,side){return L.plats.find(q=>side<0?Math.abs(q.x+q.w-g.l)<1:Math.abs(q.x-g.r)<1)||null}
+function enterWater(S){
+  const L=S.L,p=S.pet;
+  const on=L.plats.find(q=>p.x>q.x&&p.x<q.x+q.w);
+  if(on)p.x=(p.x-on.x<on.x+on.w-p.x)?on.x-12:on.x+on.w+12;
+  const g=gapAt(L,p.x);
+  p.x=clamp(p.x,g.l+10,g.r-10);
+  p.swim=1;p.swimT=0;p.pushT=0;p.hinted=0;p.vy=0;p.vx*=.3;p.air=true;p.coyote=0;S.target=null;S.falls++;
+  S.ripples.push({x:p.x,y:KN.WATER+2,t:0});
+  sfx("bubble",300,.25,.07);
+  say("Splash! Swim to the side and climb out. 💦",true);
+}
+function startClimb(S,side){
+  const L=S.L,p=S.pet,g=gapAt(L,p.x),pl=edgePlat(L,g,side);
+  if(!pl){respawn();p.swim=0;return}
+  p.climb={t:0,x0:p.x,y0:p.y,x1:side<0?pl.x+pl.w-16:pl.x+16,y1:pl.y};p.face=side;S.target=null;
+  sfx("chirp",560,.15,.05);
+}
+function swimJump(){
+  const S=ST;if(!S||S.done||S.popup)return;
+  const L=S.L,p=S.pet;if(p.climb)return;
+  const g=gapAt(L,p.x),c=[],lp=edgePlat(L,g,-1),rp=edgePlat(L,g,1);
+  if(lp&&p.x-g.l<=KN.JUMPOUT_R)c.push({s:-1,d:p.x-g.l,pl:lp});
+  if(rp&&g.r-p.x<=KN.JUMPOUT_R)c.push({s:1,d:g.r-p.x,pl:rp});
+  if(!c.length){S.ripples.push({x:p.x,y:KN.WATER+2,t:0});say("Swim next to the land, then jump out! 💦",true);return}
+  c.sort((a,b)=>a.d-b.d);const j=c.find(q=>q.s===p.face)||c[0];
+  p.swim=0;p.air=true;p.coyote=0;p.vy=-KN.JUMP*1.05;p.face=j.s;S.buf=0;
+  S.target=j.s<0?j.pl.x+j.pl.w-40:j.pl.x+40;
+  S.ripples.push({x:p.x,y:KN.WATER+2,t:0});sfx("chirp",700,.2,.05);hideHint();
+}
+function stepWater(S,dt,dir){
+  const L=S.L,p=S.pet;
+  if(p.climb){
+    const c=p.climb;c.t+=dt;const u=Math.min(1,c.t/KN.CLIMB_T);
+    p.x=c.x0+(c.x1-c.x0)*u;p.y=c.y0+(c.y1-c.y0)*u-Math.sin(u*Math.PI)*22;p.vx=0;p.vy=0;
+    if(u>=1){p.climb=null;p.swim=0;p.air=false;p.x=c.x1;p.y=c.y1;p.coyote=KN.COYOTE;S.squash=1;say("Nice climb! 🌟",true);sfx("chirp",740,.2,.05)}
+    return;
+  }
+  p.swimT+=dt;
+  const g=gapAt(L,p.x),lo=g.l+10,hi=g.r-10,lp=edgePlat(L,g,-1),rp=edgePlat(L,g,1);
+  if(S.assist&&p.swimT>KN.AUTO_S&&S.target==null&&!S.keys.l&&!S.keys.r){
+    const goL=lp&&(!rp||p.x-g.l<=g.r-p.x);S.target=goL?lo:hi;
+  }
+  if(p.swimT>KN.RESCUE_S){
+    const side=(lp&&(!rp||p.x-g.l<=g.r-p.x))?-1:1;
+    say("A friendly bubble lifts you out. 🫧",true);startClimb(S,side);return;
+  }
+  if(!p.hinted&&p.swimT>KN.HINT_S){p.hinted=1;say("Tap next to the land, or press ⬆ near it to jump out.",true)}
+  const want=dir*KN.SWIM,ac=KN.ACCEL*dt;
+  p.vx=p.vx<want?Math.min(want,p.vx+ac):Math.max(want,p.vx-ac);
+  p.x=clamp(p.x+p.vx*dt,lo,hi);
+  const atL=!!lp&&p.x<=g.l+KN.SWIM_EDGE,atR=!!rp&&p.x>=g.r-KN.SWIM_EDGE;
+  const push=(atL&&(dir<0||S.assist))||(atR&&(dir>0||S.assist));
+  p.pushT=push?p.pushT+dt:0;
+  if(p.pushT>(S.assist?.25:KN.PUSH_T)){startClimb(S,atL?-1:1);return}
+  const ty=KN.SURF+(reduced()?0:Math.sin(S.t*3)*2);
+  p.y+=(ty-p.y)*Math.min(1,8*dt);p.vy=0;
 }
 function showStation(){
   const S=ST;S.popup=true;S.target=null;S.pet.vx=0;
@@ -101,6 +167,8 @@ function step(dt){
   const want=dir*KN.WALK*(p.air?KN.AIR:1),ac=KN.ACCEL*dt;
   p.vx=p.vx<want?Math.min(want,p.vx+ac):Math.max(want,p.vx-ac);
   if(dir!==0)p.face=dir;
+  if(p.climb||p.swim)stepWater(S,dt,dir);
+  else{
   /* walking help: hop a small gap by itself */
   if(S.assist&&!p.air&&dir!==0){
     const near=S.target==null||Math.abs(S.target-p.x)>KN.HOP_LOOK+6;
@@ -116,8 +184,10 @@ function step(dt){
   }
   if(landed){if(p.air){S.squash=1;if(!reduced())sfx("bubble",330,.08,.03)}p.air=false;p.coyote=KN.COYOTE}
   else{p.air=true;p.coyote=Math.max(0,p.coyote-dt)}
+  if(!landed&&p.vy>0&&p.y>=KN.SURF-4)enterWater(S);
   if(S.buf>0){S.buf-=dt;if(!p.air||p.coyote>0)jump()}
   if(p.y>KN.FALL_Y)respawn();
+  }
   S.squash+=(0-S.squash)*Math.min(1,dt*7);
   p.bob+=dt*Math.abs(p.vx)*.09;
   /* checkpoints, bubbles */
@@ -173,6 +243,7 @@ const SEA={
 function seasonNow(){
   let s="auto";try{s=A().S().settings.advSeason||"auto"}catch(e){}
   if(SEA[s])return s;
+  try{const g=window.GTSeason&&window.GTSeason.season&&window.GTSeason.season();if(SEA[g])return g}catch(e){}
   const m=new Date().getMonth();
   return m>=2&&m<=4?"spring":m>=5&&m<=7?"summer":m>=8&&m<=10?"autumn":"winter";
 }
@@ -320,12 +391,13 @@ function draw(){
   for(let x=Math.floor(S.cam/40)*40;x<S.cam+W/sc+40;x+=40){c.beginPath();c.arc(x,268+(rm?0:Math.sin(t*1.4+x)*1.5),9,Math.PI,0);c.stroke()}
   worldScenery(S,c,P,sea,rm,"water");
   L.plats.forEach(p=>{
-    c.fillStyle=P.soil;rr(c,p.x,p.y,p.w,60,14);c.fill();
+    c.fillStyle=P.soil;rr(c,p.x,p.y,p.w,150,14);c.fill();
     c.fillStyle=P.land;rr(c,p.x-4,p.y-6,p.w+8,16,8);c.fill();
     c.fillStyle=sea==="winter"?"rgba(150,170,210,.25)":"rgba(255,255,255,.25)";rr(c,p.x+8,p.y-4,p.w-16,4,2);c.fill();
     if(sea==="winter"){c.fillStyle="#e6f1fb";for(let x=p.x+10;x<p.x+p.w-6;x+=28){c.beginPath();c.moveTo(x,p.y+9);c.lineTo(x+4,p.y+9);c.lineTo(x+2,p.y+9+6+((x*7)%7));c.closePath();c.fill()}}
   });
   worldScenery(S,c,P,sea,rm,"land");
+  if(S.pet.swim&&!S.pet.climb){const g=gapAt(L,S.pet.x),bo=rm?0:Math.sin(t*5)*3;c.strokeStyle="#fff";c.lineWidth=3;c.lineCap="round";c.lineJoin="round";[[-1,g.l+8],[1,g.r-8]].forEach(([sd,ex])=>{if(!edgePlat(L,g,sd))return;[0,10].forEach(o=>{c.globalAlpha=1-o/22;c.beginPath();c.moveTo(ex-7,KN.WATER-14-o-bo);c.lineTo(ex,KN.WATER-22-o-bo);c.lineTo(ex+7,KN.WATER-14-o-bo);c.stroke()})});c.globalAlpha=1}
   worldScenery(S,c,P,sea,rm,"back");
   L.rings.forEach(r=>{
     const a=r.done?.5:1,rad=22+r.s*16;
@@ -359,6 +431,7 @@ function placePet(){
   el.style.width=px+"px";el.style.height=px+"px";el.style.setProperty("--ps",px+"px");
   el.style.transform="translate3d("+((p.x-S.cam)*sc-px/2).toFixed(1)+"px,"+(p.y*sc-px+bob).toFixed(1)+"px,0)";
   const f=el.firstElementChild;if(f)f.style.transform="scale("+(p.face<0?-sx:sx).toFixed(3)+","+sy.toFixed(3)+")";
+  el.classList.toggle("pf-swimming",!!p.swim);el.style.setProperty("--pw",SEA[S.scn.sea].water);
   el.style.opacity=S.blink>0&&Math.floor(S.t*10)%2?".35":"1";
 }
 
@@ -383,12 +456,12 @@ function open(L,opts){
   v.innerHTML='<div class="pf-root" id="pf-root"><div class="qbar"><button class="qbtn" id="pf-back" type="button" aria-label="Back">←</button><h2 style="margin:0;flex:1">🫧 '+esc(L.title||"Level")+'</h2><button class="ghost" id="pf-skip" type="button">Skip</button></div>'
    +'<div class="pf-chips"><span class="pill" id="pf-count"></span><span class="pill" id="pf-calm"></span></div>'
    +'<div class="pf-stage" id="pf-stage" tabindex="0" aria-label="Adventure level. Tap the ground to walk. Use the jump button to jump."><canvas class="pf-cv" id="pf-cv" aria-hidden="true"></canvas>'
-   +'<div class="pf-pet" id="pf-pet" aria-hidden="true"><div class="pf-flip"><span class="ph-body">'+esc(pet)+'</span></div></div>'
+   +'<div class="pf-pet" id="pf-pet" aria-hidden="true"><div class="pf-flip"><span class="ph-body">'+esc(pet)+'</span></div><span class="pf-water"></span></div>'
    +'<div class="pf-hint" id="pf-hint">Tap to walk · swipe up or press ⬆ to jump</div><div class="pf-msg" id="pf-msg" role="status" aria-live="polite"></div>'
    +'<button class="pf-jump" id="pf-jump" type="button" aria-label="Jump">⬆</button><div class="pf-st" id="pf-st" hidden></div></div></div>';
   const lv=JSON.parse(JSON.stringify(L));
   ST={L:lv,opts,t:0,cam:0,sc:1,vw:360,vh:300,dpr:1,assist:opts.assist!=null?!!opts.assist:band==="s",done:false,popup:false,armed:false,
-      pet:{x:lv.start.x,y:lv.start.y,vx:0,vy:0,air:false,coyote:KN.COYOTE,face:1,bob:0},check:{x:lv.start.x,y:lv.start.y},
+      pet:{x:lv.start.x,y:lv.start.y,vx:0,vy:0,air:false,coyote:KN.COYOTE,face:1,bob:0,swim:0,swimT:0,pushT:0,climb:null,hinted:0},check:{x:lv.start.x,y:lv.start.y},
       target:null,keys:{l:0,r:0},buf:0,squash:0,blink:0,got:0,calm:0,falls:0,ripples:[],pops:[],msg:"",msgT:0,raf:0,last:0};
   const S=ST;
   S.pet.y=lv.start.y;
@@ -447,7 +520,7 @@ function css(){
 ".pf-stage:focus-visible{box-shadow:0 0 0 4px #8b5cf6}.pf-cv{position:absolute;left:0;top:0;width:100%;height:100%;display:block}"+
 ".pf-pet{position:absolute;left:0;top:0;will-change:transform;pointer-events:none;z-index:2}.pf-flip{width:100%;height:100%;transform-origin:50% 100%}"+
 ".pf-pet .ph-body{display:block!important;position:static!important;width:100%!important;height:100%!important;font-size:calc(var(--ps,46px)*.88)!important;line-height:1!important;text-align:center;transform:none!important;animation:none!important}"+
-".pf-pet .pa{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;display:block;overflow:visible}.pf-pet .pa-emo{display:none!important}"+
+".pf-pet .pa{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;display:block;overflow:visible}.pf-pet .pa-emo{display:none!important}.pf-water{position:absolute;left:-8%;right:-8%;bottom:-2%;height:42%;border-radius:45% 45% 10% 10%/70% 70% 10% 10%;background:linear-gradient(rgba(255,255,255,.55),var(--pw,#9ad9e8) 55%);display:none;pointer-events:none}.pf-swimming .pf-water{display:block}"+
 ".pf-jump{position:absolute;right:14px;bottom:14px;width:68px;height:68px;border-radius:50%;border:4px solid #fff;background:#8b5cf6;color:#fff;font-size:1.8rem;z-index:3;box-shadow:0 4px 14px rgba(70,50,120,.35);cursor:pointer}"+
 ".pf-jump:active{transform:scale(.94)}.pf-hint{position:absolute;left:0;right:0;top:10px;text-align:center;font-weight:800;color:#4b3a7a;z-index:3;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.8)}"+
 ".pf-msg{position:absolute;left:12px;right:96px;bottom:18px;z-index:3;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.88);font-weight:800;color:#3b2f55;opacity:0;transition:opacity .25s;pointer-events:none;width:fit-content;max-width:calc(100% - 110px)}"+
@@ -464,11 +537,11 @@ function injectGU(){
   let cur="p";try{cur=a.band()}catch(e){}
   let curS="auto";try{curS=a.S().settings.advSeason||"auto"}catch(e){}
   const B=(window.GT&&window.GT.BANDS)||{s:{label:"Seedlings"},p:{label:"Sprouts"},e:{label:"Explorers"}};
-  anchor.insertAdjacentHTML("beforebegin",'<h3>🧭 Settings: Adventure levels (preview)</h3><div class="card" id="pf-sec"><p>Side-scrolling levels where your pet explores a small world. This is a preview: the levels are not on the map yet. Try a test level to see how it plays.</p><label for="pf-band">Try it as</label><select id="pf-band">'+["s","p","e"].map(k=>'<option value="'+k+'"'+(k===cur?" selected":"")+">"+esc((B[k]||{label:k}).label)+"</option>").join("")+'</select><label for="pf-season" style="display:block;margin-top:8px">Scenery season</label><select id="pf-season">'+["auto","spring","summer","autumn","winter"].map(k=>'<option value="'+k+'"'+(k===curS?" selected":"")+">"+(k==="auto"?"Auto (by the date)":SEA[k].name)+"</option>").join("")+'</select><div class="row" style="margin-top:10px"><button class="big" id="pf-try" type="button">▶ Try the test level</button></div><p class="muted" style="margin-top:8px">Seedlings get walking help and shorter levels. Sprouts and Explorers jump over the gaps themselves. The season changes the trees, flowers, weather and animals.</p></div>');
+  anchor.insertAdjacentHTML("beforebegin",'<h3>🧭 Settings: Adventure levels (preview)</h3><div class="card" id="pf-sec"><p>Side-scrolling levels where your pet explores a small world. This is a preview: the levels are not on the map yet. Try a test level to see how it plays.</p><label for="pf-band">Try it as</label><select id="pf-band">'+["s","p","e"].map(k=>'<option value="'+k+'"'+(k===cur?" selected":"")+">"+esc((B[k]||{label:k}).label)+"</option>").join("")+'</select><label for="pf-season" style="display:block;margin-top:8px">Scenery season</label><select id="pf-season">'+["auto","spring","summer","autumn","winter"].map(k=>'<option value="'+k+'"'+(k===curS?" selected":"")+">"+(k==="auto"?"Auto (follows the app's season)":SEA[k].name)+"</option>").join("")+'</select><div class="row" style="margin-top:10px"><button class="big" id="pf-try" type="button">▶ Try the test level</button></div><p class="muted" style="margin-top:8px">Seedlings get walking help and shorter levels. Sprouts and Explorers jump over the gaps themselves. The season changes the trees, flowers, weather and animals.</p></div>');
   $("#pf-season").onchange=e=>{try{a.S().settings.advSeason=e.target.value==="auto"?"auto":e.target.value;if(a.save)a.save()}catch(err){}};
   $("#pf-try").onclick=()=>{const b=$("#pf-band").value;open(makeLevel(b),{band:b,onStation:()=>{try{a.toast("🏮 This is where the quest will open.")}catch(e){}exitTo(null)}})};
 }
 function start(){const v=$("#view");if(!v)return;new MutationObserver(injectGU).observe(v,{childList:true});injectGU()}
-window.GTPlatformer={open,makeLevel,KN,SC,SEA,close:()=>{teardown();ST=null},_step:step,_draw:draw,_jump:jump,_state:()=>ST,_alive:()=>!!ST&&!ST.done};
+window.GTPlatformer={open,makeLevel,KN,SC,SEA,_gap:gapAt,close:()=>{teardown();ST=null},_step:step,_draw:draw,_jump:jump,_state:()=>ST,_alive:()=>!!ST&&!ST.done};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

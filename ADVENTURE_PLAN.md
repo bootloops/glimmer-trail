@@ -10,7 +10,7 @@ First level: **Bubble Pond**, for the Breathe quest (`breathe`, Heart Cove). If 
 
 ## Rules (the same gentle rules as the rest of the app)
 
-- No timers, no lives, no enemies, no scores that go down. A fall is a soft bounce back to the last checkpoint with a kind line.
+- No timers, no lives, no enemies, no scores that go down. Falling into the pond is a splash, not a restart: the pet swims, and climbs out at the side of the land (see Swimming below).
 - Stars reward effort, never speed. The level gives no stars of its own in the first version; the quest does. Anything we add later is capped per day like the other games.
 - Always a **Skip** button that goes straight to the quest, and a Grown-ups switch (**Off** until we decide to keep it).
 - Everything stays on the device. Nothing is sent anywhere.
@@ -75,6 +75,10 @@ Seasons: spring (blossom trees, flowers, petals, butterflies), summer (full gree
 ## The pet as the other player (a note for later)
 
 The pet will also be the second player in two-player games (Pong, checkers, chess, card games and so on). Ideas to keep in mind: one shared "pet opponent" interface (the game gives the pet the state and the legal moves, the pet returns a move), the pet's skill comes from `difficulty.js` by age group, it loses and wins kindly and may quietly keep games close, it never sees a hand it should not see, it works offline with simple built-in logic, and it reacts in the pet's own personality (`petchar.js`). The pet picture used here (a small sprite over a canvas) should be reusable for that.
+
+## Swimming (step 3b)
+
+If the pet walks or falls off the land, it splashes into the pond and swims. The child swims left and right the same way as walking (tap, or the arrow keys) and gets out in either of two ways: swim into the side of the land and keep pushing for a moment (the pet climbs out), or swim close to the land and press the jump button or swipe up (the pet jumps out, toward the way it is facing). White arrows bob at the sides of the land to show where to get out. Seedlings are helped: the pet heads for the nearest side by itself after about a second and climbs out. If a child does nothing for 20 seconds, a friendly bubble lifts the pet out, so nobody is ever stuck. The pet stays in the gap between two stretches of land, never under the land, and never loses anything.
 
 ## Open questions
 

@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Adventure test pond: falling in the pond is now a swim (climb out at the side, or jump out) instead of a restart; Seedlings are helped; a bubble lifts the pet out after 20 seconds; Auto season follows the app's season
+
 ### Added
 - Adventure test pond: scenery (trees, flowers, clouds, birds, animals that react to the pet), seasons (auto by date, or chosen in Grown-ups, Settings), a signpost, a glow over the lantern station and dotted jump arcs for the younger groups
 
