@@ -9,7 +9,7 @@
 "use strict";
 const A=()=>window.GT_API;
 const $=(s,r=document)=>r.querySelector(s);
-const KN={H:300,PET:46,WALK:120,ACCEL:900,GRAV:1900,JUMP:640,AIR:1.4,COYOTE:.12,BUFFER:.14,SWIPE_PX:36,SWIPE_MS:450,TAP_PX:12,LEAD:50,EASE:6,SQUASH:.18,BREATH_IN:3.5,BREATH_OUT:3.5,BREATHS:2,MSG_S:2.8,FALL_Y:380,NEAR_ST:34,PICK_R:34,EDGE:8,HOP_LOOK:12,HOP_REACH:118,RING_R:26,RING_LEAVE:70,REARM:90,ZONE_R:30,WATER:262,SURF:274,SWIM:90,SWIM_EDGE:16,CLIMB_T:.45,PUSH_T:.45,JUMPOUT_R:70,RESCUE_S:20,AUTO_S:1,HINT_S:6};
+const KN={H:300,PET:46,WALK:120,ACCEL:900,GRAV:1900,JUMP:640,AIR:1.4,COYOTE:.12,BUFFER:.14,SWIPE_PX:36,SWIPE_MS:450,TAP_PX:12,LEAD:50,EASE:6,SQUASH:.18,BREATH_IN:3.5,BREATH_OUT:3.5,BREATHS:2,MSG_S:2.8,FALL_Y:380,NEAR_ST:34,PICK_R:34,EDGE:8,HOP_LOOK:12,HOP_REACH:118,RING_R:26,RING_LEAVE:70,REARM:90,ZONE_R:30,SECRET_R:28,SECRETS:2,GIFT_CAP:2,SPARKLE_STEP:1,SPARKLE_SECRET:2,WATER:262,SURF:274,SWIM:90,SWIM_EDGE:16,CLIMB_T:.45,PUSH_T:.45,JUMPOUT_R:70,RESCUE_S:20,AUTO_S:1,HINT_S:6};
 const DF=(k,b,base,o)=>window.GTDifficulty?window.GTDifficulty.n(k,b,base,o):base;
 const reduced=()=>document.body.classList.contains("reduce")||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -195,11 +195,12 @@ function step(dt){
   L.bubbles.forEach(b=>{
     if(b.got)return;
     if(Math.hypot(p.x-b.x,(p.y-KN.PET*.5)-b.y)<KN.PICK_R){
-      b.got=1;S.got++;S.pops.push({x:b.x,y:b.y,t:0});sfx("bubble",700+(S.got%5)*60,.12,.05);updateChips();
+      b.got=1;S.got++;if(S.quest)S.quest.bub=S.got;S.pops.push({x:b.x,y:b.y,t:0});sfx("bubble",700+(S.got%5)*60,.12,.05);updateChips();
       if(S.got===L.bubbles.length)say("You found every bubble! ✨",true);
     }
   });
   S.pops=S.pops.filter(q=>(q.t+=dt)<.5);
+  S.floats=S.floats.filter(f=>(f.t+=dt)<1.3);
   sceneStep(S,dt);
   /* the calm rings */
   L.rings.forEach(r=>{
@@ -412,7 +413,7 @@ function draw(){
   const lit=S.quest?S.quest.idx===S.quest.n-1:S.popup;
   c.font="34px "+EMF;c.textAlign="center";c.globalAlpha=lit?1:.55;c.fillText("🏮",st.x,st.y-48);c.globalAlpha=1;
   if(lit){const gr=c.createRadialGradient(st.x,st.y-58,4,st.x,st.y-58,60);gr.addColorStop(0,"rgba(255,226,122,.7)");gr.addColorStop(1,"rgba(255,226,122,0)");c.fillStyle=gr;c.beginPath();c.arc(st.x,st.y-58,60,0,Math.PI*2);c.fill()}
-  if(S.quest)drawZones(S,c,t,rm);
+  if(S.quest){drawZones(S,c,t,rm);drawSecrets(S,c,t,rm)}
   L.bubbles.forEach((b,i)=>{
     if(b.got)return;
     const by=b.y+(rm?0:Math.sin(t*2+i)*4),gr=c.createRadialGradient(b.x-5,by-6,2,b.x,by,15);
@@ -420,6 +421,7 @@ function draw(){
     c.fillStyle=gr;c.beginPath();c.arc(b.x,by,15,0,Math.PI*2);c.fill();c.strokeStyle="rgba(255,255,255,.8)";c.lineWidth=1.5;c.stroke();
   });
   S.pops.forEach(q=>{c.globalAlpha=1-q.t/.5;c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.arc(q.x,q.y,15+q.t*50,0,Math.PI*2);c.stroke();c.globalAlpha=1});
+  S.floats.forEach(f=>{if(f.t<0)return;c.globalAlpha=Math.max(0,1-f.t/1.3);c.font="700 15px "+EMF;c.textAlign="center";c.fillStyle="#fff";c.strokeStyle="rgba(80,50,140,.55)";c.lineWidth=3;c.strokeText(f.txt,f.x,f.y-f.t*26);c.fillText(f.txt,f.x,f.y-f.t*26);c.globalAlpha=1});
   S.ripples.forEach(r=>{c.globalAlpha=1-r.t/.7;c.strokeStyle="#fff";c.lineWidth=3;c.beginPath();c.ellipse(r.x,r.y,8+r.t*40,3+r.t*12,0,0,Math.PI*2);c.stroke();c.globalAlpha=1});
   L.rings.forEach(r=>{if(r.phase!==1)return;const rad=18+r.s*34;c.fillStyle="rgba(255,255,255,.28)";c.strokeStyle="rgba(255,255,255,.8)";c.lineWidth=2;c.beginPath();c.arc(r.x,r.y-90,rad,0,Math.PI*2);c.fill();c.stroke()});
   c.setTransform(dpr,0,0,dpr,0,0);
@@ -447,6 +449,7 @@ function sizeUp(){
 let off=[];
 function listen(t,ev,fn,o){t.addEventListener(ev,fn,o);off.push(()=>t.removeEventListener(ev,fn,o))}
 function teardown(){
+  try{if(ST&&ST.quest&&QH.run===ST.quest)QH.run=null}catch(e){}
   if(ST){ST.done=true;cancelAnimationFrame(ST.raf);if(ST.ro)ST.ro.disconnect()}
   off.forEach(f=>{try{f()}catch(e){}});off=[];
 }
@@ -465,7 +468,7 @@ function open(L,opts){
   const lv=JSON.parse(JSON.stringify(L));
   ST={L:lv,opts,t:0,cam:0,sc:1,vw:360,vh:300,dpr:1,assist:opts.assist!=null?!!opts.assist:band==="s",done:false,popup:false,armed:false,
       pet:{x:lv.start.x,y:lv.start.y,vx:0,vy:0,air:false,coyote:KN.COYOTE,face:1,bob:0,swim:0,swimT:0,pushT:0,climb:null,hinted:0},check:{x:lv.start.x,y:lv.start.y},
-      target:null,keys:{l:0,r:0},buf:0,squash:0,blink:0,got:0,calm:0,falls:0,ripples:[],pops:[],msg:"",msgT:0,raf:0,last:0};
+      target:null,keys:{l:0,r:0},buf:0,squash:0,blink:0,got:0,calm:0,falls:0,ripples:[],pops:[],floats:[],msg:"",msgT:0,raf:0,last:0};
   const S=ST;
   S.pet.y=lv.start.y;
   S.scn=buildScene(lv,opts.season&&SEA[opts.season]?opts.season:seasonNow(),(lv.plats.length*131+lv.w+(lv.id||"").length*17)|0);
@@ -541,11 +544,16 @@ function makeQuestLevel(band,n,title){
   for(let k=0;k<n-1;k++){const s=spots[Math.min(spots.length-1,Math.floor((k+.5)*spots.length/Math.max(1,n-1)))];zones.push({x:s.x,y:s.y})}
   zones.push({x:L.station.x,y:L.station.y});
   L.zones=zones;
+  const cand=[];
+  L.plats.forEach(p=>{for(let x=p.x+50;x<=p.x+p.w-50;x+=70){if(!near(x,L.start.x+70,90)&&!near(x,L.station.x,110)&&!zones.some(z=>near(x,z.x,90)))cand.push({x:Math.round(x),y:p.y,found:0})}});
+  L.secrets=[];
+  for(let k=0;k<KN.SECRETS&&cand.length;k++)L.secrets.push(cand[Math.min(cand.length-1,Math.floor((k+1)*cand.length/(KN.SECRETS+1)))]);
   return L;
 }
 function initQuest(S,qo){
   const rec=qo.rec,n=qo.n,zones=S.L.zones.map((z,i)=>{const r=rec.zones[i]||{};return {i,x:z.x,y:z.y,e:i===n-1?"🏮":(r.e||qo.q.emoji),t:r.t||(i===n-1?"The lantern":"Something to find"),st:i===0?1:0}});
-  S.quest={q:qo.q,id:qo.id,Q:qo.Q,H:qo.H,n,zones,idx:0,done:0,armed:true,orig:qo.orig,finished:false};
+  S.quest={q:qo.q,id:qo.id,Q:qo.Q,H:qo.H,n,zones,idx:0,done:0,armed:true,orig:qo.orig,finished:false,sparkles:0,bub:0,found:0,gifts:[],settled:false};
+  QH.run=S.quest;
   updateChips();
 }
 function openQuest(Q,id,H,rec){
@@ -598,10 +606,12 @@ function arrive(i){
   const nm=(function(){try{return A().prof().name}catch(e){return ""}})(),list=CHEER[S.L.band]||CHEER.p;
   say(list[(Z.done-1)%list.length].replace("NAME",nm),true);
   for(let k=0;k<4;k++)S.pops.push({x:prev.x+(k-1.5)*14,y:prev.y-44-(k%2)*10,t:-k*.08});
+  Z.sparkles+=KN.SPARKLE_STEP;S.floats.push({x:prev.x,y:prev.y-60,t:0,txt:"+"+KN.SPARKLE_STEP+" ✨"});
   S.squash=-.6;cue("done");sfx("chirp",780,.2,.05);updateChips();
 }
 function questStep(S,dt){
   const Z=S.quest,p=S.pet,z=Z.zones[Z.idx];
+  if(!S.popup)S.L.secrets.forEach(s=>{if(!s.found&&Math.hypot(p.x-s.x,(p.y-22)-(s.y-22))<KN.SECRET_R)foundSecret(S,s)});
   if(!z||S.popup||Z.finished)return;
   if(!Z.armed){if(Math.abs(p.x-z.x)>KN.REARM)Z.armed=true;return}
   if(Math.abs(p.x-z.x)<KN.ZONE_R&&!p.air&&!p.swim&&!p.climb)openZone(S,z);
@@ -626,12 +636,84 @@ function drawZones(S,c,t,rm){
     }
   });
 }
+function drawSecrets(S,c,t,rm){
+  const big=S.L.band==="s"?1.5:1;
+  S.L.secrets.forEach((s,k)=>{
+    if(s.found)return;
+    const a=rm?.6:.35+.45*Math.max(0,Math.sin(t*2.2+k*1.7)),r=5*big;
+    c.globalAlpha=a;c.fillStyle="#fff";c.beginPath();
+    for(let i=0;i<8;i++){const ang=i*Math.PI/4,rad=i%2?r*.35:r;c.lineTo(s.x+Math.cos(ang)*rad,s.y-22+Math.sin(ang)*rad)}
+    c.closePath();c.fill();c.globalAlpha=1;
+  });
+}
 function installHost(){
+  registerKeeps();
+  const LG=window.GTLog;
+  if(LG&&typeof LG.add==="function"&&!LG.__avq){const o=LG.add;LG.add=function(k,a){const out=o.apply(this,arguments);if(k==="quest_done"){try{onQuestDone(a)}catch(e){}}return out};LG.__avq=1}
   const g=window.GTPet;
   if(g&&typeof g.goQuest==="function"&&!g.goQuest.__av){
     const o=g.goQuest,w=function(a,id,done){QH.armed={id,t:Date.now()};return o.apply(this,arguments)};
     w.__av=1;g.goQuest=w;
   }
+}
+
+/* ---------- sparkles, keepsakes and secret gifts (step 4b) ----------
+   Sparkles: points for finding things in a level (bubbles, one per step, and secret spots). They are cosmetic and are not stars.
+   Keepsake: one souvenir toy per quest, given the first time its adventure is finished (see KEEP).
+   Secret spots: faint twinkles hidden in the level. Each holds a gift picked at random from the prizes the pet does not own yet (the pool in rewards.js), up to KN.GIFT_CAP gifts a day. After that a secret still gives extra sparkles.
+   Nothing is ever taken away and nothing is bought. Stars come only from finishing a quest, as before. */
+const KEEP={breathe:{id:"av_shell",cat:"toy",e:"🐚",n:"Seashell",p:0,b:2,prize:true}};
+let RAND=Math.random;
+const ymd=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function AV(){const d=A().D(),a=d.av=d.av||{};a.sparkles=a.sparkles||0;a.gifts=a.gifts||{};a.keeps=a.keeps||{};return a}
+function registerKeeps(){
+  const g=window.GTPet;if(!g||!g.ITEMS||!g.BY)return;
+  Object.keys(KEEP).forEach(k=>{const i=KEEP[k];if(!g.BY[i.id]){g.ITEMS.push(i);g.BY[i.id]=i}});
+}
+function pickGift(){
+  const R=window.GTRewards,g=window.GTPet;
+  if(!R||!R.POOL||!g||!g.P)return null;
+  try{if(R.register)R.register()}catch(e){}
+  const p=g.P(),pool=R.POOL.filter(i=>!p.owned[i.id]);
+  return pool.length?pool[Math.floor(RAND()*pool.length)]:null;
+}
+function foundSecret(S,s){
+  const Z=S.quest;s.found=1;Z.found++;
+  let it=null;
+  try{const av=AV(),day=ymd();if((av.gifts[day]||0)<KN.GIFT_CAP){it=pickGift();if(it){window.GTPet.P().owned[it.id]=1;av.gifts[day]=(av.gifts[day]||0)+1;A().save()}}}catch(e){it=null}
+  Z.sparkles+=KN.SPARKLE_SECRET;
+  for(let k=0;k<5;k++)S.pops.push({x:s.x+(k-2)*12,y:s.y-24-(k%2)*10,t:-k*.06});
+  S.floats.push({x:s.x,y:s.y-50,t:0,txt:"+"+KN.SPARKLE_SECRET+" ✨"});
+  if(it){
+    Z.gifts.push(it);S.floats.push({x:s.x,y:s.y-76,t:-.3,txt:it.e});
+    const where=(it.cat==="wear"||it.cat==="home")?"Find it in the Pet House closet.":"It is waiting in the Pet House.";
+    say("A secret! You found "+it.e+" "+it.n+"! "+where,true);
+  }else say("A secret spot! Extra sparkles for you. ✨",true);
+  cue("done");sfx("chirp",880,.25,.06);S.squash=-.7;
+}
+function onQuestDone(id){
+  const Z=QH.run;
+  if(!Z||Z.id!==id||Z.settled)return;
+  Z.settled=true;
+  const av=AV(),total=Z.bub+Z.sparkles;
+  av.sparkles+=total;
+  let keep=null;
+  const kp=KEEP[id],g=window.GTPet;
+  if(kp&&g&&g.P){registerKeeps();const p=g.P();if(!p.owned[kp.id]){p.owned[kp.id]=1;av.keeps[id]=ymd();keep=kp}}
+  A().save();
+  QH.reward={id,total,bub:Z.bub,steps:Z.sparkles,found:Z.found,gifts:Z.gifts.slice(),keep};
+}
+function rewardCard(){
+  const R=QH.reward;if(!R)return;
+  const v=$("#view"),h=v&&v.querySelector("h1");
+  if(!h||!/Lantern lit/.test(h.textContent))return;
+  QH.reward=null;
+  const a=A(),e=a.esc||(s=>s);
+  const first=v.querySelector(".card"),mapb=v.querySelector("#mapb");
+  let html='<div class="nudge ok" style="margin:10px 0">✨ '+R.total+' sparkle'+(R.total===1?"":"s")+' from your adventure'+(R.found?" · "+R.found+" secret"+(R.found===1?"":"s")+" found":"")+'</div>';
+  if(R.keep)html+='<div class="tre" style="margin-bottom:8px;text-align:left"><span>'+e(R.keep.e)+'</span><div><b>New keepsake: '+e(R.keep.n)+'</b><br><small class="muted">Play with it in the Pet House.</small></div></div>';
+  R.gifts.forEach(i=>{html+='<div class="tre" style="margin-bottom:8px;text-align:left"><span>'+e(i.e)+'</span><div><b>Secret gift: '+e(i.n)+'</b><br><small class="muted">Found in the adventure.</small></div></div>'});
+  if(first)first.insertAdjacentHTML("afterend",html);else if(mapb)mapb.insertAdjacentHTML("beforebegin",html);
 }
 
 /* ---------- styles ---------- */
@@ -669,7 +751,7 @@ function injectGU(){
   $("#pf-season").onchange=e=>{try{a.S().settings.advSeason=e.target.value==="auto"?"auto":e.target.value;if(a.save)a.save()}catch(err){}};
   $("#pf-try").onclick=()=>{const b=$("#pf-band").value;open(makeLevel(b),{band:b,onStation:()=>{try{a.toast("🏮 This is where the quest will open.")}catch(e){}exitTo(null)}})};
 }
-function start(){const v=$("#view");if(!v)return;new MutationObserver(()=>{injectGU();installHost()}).observe(v,{childList:true});injectGU();installHost();setTimeout(installHost,1500)}
-window.GTPlatformer={open,makeLevel,QREC,KN,SC,SEA,_gap:gapAt,close:()=>{teardown();ST=null},_step:step,_draw:draw,_jump:jump,_state:()=>ST,_alive:()=>!!ST&&!ST.done};
+function start(){const v=$("#view");if(!v)return;new MutationObserver(()=>{injectGU();installHost();rewardCard()}).observe(v,{childList:true});injectGU();installHost();setTimeout(installHost,1500)}
+window.GTPlatformer={open,makeLevel,QREC,KEEP,_rand:v=>{RAND=v||Math.random},KN,SC,SEA,_gap:gapAt,close:()=>{teardown();ST=null},_step:step,_draw:draw,_jump:jump,_state:()=>ST,_alive:()=>!!ST&&!ST.done};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

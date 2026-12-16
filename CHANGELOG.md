@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Adventure style: sparkles, a keepsake for finishing a quest's adventure, and two secret spots in each level that hold a random gift (up to 2 a day)
+
+### Added
 - Adventure style (opt in, one switch per explorer in Grown-ups, Settings): the Breathe quest can be played inside a side-scrolling level, finding each step as a glowing spot. The classic way is unchanged and stays the default
 
 ### Changed

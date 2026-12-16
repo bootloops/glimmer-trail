@@ -90,6 +90,14 @@ For Breathe the five spots are a message in a bottle (the intro page), the still
 
 To add a quest, add its entry to `QREC` in platformer.js (one icon and one name per step, the last being the lantern). The number of spots follows the number of steps the quest has.
 
+## Sparkles, keepsakes and secret gifts (step 4b)
+
+Inside an adventure the explorer collects sparkles. Sparkles are points for finding things (every bubble, one for each step of the quest, and two for each secret spot). They are cosmetic: stars still come only from finishing the quest, exactly as before. The total is shown on the "Lantern lit!" page and a running total is kept in the explorer's saved data (`av.sparkles`).
+
+Keepsake: the first time an explorer finishes a quest's adventure they get one souvenir toy for the Pet House (Breathe gives a Seashell). It is only given once.
+
+Secret spots: two faint twinkles are hidden along the level (a little bigger for Seedlings). Walking through one gives a gift picked at random from the prizes the pet does not own yet (the pool in rewards.js; clothes and decorations go to the closet, toys and food to the Pet House). To keep gifts special there are at most 2 a day. After that a secret still gives extra sparkles. Nothing is ever taken away or bought.
+
 ## Open questions
 
 - Level length (start at about a minute and tune by playing).
