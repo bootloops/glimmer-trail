@@ -199,6 +199,7 @@ function startQuest(id){
   const lv=ADAPT.includes(id)&&SK(id).plays?` (Level ${SK(id).lvl})`:"";
   const intro=()=>{stage(q.intro[band()]+lv,`<div class="center" style="font-size:5rem">${q.emoji}</div><button class="big" id="go">Let's go!</button>`);$("#go").onclick=next};
   Q.steps=[intro,...RUN[id](),reflect];
+  if(window.GTQuestHost&&window.GTQuestHost.take&&window.GTQuestHost.take(Q,id,{next,stage,dots,clearQ,complete}))return;
   Q.steps[0]();
 }
 function reflect(){

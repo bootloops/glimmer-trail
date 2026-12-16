@@ -80,6 +80,16 @@ The pet will also be the second player in two-player games (Pong, checkers, ches
 
 If the pet walks or falls off the land, it splashes into the pond and swims. The child swims left and right the same way as walking (tap, or the arrow keys) and gets out in either of two ways: swim into the side of the land and keep pushing for a moment (the pet climbs out), or swim close to the land and press the jump button or swipe up (the pet jumps out, toward the way it is facing). White arrows bob at the sides of the land to show where to get out. Seedlings are helped: the pet heads for the nearest side by itself after about a second and climbs out. If a child does nothing for 20 seconds, a friendly bubble lifts the pet out, so nobody is ever stuck. The pet stays in the gap between two stretches of land, never under the land, and never loses anything.
 
+## Quests inside the adventure (step 4a)
+
+An explorer with "Adventure style" turned on (Grown-ups, Settings, Adventure levels, one switch per explorer, off for everyone to begin with) plays the Breathe quest inside a level when they tap its island on the map. Quests opened from anywhere else (Lessons paths, Today's trail from a path, the Play tab) always run the classic way, and so does everything for an explorer who has the switch off.
+
+How it works: just before app.js would show a quest's first page it offers the quest's steps to `GTQuestHost.take()` (platformer.js). If an adventure is wanted, the level takes the steps over. Each step is still run by app.js itself, with its own page, its own checks, and the same stars and lantern at the end, so nothing about the learning changes. The level only decides when each step appears: as a glowing spot the pet finds, in order.
+
+For Breathe the five spots are a message in a bottle (the intro page), the still pool (how does your body feel), the breathing bubble (the breaths), the fireflies (how do you feel now) and the lantern (which one feels true, then Finish, then the usual "Lantern lit!" page). When the pet walks into the glowing spot it stops, and the step's page opens in a panel inside the level. A small "Not now" closes the panel without losing anything, and the spot stays lit. "Classic way" (top right) starts the same quest the classic way. After each step the pet cheers with a short line, sparkles pop, and one more lantern is counted at the top. The same cheer lines come in the same order each time (no random rewards).
+
+To add a quest, add its entry to `QREC` in platformer.js (one icon and one name per step, the last being the lantern). The number of spots follows the number of steps the quest has.
+
 ## Open questions
 
 - Level length (start at about a minute and tune by playing).
