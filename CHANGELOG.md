@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Adventure style (opt in, one switch per explorer in Grown-ups, Settings): the Breathe quest can be played inside a side-scrolling level, finding each step as a glowing spot. The classic way is unchanged and stays the default
+
 ### Changed
 - Adventure test pond: falling in the pond is now a swim (climb out at the side, or jump out) instead of a restart; Seedlings are helped; a bubble lifts the pet out after 20 seconds; Auto season follows the app's season
 

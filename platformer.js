@@ -9,7 +9,7 @@
 "use strict";
 const A=()=>window.GT_API;
 const $=(s,r=document)=>r.querySelector(s);
-const KN={H:300,PET:46,WALK:120,ACCEL:900,GRAV:1900,JUMP:640,AIR:1.4,COYOTE:.12,BUFFER:.14,SWIPE_PX:36,SWIPE_MS:450,TAP_PX:12,LEAD:50,EASE:6,SQUASH:.18,BREATH_IN:3.5,BREATH_OUT:3.5,BREATHS:2,MSG_S:2.8,FALL_Y:380,NEAR_ST:34,PICK_R:34,EDGE:8,HOP_LOOK:12,HOP_REACH:118,RING_R:26,RING_LEAVE:70,REARM:90,WATER:262,SURF:274,SWIM:90,SWIM_EDGE:16,CLIMB_T:.45,PUSH_T:.45,JUMPOUT_R:70,RESCUE_S:20,AUTO_S:1,HINT_S:6};
+const KN={H:300,PET:46,WALK:120,ACCEL:900,GRAV:1900,JUMP:640,AIR:1.4,COYOTE:.12,BUFFER:.14,SWIPE_PX:36,SWIPE_MS:450,TAP_PX:12,LEAD:50,EASE:6,SQUASH:.18,BREATH_IN:3.5,BREATH_OUT:3.5,BREATHS:2,MSG_S:2.8,FALL_Y:380,NEAR_ST:34,PICK_R:34,EDGE:8,HOP_LOOK:12,HOP_REACH:118,RING_R:26,RING_LEAVE:70,REARM:90,ZONE_R:30,WATER:262,SURF:274,SWIM:90,SWIM_EDGE:16,CLIMB_T:.45,PUSH_T:.45,JUMPOUT_R:70,RESCUE_S:20,AUTO_S:1,HINT_S:6};
 const DF=(k,b,base,o)=>window.GTDifficulty?window.GTDifficulty.n(k,b,base,o):base;
 const reduced=()=>document.body.classList.contains("reduce")||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -18,8 +18,8 @@ const sfx=(inst,f,len,v)=>{try{if(window.GTAudio&&window.GTAudio.play&&window.GT
 const cue=k=>{try{if(window.GTAudio&&window.GTAudio.cue)window.GTAudio.cue(k)}catch(e){}};
 
 /* ---------- a level, made for the child's age group ---------- */
-function makeLevel(band){
-  const segs=DF("rounds",band,5,{min:3,max:8}),gap=DF("range",band,64,{min:40,max:100}),nb=DF("qty",band,6,{min:4,max:10});
+function makeLevel(band,opts){
+  const segs=opts&&opts.segs?opts.segs:DF("rounds",band,5,{min:3,max:8}),gap=DF("range",band,64,{min:40,max:100}),nb=DF("qty",band,6,{min:4,max:10});
   const Y=[230,200,230,205,230,195,230,210],plats=[],checks=[],rings=[];
   let x=0;
   for(let i=0;i<segs;i++){
@@ -218,7 +218,8 @@ function step(dt){
   /* the lantern station */
   const sd=Math.abs(p.x-L.station.x);
   if(sd>KN.REARM)S.armed=true;
-  if(S.armed&&sd<KN.NEAR_ST&&!p.air&&!S.popup)showStation();
+  if(S.armed&&sd<KN.NEAR_ST&&!p.air&&!S.popup&&!S.quest)showStation();
+  if(S.quest)questStep(S,dt);
   /* the camera */
   const vw=S.vw/S.sc,aim=p.x-vw/2+p.face*KN.LEAD;
   S.cam=reduced()?clamp(aim,0,Math.max(0,L.w-vw)):clamp(S.cam+(aim-S.cam)*Math.min(1,KN.EASE*dt),0,Math.max(0,L.w-vw));
@@ -226,7 +227,7 @@ function step(dt){
 function updateChips(){
   const S=ST;if(!S)return;
   const c=$("#pf-count");if(c)c.textContent="🫧 "+S.got+" of "+S.L.bubbles.length;
-  const m=$("#pf-calm");if(m)m.textContent="🪷 "+S.calm+" of "+S.L.rings.length;
+  const m=$("#pf-calm");if(m)m.textContent=S.quest?"🏮 "+S.quest.done+" of "+S.quest.n:"🪷 "+S.calm+" of "+S.L.rings.length;
 }
 
 /* ---------- drawing ---------- */
@@ -408,8 +409,10 @@ function draw(){
   });
   const st=L.station;
   c.fillStyle="#b9b0cf";rr(c,st.x-18,st.y-34,36,34,6);c.fill();c.fillStyle="#d3cbe6";rr(c,st.x-22,st.y-40,44,10,5);c.fill();
-  c.font="34px "+EMF;c.textAlign="center";c.globalAlpha=S.popup?1:.55;c.fillText("🏮",st.x,st.y-48);c.globalAlpha=1;
-  if(S.popup){const gr=c.createRadialGradient(st.x,st.y-58,4,st.x,st.y-58,60);gr.addColorStop(0,"rgba(255,226,122,.7)");gr.addColorStop(1,"rgba(255,226,122,0)");c.fillStyle=gr;c.beginPath();c.arc(st.x,st.y-58,60,0,Math.PI*2);c.fill()}
+  const lit=S.quest?S.quest.idx===S.quest.n-1:S.popup;
+  c.font="34px "+EMF;c.textAlign="center";c.globalAlpha=lit?1:.55;c.fillText("🏮",st.x,st.y-48);c.globalAlpha=1;
+  if(lit){const gr=c.createRadialGradient(st.x,st.y-58,4,st.x,st.y-58,60);gr.addColorStop(0,"rgba(255,226,122,.7)");gr.addColorStop(1,"rgba(255,226,122,0)");c.fillStyle=gr;c.beginPath();c.arc(st.x,st.y-58,60,0,Math.PI*2);c.fill()}
+  if(S.quest)drawZones(S,c,t,rm);
   L.bubbles.forEach((b,i)=>{
     if(b.got)return;
     const by=b.y+(rm?0:Math.sin(t*2+i)*4),gr=c.createRadialGradient(b.x-5,by-6,2,b.x,by,15);
@@ -453,12 +456,12 @@ function open(L,opts){
   teardown();
   let band=opts.band||"p";const pet=opts.pet||(function(){try{return A().prof().avatar}catch(e){return ""}})()||"🐾";
   css();
-  v.innerHTML='<div class="pf-root" id="pf-root"><div class="qbar"><button class="qbtn" id="pf-back" type="button" aria-label="Back">←</button><h2 style="margin:0;flex:1">🫧 '+esc(L.title||"Level")+'</h2><button class="ghost" id="pf-skip" type="button">Skip</button></div>'
+  v.innerHTML='<div class="pf-root" id="pf-root"><div class="qbar"><button class="qbtn" id="pf-back" type="button" aria-label="Back">←</button><h2 style="margin:0;flex:1">'+(opts.quest?esc(opts.quest.q.emoji):"🫧")+' '+esc(L.title||"Level")+'</h2><button class="ghost" id="pf-skip" type="button">'+(opts.quest?"Classic way":"Skip")+'</button></div>'
    +'<div class="pf-chips"><span class="pill" id="pf-count"></span><span class="pill" id="pf-calm"></span></div>'
    +'<div class="pf-stage" id="pf-stage" tabindex="0" aria-label="Adventure level. Tap the ground to walk. Use the jump button to jump."><canvas class="pf-cv" id="pf-cv" aria-hidden="true"></canvas>'
    +'<div class="pf-pet" id="pf-pet" aria-hidden="true"><div class="pf-flip"><span class="ph-body">'+esc(pet)+'</span></div><span class="pf-water"></span></div>'
    +'<div class="pf-hint" id="pf-hint">Tap to walk · swipe up or press ⬆ to jump</div><div class="pf-msg" id="pf-msg" role="status" aria-live="polite"></div>'
-   +'<button class="pf-jump" id="pf-jump" type="button" aria-label="Jump">⬆</button><div class="pf-st" id="pf-st" hidden></div></div></div>';
+   +'<button class="pf-jump" id="pf-jump" type="button" aria-label="Jump">⬆</button><div class="pf-st" id="pf-st" hidden></div><div class="pf-qp" id="pf-qp" hidden role="region" aria-label="Activity"><div class="bubble" id="bub"></div><div class="qbody" id="qbody"></div><button class="ghost pf-notnow" id="pf-notnow" type="button">Not now</button></div></div></div>';
   const lv=JSON.parse(JSON.stringify(L));
   ST={L:lv,opts,t:0,cam:0,sc:1,vw:360,vh:300,dpr:1,assist:opts.assist!=null?!!opts.assist:band==="s",done:false,popup:false,armed:false,
       pet:{x:lv.start.x,y:lv.start.y,vx:0,vy:0,air:false,coyote:KN.COYOTE,face:1,bob:0,swim:0,swimT:0,pushT:0,climb:null,hinted:0},check:{x:lv.start.x,y:lv.start.y},
@@ -466,15 +469,16 @@ function open(L,opts){
   const S=ST;
   S.pet.y=lv.start.y;
   S.scn=buildScene(lv,opts.season&&SEA[opts.season]?opts.season:seasonNow(),(lv.plats.length*131+lv.w+(lv.id||"").length*17)|0);
+  if(opts.quest)initQuest(S,opts.quest);
   sizeUp();updateChips();
   const stage=$("#pf-stage");
   if(window.ResizeObserver){S.ro=new ResizeObserver(()=>{sizeUp()});S.ro.observe(stage)}
   listen(window,"resize",sizeUp);
-  $("#pf-back").onclick=()=>{teardown();exitTo(opts)};
-  $("#pf-skip").onclick=()=>finishLevel(true);
+  $("#pf-back").onclick=()=>{if(opts.quest&&opts.quest.H)try{opts.quest.H.clearQ()}catch(e){}teardown();exitTo(opts)};
+  $("#pf-skip").onclick=()=>opts.quest?questClassic():finishLevel(true);
   $("#pf-jump").onclick=e=>{e.stopPropagation();jump()};
   let down=null;
-  stage.addEventListener("pointerdown",e=>{if(e.target.closest("button,.pf-st"))return;down={x:e.clientX,y:e.clientY,t:performance.now()};try{stage.setPointerCapture(e.pointerId)}catch(err){}});
+  stage.addEventListener("pointerdown",e=>{if(e.target.closest("button,.pf-st,.pf-qp"))return;down={x:e.clientX,y:e.clientY,t:performance.now()};try{stage.setPointerCapture(e.pointerId)}catch(err){}});
   stage.addEventListener("pointerup",e=>{
     if(!down||S.done)return;const d=down;down=null;
     const dx=e.clientX-d.x,dy=e.clientY-d.y,dt=performance.now()-d.t;
@@ -486,7 +490,7 @@ function open(L,opts){
   });
   stage.addEventListener("pointercancel",()=>{down=null});
   const key=(e,on)=>{
-    if(S.done)return;const k=e.key;let hit=true;
+    if(S.done||(S.popup&&on))return;const k=e.key;let hit=true;
     if(k==="ArrowLeft"||k==="a"||k==="A")S.keys.l=on?1:0;
     else if(k==="ArrowRight"||k==="d"||k==="D")S.keys.r=on?1:0;
     else if((k===" "||k==="ArrowUp"||k==="w"||k==="W")&&on){if(!e.repeat)jump()}
@@ -497,7 +501,7 @@ function open(L,opts){
   listen(window,"keyup",e=>key(e,false));
   const decorate=()=>{try{if(window.GTPetSVG&&typeof window.GTPetSVG.decorate==="function")window.GTPetSVG.decorate()}catch(e){}};
   decorate();
-  say("Tap the ground to walk. Find the lantern!",true);
+  say(opts.quest?"Tap the ground to walk. Look for the glowing spot!":"Tap the ground to walk. Find the lantern!",true);
   if(!opts.noLoop){
     const loop=ts=>{
       if(!ST||ST!==S||S.done)return;
@@ -508,6 +512,126 @@ function open(L,opts){
     S.raf=requestAnimationFrame(loop);
   }else draw();
   return true;
+}
+
+/* ---------- quests inside the adventure (step 4a) ----------
+   The quest's own steps (intro, its activities, the closing question) are found one by one in the level, in order.
+   app.js offers the steps to GTQuestHost.take() just before it would show the first one. If an adventure is not wanted, take() says no and the classic quest runs exactly as before.
+   Each step is run by app.js itself (its own page, its own checks, stars and lantern); the level only decides WHEN a step appears (when the pet enters its glowing spot). */
+const QREC={
+  breathe:{zones:[{e:"📜",t:"A message in a bottle"},{e:"🪞",t:"The still pool"},{e:"🫧",t:"The breathing bubble"},{e:"✨",t:"The fireflies"},{e:"🏮",t:"The lantern"}]}
+};
+const CHEER={
+  s:["Yay! You did it, NAME!","Hooray! Great job!","Wow! So good!","You are glowing!","Wonderful!","Yay!","Hooray!","Wow!"],
+  p:["Nice work, NAME!","That felt good.","Well done!","You are doing great.","Lovely.","Nice!","Great!","Well done, NAME!"],
+  e:["Nice work, NAME.","That felt good.","Well done.","Steady and strong.","Lovely.","Nice.","Great.","Well done, NAME."]
+};
+const QH=window.GTQuestHost=window.GTQuestHost||{armed:null,bypass:null};
+function makeQuestLevel(band,n,title){
+  const segs=Math.max(DF("rounds",band,5,{min:3,max:8}),Math.min(8,Math.ceil((n-1)/2)+2));
+  const L=makeLevel(band,{segs});
+  L.id="quest";L.title=title;L.rings=[];
+  const spots=[],near=(x,a,d)=>Math.abs(x-a)<d;
+  [120,90,70].some(stepX=>{
+    spots.length=0;
+    L.plats.forEach(p=>{for(let x=p.x+80;x<=p.x+p.w-80;x+=stepX){if(!near(x,L.start.x+70,110)&&!near(x,L.station.x,120)&&x>L.start.x+140)spots.push({x:Math.round(x),y:p.y})}});
+    return spots.length>=n-1;
+  });
+  const zones=[];
+  for(let k=0;k<n-1;k++){const s=spots[Math.min(spots.length-1,Math.floor((k+.5)*spots.length/Math.max(1,n-1)))];zones.push({x:s.x,y:s.y})}
+  zones.push({x:L.station.x,y:L.station.y});
+  L.zones=zones;
+  return L;
+}
+function initQuest(S,qo){
+  const rec=qo.rec,n=qo.n,zones=S.L.zones.map((z,i)=>{const r=rec.zones[i]||{};return {i,x:z.x,y:z.y,e:i===n-1?"🏮":(r.e||qo.q.emoji),t:r.t||(i===n-1?"The lantern":"Something to find"),st:i===0?1:0}});
+  S.quest={q:qo.q,id:qo.id,Q:qo.Q,H:qo.H,n,zones,idx:0,done:0,armed:true,orig:qo.orig,finished:false};
+  updateChips();
+}
+function openQuest(Q,id,H,rec){
+  const a=A(),band=a.band(),q=Q.q,n=Q.steps.length;
+  if(n<2||!$("#view"))return false;
+  const L=makeQuestLevel(band,n,q.title),orig=Q.steps.slice();
+  for(let i=1;i<n;i++)Q.steps[i]=(i=>()=>arrive(i))(i);
+  const ok=open(L,{band,assist:band==="s",quest:{q,id,Q,H,rec,n,orig},onExit:()=>a.go("map")});
+  if(!ok){for(let i=0;i<n;i++)Q.steps[i]=orig[i];return false}
+  return true;
+}
+QH.take=function(Q,id,H){
+  try{
+    const arm=QH.armed;QH.armed=null;
+    if(QH.bypass===id){QH.bypass=null;return false}
+    if(!arm||arm.id!==id||Date.now()-arm.t>30000)return false;
+    const a=A(),prof=a.prof();
+    if(!prof||!prof.adv||!QREC[id])return false;
+    return openQuest(Q,id,H,QREC[id]);
+  }catch(e){try{console.error("platformer",e)}catch(e2){}return false}
+};
+function questClassic(){
+  const S=ST;if(!S||!S.quest)return;
+  const id=S.quest.id,H=S.quest.H;
+  try{H.clearQ()}catch(e){}
+  QH.bypass=id;teardown();
+  try{A().go("quest",id)}catch(e){QH.bypass=null}
+}
+function showPanel(S,on){
+  const el=$("#pf-qp");if(el)el.hidden=!on;
+  const j=$("#pf-jump");if(j)j.hidden=!!on;
+  S.keys.l=0;S.keys.r=0;
+}
+function openZone(S,z){
+  const Z=S.quest;
+  S.popup=true;S.target=null;S.pet.vx=0;z.st=1;
+  showPanel(S,true);sfx("bubble",640,.15,.05);
+  const nb=$("#pf-notnow");if(nb)nb.onclick=()=>{try{Z.H.clearQ()}catch(e){}closePanel(S,true)};
+  try{Z.orig[z.i]();const f=$("#pf-qp button");if(f)f.focus({preventScroll:true})}catch(e){try{console.error("platformer",e)}catch(e2){}closePanel(S,true)}
+}
+function closePanel(S,notNow){
+  showPanel(S,false);S.popup=false;
+  if(notNow&&S.quest)S.quest.armed=false;
+}
+function arrive(i){
+  const S=ST;if(!S||!S.quest||S.done)return;
+  const Z=S.quest,prev=Z.zones[Z.idx];
+  prev.st=2;Z.done++;Z.idx=i;Z.zones[i].st=1;Z.armed=true;
+  closePanel(S,false);
+  const nm=(function(){try{return A().prof().name}catch(e){return ""}})(),list=CHEER[S.L.band]||CHEER.p;
+  say(list[(Z.done-1)%list.length].replace("NAME",nm),true);
+  for(let k=0;k<4;k++)S.pops.push({x:prev.x+(k-1.5)*14,y:prev.y-44-(k%2)*10,t:-k*.08});
+  S.squash=-.6;cue("done");sfx("chirp",780,.2,.05);updateChips();
+}
+function questStep(S,dt){
+  const Z=S.quest,p=S.pet,z=Z.zones[Z.idx];
+  if(!z||S.popup||Z.finished)return;
+  if(!Z.armed){if(Math.abs(p.x-z.x)>KN.REARM)Z.armed=true;return}
+  if(Math.abs(p.x-z.x)<KN.ZONE_R&&!p.air&&!p.swim&&!p.climb)openZone(S,z);
+}
+function drawZones(S,c,t,rm){
+  const Z=S.quest,col=Z.q.color||"#5eead4";
+  Z.zones.forEach((z,k)=>{
+    if(k===Z.n-1)return;
+    const bob=rm?0:Math.sin(t*2+k)*4;
+    if(z.st===2){
+      c.fillStyle=col;c.globalAlpha=.85;c.beginPath();c.arc(z.x,z.y-30,11,0,Math.PI*2);c.fill();c.globalAlpha=1;
+      c.strokeStyle="#fff";c.lineWidth=2.6;c.lineCap="round";c.lineJoin="round";c.beginPath();c.moveTo(z.x-5,z.y-30);c.lineTo(z.x-1,z.y-26);c.lineTo(z.x+6,z.y-35);c.stroke();
+    }else if(z.st===1){
+      const pu=rm?0:Math.sin(t*3)*5,gr=c.createRadialGradient(z.x,z.y-40,4,z.x,z.y-40,40+pu);
+      gr.addColorStop(0,"rgba(255,255,255,.85)");gr.addColorStop(.6,col+"88");gr.addColorStop(1,"rgba(255,255,255,0)");
+      c.fillStyle=gr;c.beginPath();c.arc(z.x,z.y-40,40+pu,0,Math.PI*2);c.fill();
+      const bg=c.createLinearGradient(0,0,0,z.y-60);bg.addColorStop(0,"rgba(255,255,255,0)");bg.addColorStop(1,"rgba(255,255,255,.35)");c.fillStyle=bg;c.fillRect(z.x-12,0,24,z.y-60);
+      em(c,z.e,z.x,z.y-30+bob,32,false);
+      c.fillStyle="#fff";c.beginPath();const ay=z.y-84-(rm?0:Math.abs(Math.sin(t*3))*6);c.moveTo(z.x-8,ay);c.lineTo(z.x+8,ay);c.lineTo(z.x,ay+10);c.closePath();c.fill();
+    }else{
+      em(c,z.e,z.x,z.y-30,24,false,.28);
+    }
+  });
+}
+function installHost(){
+  const g=window.GTPet;
+  if(g&&typeof g.goQuest==="function"&&!g.goQuest.__av){
+    const o=g.goQuest,w=function(a,id,done){QH.armed={id,t:Date.now()};return o.apply(this,arguments)};
+    w.__av=1;g.goQuest=w;
+  }
 }
 
 /* ---------- styles ---------- */
@@ -525,6 +649,7 @@ function css(){
 ".pf-jump:active{transform:scale(.94)}.pf-hint{position:absolute;left:0;right:0;top:10px;text-align:center;font-weight:800;color:#4b3a7a;z-index:3;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.8)}"+
 ".pf-msg{position:absolute;left:12px;right:96px;bottom:18px;z-index:3;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.88);font-weight:800;color:#3b2f55;opacity:0;transition:opacity .25s;pointer-events:none;width:fit-content;max-width:calc(100% - 110px)}"+
 ".pf-msg.on{opacity:1}body.reduce .pf-msg{transition:none}"+
+".pf-qp{position:absolute;left:8px;right:8px;bottom:8px;max-height:82%;overflow:auto;z-index:5;background:rgba(255,255,255,.97);border-radius:20px;padding:10px 12px;box-shadow:0 8px 28px rgba(60,40,110,.3)}.pf-qp[hidden]{display:none}.pf-qp .bubble{margin:0 0 8px}.pf-notnow{margin-top:8px;width:100%}"+
 ".pf-st{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:rgba(40,30,70,.35);z-index:4}.pf-st[hidden]{display:none}"+
 ".pf-stc{background:#fff;border-radius:22px;padding:18px 22px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;max-width:280px}.pf-ste{font-size:3rem}.pf-str{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}";
   document.head.appendChild(s);
@@ -536,12 +661,15 @@ function injectGU(){
   const anchor=[...gu.querySelectorAll("h3")].find(h=>/^Settings/.test(h.textContent));if(!anchor)return;
   let cur="p";try{cur=a.band()}catch(e){}
   let curS="auto";try{curS=a.S().settings.advSeason||"auto"}catch(e){}
+  let profs=[];try{profs=a.S().profiles||[]}catch(e){}
+  const advHTML=profs.length?'<h4 style="margin:0 0 4px">Adventure style</h4><p class="muted" style="margin:0 0 6px">Off for everyone until you turn it on. For now it covers the Breathe quest (Heart Cove).</p>'+profs.map(p=>'<div class="switch"><span>'+esc(p.avatar||"")+' '+esc(p.name||"")+'</span><button type="button" class="'+(p.adv?"on":"")+'" data-adv="'+esc(p.id)+'" aria-label="Adventure style for '+esc(p.name||"")+'">'+(p.adv?"On":"Off")+'</button></div>').join(""):"";
   const B=(window.GT&&window.GT.BANDS)||{s:{label:"Seedlings"},p:{label:"Sprouts"},e:{label:"Explorers"}};
-  anchor.insertAdjacentHTML("beforebegin",'<h3>🧭 Settings: Adventure levels (preview)</h3><div class="card" id="pf-sec"><p>Side-scrolling levels where your pet explores a small world. This is a preview: the levels are not on the map yet. Try a test level to see how it plays.</p><label for="pf-band">Try it as</label><select id="pf-band">'+["s","p","e"].map(k=>'<option value="'+k+'"'+(k===cur?" selected":"")+">"+esc((B[k]||{label:k}).label)+"</option>").join("")+'</select><label for="pf-season" style="display:block;margin-top:8px">Scenery season</label><select id="pf-season">'+["auto","spring","summer","autumn","winter"].map(k=>'<option value="'+k+'"'+(k===curS?" selected":"")+">"+(k==="auto"?"Auto (follows the app's season)":SEA[k].name)+"</option>").join("")+'</select><div class="row" style="margin-top:10px"><button class="big" id="pf-try" type="button">▶ Try the test level</button></div><p class="muted" style="margin-top:8px">Seedlings get walking help and shorter levels. Sprouts and Explorers jump over the gaps themselves. The season changes the trees, flowers, weather and animals.</p></div>');
+  anchor.insertAdjacentHTML("beforebegin",'<h3>🧭 Settings: Adventure levels (preview)</h3><div class="card" id="pf-sec">'+advHTML+'<p>Side-scrolling levels where your pet explores a small world. This is a preview. Turn Adventure style on for an explorer above to play the Breathe quest inside a level. Everyone else plays the classic way. You can also try a test level below.</p><label for="pf-band">Try it as</label><select id="pf-band">'+["s","p","e"].map(k=>'<option value="'+k+'"'+(k===cur?" selected":"")+">"+esc((B[k]||{label:k}).label)+"</option>").join("")+'</select><label for="pf-season" style="display:block;margin-top:8px">Scenery season</label><select id="pf-season">'+["auto","spring","summer","autumn","winter"].map(k=>'<option value="'+k+'"'+(k===curS?" selected":"")+">"+(k==="auto"?"Auto (follows the app's season)":SEA[k].name)+"</option>").join("")+'</select><div class="row" style="margin-top:10px"><button class="big" id="pf-try" type="button">▶ Try the test level</button></div><p class="muted" style="margin-top:8px">Seedlings get walking help and shorter levels. Sprouts and Explorers jump over the gaps themselves. The season changes the trees, flowers, weather and animals.</p></div>');
+  document.querySelectorAll("#pf-sec [data-adv]").forEach(b=>b.onclick=()=>{try{const p=a.S().profiles.find(x=>String(x.id)===b.dataset.adv);if(!p)return;p.adv=!p.adv;if(a.save)a.save();b.classList.toggle("on",!!p.adv);b.textContent=p.adv?"On":"Off"}catch(err){}});
   $("#pf-season").onchange=e=>{try{a.S().settings.advSeason=e.target.value==="auto"?"auto":e.target.value;if(a.save)a.save()}catch(err){}};
   $("#pf-try").onclick=()=>{const b=$("#pf-band").value;open(makeLevel(b),{band:b,onStation:()=>{try{a.toast("🏮 This is where the quest will open.")}catch(e){}exitTo(null)}})};
 }
-function start(){const v=$("#view");if(!v)return;new MutationObserver(injectGU).observe(v,{childList:true});injectGU()}
-window.GTPlatformer={open,makeLevel,KN,SC,SEA,_gap:gapAt,close:()=>{teardown();ST=null},_step:step,_draw:draw,_jump:jump,_state:()=>ST,_alive:()=>!!ST&&!ST.done};
+function start(){const v=$("#view");if(!v)return;new MutationObserver(()=>{injectGU();installHost()}).observe(v,{childList:true});injectGU();installHost();setTimeout(installHost,1500)}
+window.GTPlatformer={open,makeLevel,QREC,KN,SC,SEA,_gap:gapAt,close:()=>{teardown();ST=null},_step:step,_draw:draw,_jump:jump,_state:()=>ST,_alive:()=>!!ST&&!ST.done};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
