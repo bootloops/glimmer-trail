@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Adventure levels: a walking stick (bottom-left) so a thumb on each side can walk and jump together; a Controls choice in Grown-ups, Settings; the jump button reacts instantly
+
+### Added
 - Adventure style now covers every quest, with spots made from each quest's steps, a look for Heart Cove, Mind Meadow and Body Hills, and a keepsake for each quest
 
 ### Added

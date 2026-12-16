@@ -9,7 +9,7 @@
 "use strict";
 const A=()=>window.GT_API;
 const $=(s,r=document)=>r.querySelector(s);
-const KN={H:300,PET:46,WALK:120,ACCEL:900,GRAV:1900,JUMP:640,AIR:1.4,COYOTE:.12,BUFFER:.14,SWIPE_PX:36,SWIPE_MS:450,TAP_PX:12,LEAD:50,EASE:6,SQUASH:.18,BREATH_IN:3.5,BREATH_OUT:3.5,BREATHS:2,MSG_S:2.8,FALL_Y:380,NEAR_ST:34,PICK_R:34,EDGE:8,HOP_LOOK:12,HOP_REACH:118,RING_R:26,RING_LEAVE:70,REARM:90,ZONE_R:30,SECRET_R:28,SECRETS:2,GIFT_CAP:2,SPARKLE_STEP:1,SPARKLE_SECRET:2,WATER:262,SURF:274,SWIM:90,SWIM_EDGE:16,CLIMB_T:.45,PUSH_T:.45,JUMPOUT_R:70,RESCUE_S:20,AUTO_S:1,HINT_S:6};
+const KN={H:300,PET:46,WALK:120,ACCEL:900,GRAV:1900,JUMP:640,AIR:1.4,COYOTE:.12,BUFFER:.14,SWIPE_PX:36,SWIPE_MS:450,TAP_PX:12,LEAD:50,EASE:6,SQUASH:.18,BREATH_IN:3.5,BREATH_OUT:3.5,BREATHS:2,MSG_S:2.8,FALL_Y:380,NEAR_ST:34,PICK_R:34,EDGE:8,HOP_LOOK:12,HOP_REACH:118,RING_R:26,RING_LEAVE:70,REARM:90,ZONE_R:30,STICK_R:40,STICK_DEAD:.18,STICK_JUMP:.55,STICK_MIN:.45,SECRET_R:28,SECRETS:2,GIFT_CAP:2,SPARKLE_STEP:1,SPARKLE_SECRET:2,WATER:262,SURF:274,SWIM:90,SWIM_EDGE:16,CLIMB_T:.45,PUSH_T:.45,JUMPOUT_R:70,RESCUE_S:20,AUTO_S:1,HINT_S:6};
 const DF=(k,b,base,o)=>window.GTDifficulty?window.GTDifficulty.n(k,b,base,o):base;
 const reduced=()=>document.body.classList.contains("reduce")||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -17,6 +17,15 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const sfx=(inst,f,len,v)=>{try{if(window.GTAudio&&window.GTAudio.play&&window.GTAudio.isOn())window.GTAudio.play(inst,f,null,len,v)}catch(e){}};
 const cue=k=>{try{if(window.GTAudio&&window.GTAudio.cue)window.GTAudio.cue(k)}catch(e){}};
 
+/* ---------- controls: walking stick, tap and swipe, or both ---------- */
+function ctlMode(band){
+  let m="auto";try{m=A().S().settings.advControls||"auto"}catch(e){}
+  if(m==="auto"){
+    const touch=(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches)||(navigator.maxTouchPoints||0)>0;
+    m=touch?(band==="s"?"both":"stick"):"tap";
+  }
+  return {stick:m==="stick"||m==="both"||m==="all",tap:m==="tap"||m==="both"||m==="all",mode:m};
+}
 /* ---------- a level, made for the child's age group ---------- */
 function makeLevel(band,opts){
   const segs=opts&&opts.segs?opts.segs:DF("rounds",band,5,{min:3,max:8}),gap=DF("range",band,64,{min:40,max:100}),nb=DF("qty",band,6,{min:4,max:10});
@@ -124,7 +133,7 @@ function stepWater(S,dt,dir){
     say("A friendly bubble lifts you out. 🫧",true);startClimb(S,side);return;
   }
   if(!p.hinted&&p.swimT>KN.HINT_S){p.hinted=1;say("Tap next to the land, or press ⬆ near it to jump out.",true)}
-  const want=dir*KN.SWIM,ac=KN.ACCEL*dt;
+  const want=dir*(S.amag||1)*KN.SWIM,ac=KN.ACCEL*dt;
   p.vx=p.vx<want?Math.min(want,p.vx+ac):Math.max(want,p.vx-ac);
   p.x=clamp(p.x+p.vx*dt,lo,hi);
   const atL=!!lp&&p.x<=g.l+KN.SWIM_EDGE,atR=!!rp&&p.x>=g.r-KN.SWIM_EDGE;
@@ -135,7 +144,7 @@ function stepWater(S,dt,dir){
   p.y+=(ty-p.y)*Math.min(1,8*dt);p.vy=0;
 }
 function showStation(){
-  const S=ST;S.popup=true;S.target=null;S.pet.vx=0;
+  const S=ST;S.popup=true;S.target=null;S.pet.vx=0;S.stick.ax=0;
   const el=$("#pf-st");if(!el)return;
   el.hidden=false;
   el.innerHTML='<div class="pf-stc" role="dialog" aria-label="Lantern station"><div class="pf-ste" aria-hidden="true">🏮</div><b>You made it!</b><span>Ready for the next part?</span><div class="pf-str"><button type="button" class="big" id="pf-go">Start</button><button type="button" class="ghost" id="pf-no">Not yet</button></div></div>';
@@ -159,12 +168,14 @@ function step(dt){
   if(S.blink>0)S.blink=Math.max(0,S.blink-dt*1.5);
   S.ripples=S.ripples.filter(r=>(r.t+=dt)<.7);
   /* what the child wants */
-  let dir=0;
+  let dir=0,amag=1;
   if(S.keys.l)dir-=1;if(S.keys.r)dir+=1;
+  if(!dir&&S.stick&&S.stick.on&&S.stick.ax){dir=S.stick.ax<0?-1:1;amag=Math.max(KN.STICK_MIN,Math.abs(S.stick.ax))}
+  S.amag=amag;
   if(S.popup){dir=0;S.target=null}
   else if(dir!==0)S.target=null;
   else if(S.target!=null){const dx=S.target-p.x;if(Math.abs(dx)<5)S.target=null;else dir=Math.sign(dx)}
-  const want=dir*KN.WALK*(p.air?KN.AIR:1),ac=KN.ACCEL*dt;
+  const want=dir*amag*KN.WALK*(p.air?KN.AIR:1),ac=KN.ACCEL*dt;
   p.vx=p.vx<want?Math.min(want,p.vx+ac):Math.max(want,p.vx-ac);
   if(dir!==0)p.face=dir;
   if(p.climb||p.swim)stepWater(S,dt,dir);
@@ -463,16 +474,17 @@ function open(L,opts){
   teardown();
   let band=opts.band||"p";const pet=opts.pet||(function(){try{return A().prof().avatar}catch(e){return ""}})()||"🐾";
   css();
+  const ctl=ctlMode(band);
   v.innerHTML='<div class="pf-root" id="pf-root"><div class="qbar"><button class="qbtn" id="pf-back" type="button" aria-label="Back">←</button><h2 style="margin:0;flex:1">'+(opts.quest?esc(opts.quest.q.emoji):"🫧")+' '+esc(L.title||"Level")+'</h2><button class="ghost" id="pf-skip" type="button">'+(opts.quest?"Classic way":"Skip")+'</button></div>'
    +'<div class="pf-chips"><span class="pill" id="pf-count"></span><span class="pill" id="pf-calm"></span></div>'
    +'<div class="pf-stage" id="pf-stage" tabindex="0" aria-label="Adventure level. Tap the ground to walk. Use the jump button to jump."><canvas class="pf-cv" id="pf-cv" aria-hidden="true"></canvas>'
    +'<div class="pf-pet" id="pf-pet" aria-hidden="true"><div class="pf-flip"><span class="ph-body">'+esc(pet)+'</span></div><span class="pf-water"></span></div>'
-   +'<div class="pf-hint" id="pf-hint">Tap to walk · swipe up or press ⬆ to jump</div><div class="pf-msg" id="pf-msg" role="status" aria-live="polite"></div>'
-   +'<button class="pf-jump" id="pf-jump" type="button" aria-label="Jump">⬆</button><div class="pf-st" id="pf-st" hidden></div><div class="pf-qp" id="pf-qp" hidden role="region" aria-label="Activity"><div class="bubble" id="bub"></div><div class="qbody" id="qbody"></div><button class="ghost pf-notnow" id="pf-notnow" type="button">Not now</button></div></div></div>';
+   +'<div class="pf-hint" id="pf-hint">'+(ctl.stick&&ctl.tap?"Drag the stick or tap to walk · ⬆ jumps":ctl.stick?"Drag the stick to walk · push up or press ⬆ to jump":"Tap to walk · swipe up or press ⬆ to jump")+'</div><div class="pf-msg" id="pf-msg" role="status" aria-live="polite"></div>'
+   +'<div class="pf-stick" id="pf-stick" role="group" aria-label="Walking stick. Drag left or right to walk, push up to jump"'+(ctl.stick?"":" hidden")+'><div class="pf-knob" id="pf-knob"></div></div><button class="pf-jump" id="pf-jump" type="button" aria-label="Jump">⬆</button><div class="pf-st" id="pf-st" hidden></div><div class="pf-qp" id="pf-qp" hidden role="region" aria-label="Activity"><div class="bubble" id="bub"></div><div class="qbody" id="qbody"></div><button class="ghost pf-notnow" id="pf-notnow" type="button">Not now</button></div></div></div>';
   const lv=JSON.parse(JSON.stringify(L));
   ST={L:lv,opts,t:0,cam:0,sc:1,vw:360,vh:300,dpr:1,assist:opts.assist!=null?!!opts.assist:band==="s",done:false,popup:false,armed:false,
       pet:{x:lv.start.x,y:lv.start.y,vx:0,vy:0,air:false,coyote:KN.COYOTE,face:1,bob:0,swim:0,swimT:0,pushT:0,climb:null,hinted:0},check:{x:lv.start.x,y:lv.start.y},
-      target:null,keys:{l:0,r:0},buf:0,squash:0,blink:0,got:0,calm:0,falls:0,ripples:[],pops:[],floats:[],msg:"",msgT:0,raf:0,last:0};
+      stick:{on:ctl.stick,ax:0,pid:null,up:false},ctl,jbT:0,target:null,keys:{l:0,r:0},buf:0,squash:0,blink:0,got:0,calm:0,falls:0,ripples:[],pops:[],floats:[],msg:"",msgT:0,raf:0,last:0};
   const S=ST;
   S.pet.y=lv.start.y;
   S.scn=buildScene(lv,opts.season&&SEA[opts.season]?opts.season:seasonNow(),(lv.plats.length*131+lv.w+(lv.id||"").length*17)|0);
@@ -483,12 +495,29 @@ function open(L,opts){
   listen(window,"resize",sizeUp);
   $("#pf-back").onclick=()=>{if(opts.quest&&opts.quest.H)try{opts.quest.H.clearQ()}catch(e){}teardown();exitTo(opts)};
   $("#pf-skip").onclick=()=>opts.quest?questClassic():finishLevel(true);
-  $("#pf-jump").onclick=e=>{e.stopPropagation();jump()};
+  const jb=$("#pf-jump");
+  jb.onpointerdown=e=>{e.preventDefault();e.stopPropagation();S.jbT=performance.now();jump()};
+  jb.onclick=e=>{e.stopPropagation();if(performance.now()-S.jbT<500)return;jump()};
+  const sk=$("#pf-stick"),kn=$("#pf-knob"),SR=KN.STICK_R;
+  if(sk&&kn){
+    const place=(x,y)=>{kn.style.transform="translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px)"};
+    const move=e=>{
+      const r=sk.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+      const m=Math.hypot(dx,dy);if(m>SR){dx=dx/m*SR;dy=dy/m*SR}
+      place(dx,dy);const ax=dx/SR;S.stick.ax=Math.abs(ax)<KN.STICK_DEAD?0:ax;
+      if(dy<-KN.STICK_JUMP*SR){if(!S.stick.up){S.stick.up=true;jump()}}else if(dy>-.3*SR)S.stick.up=false;
+    };
+    const end=e=>{if(e.pointerId!==S.stick.pid)return;S.stick.pid=null;S.stick.ax=0;S.stick.up=false;place(0,0)};
+    sk.addEventListener("pointerdown",e=>{if(S.done||!S.stick.on||S.stick.pid!=null)return;S.stick.pid=e.pointerId;try{sk.setPointerCapture(e.pointerId)}catch(err){}e.preventDefault();e.stopPropagation();hideHint();move(e)});
+    sk.addEventListener("pointermove",e=>{if(e.pointerId===S.stick.pid){e.preventDefault();move(e)}});
+    sk.addEventListener("pointerup",end);sk.addEventListener("pointercancel",end);sk.addEventListener("lostpointercapture",end);
+  }
   let down=null;
-  stage.addEventListener("pointerdown",e=>{if(e.target.closest("button,.pf-st,.pf-qp"))return;down={x:e.clientX,y:e.clientY,t:performance.now()};try{stage.setPointerCapture(e.pointerId)}catch(err){}});
+  stage.addEventListener("pointerdown",e=>{if(e.target.closest("button,.pf-st,.pf-qp,.pf-stick"))return;down={x:e.clientX,y:e.clientY,t:performance.now()};try{stage.setPointerCapture(e.pointerId)}catch(err){}});
   stage.addEventListener("pointerup",e=>{
     if(!down||S.done)return;const d=down;down=null;
     const dx=e.clientX-d.x,dy=e.clientY-d.y,dt=performance.now()-d.t;
+    if(!S.ctl.tap)return;
     if(dy<-KN.SWIPE_PX&&Math.abs(dy)>Math.abs(dx)&&dt<KN.SWIPE_MS){jump();return}
     if(Math.hypot(dx,dy)<=KN.TAP_PX&&!S.popup){
       const r=stage.getBoundingClientRect(),wx=clamp(S.cam+(e.clientX-r.left)/S.sc,10,S.L.w-10);
@@ -604,7 +633,8 @@ function questClassic(){
 function showPanel(S,on){
   const el=$("#pf-qp");if(el)el.hidden=!on;
   const j=$("#pf-jump");if(j)j.hidden=!!on;
-  S.keys.l=0;S.keys.r=0;
+  const sk=$("#pf-stick");if(sk)sk.hidden=!!on||!S.ctl.stick;
+  S.keys.l=0;S.keys.r=0;S.stick.ax=0;S.stick.up=false;
 }
 function openZone(S,z){
   const Z=S.quest;
@@ -752,7 +782,9 @@ function css(){
 ".pf-pet .pa{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;display:block;overflow:visible}.pf-pet .pa-emo{display:none!important}.pf-water{position:absolute;left:-8%;right:-8%;bottom:-2%;height:42%;border-radius:45% 45% 10% 10%/70% 70% 10% 10%;background:linear-gradient(rgba(255,255,255,.55),var(--pw,#9ad9e8) 55%);display:none;pointer-events:none}.pf-swimming .pf-water{display:block}"+
 ".pf-jump{position:absolute;right:14px;bottom:14px;width:68px;height:68px;border-radius:50%;border:4px solid #fff;background:#8b5cf6;color:#fff;font-size:1.8rem;z-index:3;box-shadow:0 4px 14px rgba(70,50,120,.35);cursor:pointer}"+
 ".pf-jump:active{transform:scale(.94)}.pf-hint{position:absolute;left:0;right:0;top:10px;text-align:center;font-weight:800;color:#4b3a7a;z-index:3;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.8)}"+
-".pf-msg{position:absolute;left:12px;right:96px;bottom:18px;z-index:3;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.88);font-weight:800;color:#3b2f55;opacity:0;transition:opacity .25s;pointer-events:none;width:fit-content;max-width:calc(100% - 110px)}"+
+".pf-msg{position:absolute;left:50%;transform:translateX(-50%);top:42px;z-index:3;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.9);font-weight:800;color:#3b2f55;opacity:0;transition:opacity .25s;pointer-events:none;width:fit-content;max-width:calc(100% - 24px);text-align:center}"+
+".pf-stick{position:absolute;left:14px;bottom:14px;width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.38);border:3px solid rgba(255,255,255,.8);z-index:3;touch-action:none;box-shadow:inset 0 0 14px rgba(120,90,200,.25)}.pf-stick[hidden]{display:none}.pf-stick::before{content:\"◀   ▶\";position:absolute;left:0;right:0;top:50%;margin-top:-9px;text-align:center;font-size:12px;color:rgba(75,58,122,.55);pointer-events:none}.pf-stick::after{content:\"▲\";position:absolute;left:0;right:0;top:3px;text-align:center;font-size:11px;color:rgba(75,58,122,.55);pointer-events:none}"+
+".pf-knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#8b5cf6;border:3px solid #fff;box-shadow:0 3px 10px rgba(70,50,120,.4);pointer-events:none}"+
 ".pf-msg.on{opacity:1}body.reduce .pf-msg{transition:none}"+
 ".pf-qp{position:absolute;left:8px;right:8px;bottom:8px;max-height:82%;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;z-index:5;background:rgba(255,255,255,.97);border-radius:20px;padding:10px 12px;box-shadow:0 8px 28px rgba(60,40,110,.3)}.pf-qp[hidden]{display:none}.pf-qp input,.pf-qp textarea{user-select:text;-webkit-user-select:text}.pf-qp .bubble{margin:0 0 8px}.pf-notnow{margin-top:8px;width:100%}"+
 ".pf-st{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:rgba(40,30,70,.35);z-index:4}.pf-st[hidden]{display:none}"+
@@ -766,15 +798,17 @@ function injectGU(){
   const anchor=[...gu.querySelectorAll("h3")].find(h=>/^Settings/.test(h.textContent));if(!anchor)return;
   let cur="p";try{cur=a.band()}catch(e){}
   let curS="auto";try{curS=a.S().settings.advSeason||"auto"}catch(e){}
+  let curC="auto";try{curC=a.S().settings.advControls||"auto"}catch(e){}
   let profs=[];try{profs=a.S().profiles||[]}catch(e){}
   const advHTML=profs.length?'<h4 style="margin:0 0 4px">Adventure style</h4><p class="muted" style="margin:0 0 6px">Off for everyone until you turn it on. It covers every quest on the map.</p>'+profs.map(p=>'<div class="switch"><span>'+esc(p.avatar||"")+' '+esc(p.name||"")+'</span><button type="button" class="'+(p.adv?"on":"")+'" data-adv="'+esc(p.id)+'" aria-label="Adventure style for '+esc(p.name||"")+'">'+(p.adv?"On":"Off")+'</button></div>').join(""):"";
   const B=(window.GT&&window.GT.BANDS)||{s:{label:"Seedlings"},p:{label:"Sprouts"},e:{label:"Explorers"}};
-  anchor.insertAdjacentHTML("beforebegin",'<h3>🧭 Settings: Adventure levels (preview)</h3><div class="card" id="pf-sec">'+advHTML+'<p>Side-scrolling levels where your pet explores a small world. This is a preview. Turn Adventure style on for an explorer above to play the quests from the map inside a level. Everyone else plays the classic way. You can also try a test level below.</p><label for="pf-band">Try it as</label><select id="pf-band">'+["s","p","e"].map(k=>'<option value="'+k+'"'+(k===cur?" selected":"")+">"+esc((B[k]||{label:k}).label)+"</option>").join("")+'</select><label for="pf-season" style="display:block;margin-top:8px">Scenery season</label><select id="pf-season">'+["auto","spring","summer","autumn","winter"].map(k=>'<option value="'+k+'"'+(k===curS?" selected":"")+">"+(k==="auto"?"Auto (follows the app's season)":SEA[k].name)+"</option>").join("")+'</select><div class="row" style="margin-top:10px"><button class="big" id="pf-try" type="button">▶ Try the test level</button></div><p class="muted" style="margin-top:8px">Seedlings get walking help and shorter levels. Sprouts and Explorers jump over the gaps themselves. The season changes the trees, flowers, weather and animals.</p></div>');
+  anchor.insertAdjacentHTML("beforebegin",'<h3>🧭 Settings: Adventure levels (preview)</h3><div class="card" id="pf-sec">'+advHTML+'<p>Side-scrolling levels where your pet explores a small world. This is a preview. Turn Adventure style on for an explorer above to play the quests from the map inside a level. Everyone else plays the classic way. You can also try a test level below.</p><label for="pf-band">Try it as</label><select id="pf-band">'+["s","p","e"].map(k=>'<option value="'+k+'"'+(k===cur?" selected":"")+">"+esc((B[k]||{label:k}).label)+"</option>").join("")+'</select><label for="pf-season" style="display:block;margin-top:8px">Scenery season</label><select id="pf-season">'+["auto","spring","summer","autumn","winter"].map(k=>'<option value="'+k+'"'+(k===curS?" selected":"")+">"+(k==="auto"?"Auto (follows the app's season)":SEA[k].name)+"</option>").join("")+'</select><label for="pf-ctl" style="display:block;margin-top:8px">Controls</label><select id="pf-ctl">'+[["auto","Automatic (a stick on touch screens)"],["stick","Walking stick and jump button"],["tap","Tap, swipe and jump button"],["all","All of them"]].map(k=>'<option value="'+k[0]+'"'+(k[0]===curC?" selected":"")+">"+k[1]+"</option>").join("")+'</select><div class="row" style="margin-top:10px"><button class="big" id="pf-try" type="button">▶ Try the test level</button></div><p class="muted" style="margin-top:8px">Seedlings get walking help and shorter levels. Sprouts and Explorers jump over the gaps themselves. The season changes the trees, flowers, weather and animals.</p></div>');
   document.querySelectorAll("#pf-sec [data-adv]").forEach(b=>b.onclick=()=>{try{const p=a.S().profiles.find(x=>String(x.id)===b.dataset.adv);if(!p)return;p.adv=!p.adv;if(a.save)a.save();b.classList.toggle("on",!!p.adv);b.textContent=p.adv?"On":"Off"}catch(err){}});
+  $("#pf-ctl").onchange=e=>{try{a.S().settings.advControls=e.target.value;if(a.save)a.save()}catch(err){}};
   $("#pf-season").onchange=e=>{try{a.S().settings.advSeason=e.target.value==="auto"?"auto":e.target.value;if(a.save)a.save()}catch(err){}};
   $("#pf-try").onclick=()=>{const b=$("#pf-band").value;open(makeLevel(b),{band:b,onStation:()=>{try{a.toast("🏮 This is where the quest will open.")}catch(e){}exitTo(null)}})};
 }
 function start(){const v=$("#view");if(!v)return;new MutationObserver(()=>{injectGU();installHost();rewardCard()}).observe(v,{childList:true});injectGU();installHost();setTimeout(installHost,1500)}
-window.GTPlatformer={open,makeLevel,QREC,LOOKS,genRec,KEEP,_rand:v=>{RAND=v||Math.random},KN,SC,SEA,_gap:gapAt,close:()=>{teardown();ST=null},_step:step,_draw:draw,_jump:jump,_state:()=>ST,_alive:()=>!!ST&&!ST.done};
+window.GTPlatformer={open,makeLevel,ctlMode,QREC,LOOKS,genRec,KEEP,_rand:v=>{RAND=v||Math.random},KN,SC,SEA,_gap:gapAt,close:()=>{teardown();ST=null},_step:step,_draw:draw,_jump:jump,_state:()=>ST,_alive:()=>!!ST&&!ST.done};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

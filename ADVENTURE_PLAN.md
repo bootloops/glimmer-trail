@@ -106,6 +106,12 @@ Each region has its own look. Heart Cove is the pond (as before). Mind Meadow is
 
 Every quest gives its own keepsake the first time its adventure is finished (a magnifying glass, a love letter, a little jar, a boomerang, a feather, a shooting star, a compass, crayons, a candle, a looking glass, a basket, a sunflower, hiking boots and a drum, besides the Seashell for Breathe). To keep a quest out of the adventure, add its id to `NOQ` in platformer.js; it will always play the classic way.
 
+## Controls: a walking stick (step 5)
+
+On touch screens there is now a walking stick in the bottom-left corner and the jump button in the bottom-right, so a thumb on each side can walk and jump at the same time without covering the view. Drag the stick left or right to walk (a small push walks slowly, a full push walks at full speed); push it up to jump. In the water the same stick swims and, pushed into the side of the land, climbs out. The jump button also reacts the instant it is touched.
+
+Which controls show can be chosen in Grown-ups, Settings, Adventure levels, "Controls": Automatic (the default), Walking stick and jump button, Tap, swipe and jump button, or All of them. Automatic means the stick on touch screens (stick and tap together for Seedlings, who may prefer tapping), and tap and swipe with the mouse on computers. The keyboard (arrows or A and D, and space) always works. While a step's panel is open the stick and the jump button are hidden. The message line moved to the top of the level so it does not sit under the stick.
+
 ## Open questions
 
 - Level length (start at about a minute and tune by playing).
