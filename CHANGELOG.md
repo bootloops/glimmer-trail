@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- The Inner Garden: a path of fifteen lessons for ages 9 and up with two guides, Lumen and Querel, covering thinking, feelings, curiosity, wonder, gratitude, love, respect, acceptance, ownership, family, creativity and courage. Includes a garden that grows, a private journal (children choose what to share) and conversation starters for grown-ups
+
+### Added
 - Adventure levels: a walking stick (bottom-left) so a thumb on each side can walk and jump together; a Controls choice in Grown-ups, Settings; the jump button reacts instantly
 
 ### Added
