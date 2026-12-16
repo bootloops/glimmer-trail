@@ -98,6 +98,14 @@ Keepsake: the first time an explorer finishes a quest's adventure they get one s
 
 Secret spots: two faint twinkles are hidden along the level (a little bigger for Seedlings). Walking through one gives a gift picked at random from the prizes the pet does not own yet (the pool in rewards.js; clothes and decorations go to the closet, toys and food to the Pet House). To keep gifts special there are at most 2 a day. After that a secret still gives extra sparkles. Nothing is ever taken away or bought.
 
+## Every quest, and a look for each region (step 4c)
+
+With Adventure style on, every quest on the map plays inside a level, not just Breathe. The glowing spots are made from the quest's own steps, so a quest with nine steps has nine spots and one with five has five. The first spot is always a message (the intro page) and the last is always the lantern (the closing question and the "Lantern lit!" page). The spots in between use pictures that fit the region. Breathe keeps its own hand-picked pictures.
+
+Each region has its own look. Heart Cove is the pond (as before). Mind Meadow is a quiet meadow with a lilac stream, owls on the trees, swans, butterflies in the sky, stacks of books and a purple-tinted sky. Body Hills has mountains in the distance, a mint-green stream, eagles and doves, goats, stacked stones and a warm sky. The seasons (spring to winter) still change the trees, weather and animals everywhere.
+
+Every quest gives its own keepsake the first time its adventure is finished (a magnifying glass, a love letter, a little jar, a boomerang, a feather, a shooting star, a compass, crayons, a candle, a looking glass, a basket, a sunflower, hiking boots and a drum, besides the Seashell for Breathe). To keep a quest out of the adventure, add its id to `NOQ` in platformer.js; it will always play the classic way.
+
 ## Open questions
 
 - Level length (start at about a minute and tune by playing).

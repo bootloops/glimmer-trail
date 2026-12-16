@@ -254,7 +254,7 @@ const EMF='system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",san
 function em(c,ch,x,y,size,flip,al){c.save();c.globalAlpha=al==null?1:al;c.translate(x,y);if(flip)c.scale(-1,1);c.font=size+"px "+EMF;c.textAlign="center";c.textBaseline="alphabetic";c.fillText(ch,0,0);c.restore()}
 function blob(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
 function buildScene(L,sea,seed){
-  const r=rng(seed),R=(a,b)=>a+(b-a)*r(),P=SEA[sea],sc={sea,clouds:[],far:[],props:[],pads:[],reeds:[],ducks:[],birds:[],parts:[],crit:[],perch:[],flies:[],fish:{t:3,x:0,y:0,s:0,k:0}};
+  const r=rng(seed),R=(a,b)=>a+(b-a)*r(),P=SEA[sea],sc={sea,lk:L.look||{},clouds:[],far:[],props:[],pads:[],reeds:[],ducks:[],birds:[],parts:[],crit:[],perch:[],flies:[],fish:{t:3,x:0,y:0,s:0,k:0}};
   for(let i=0;i<SC.CLOUDS;i++)sc.clouds.push({x:R(0,1100),y:R(14,90),s:R(.7,1.4),sp:R(4,9)});
   for(let x=0;x<L.w*.45+700;x+=R(55,90))sc.far.push({x,h:R(46,96),k:r()<.35?1:0});
   for(let i=0;i<(sea==="winter"?2:SC.BIRDS);i++)sc.birds.push({x:R(0,1200),y:R(36,110),sp:R(14,24),ph:R(0,6)});
@@ -280,10 +280,11 @@ function buildScene(L,sea,seed){
   for(let x=60;x<L.w;x+=R(90,150))sc.pads.push({x,y:R(266,276),r:R(11,16),f:r()<.5,ph:R(0,6)});
   L.plats.slice(0,-1).forEach((p,i)=>{const n=L.plats[i+1],e=p.x+p.w,g=n.x-e;sc.reeds.push({x:e+R(5,14),h:R(26,40),ph:R(0,6)},{x:n.x-R(5,14),h:R(24,38),ph:R(0,6)});if(i%2===0)sc.ducks.push({x:e+g/2,g,ph:R(0,6)})});
   const fr=sc.pads.filter(p=>p.x>300&&p.x<L.w-300)[1];if(fr)sc.frog={pad:fr,s:0,t:0,ox:0,oy:0};
-  const ce=sea==="autumn"?"🐿️":sea==="winter"?"🐇":"🐇";
+  const ce=(L.look&&L.look.crit)||(sea==="autumn"?"🐿️":"🐇");
   [1,3].forEach(i=>{const p=L.plats[i];if(p&&(sea!=="summer"||i===1)){const x=p.x+p.w*(i===1?.72:.3);if(!avoid(x))sc.crit.push({ch:ce,p,x,y:p.y,s:0,t:0,dir:1})}});
   if(sea==="summer")for(let i=0;i<12;i++)sc.flies.push({x:R(0,L.w),y:R(150,250),ph:R(0,6),k:i%3===0?"🦋":""});
   if(sea==="spring")for(let i=0;i<4;i++)sc.flies.push({x:R(0,L.w),y:R(170,230),ph:R(0,6),k:"🦋"});
+  if(L.look&&L.look.extra){const r2=rng(seed+99);L.plats.forEach((p,i)=>{if(i===0)return;L.look.extra.forEach((k,j)=>{if(r2()<.7){const x=p.x+40+r2()*(p.w-80);if(!avoid(x))sc.props.push(k==="book"?{t:"em",ch:"📚",x,y:p.y,s:20}:{t:"cairn",x,y:p.y,h:10+r2()*8})}})})}
   return sc;
 }
 function sceneStep(S,dt){
@@ -336,29 +337,32 @@ function prop(c,q,sea,time,rm){
   else if(q.t==="grass"){c.strokeStyle=sea==="winter"?"#c9d8ee":sea==="autumn"?"#a9b85a":"#5fb94e";c.lineWidth=1.6;c.lineCap="round";c.beginPath();c.moveTo(q.x-2,q.y);c.lineTo(q.x-3,q.y-q.h);c.moveTo(q.x,q.y);c.lineTo(q.x,q.y-q.h*1.2);c.moveTo(q.x+2,q.y);c.lineTo(q.x+3.5,q.y-q.h*.9);c.stroke()}
   else if(q.t==="rock"){c.fillStyle=sea==="winter"?"#c3cde0":"#b5b0c4";c.beginPath();c.ellipse(q.x,q.y-3,q.w,q.w*.5,0,Math.PI,0);c.closePath();c.fill();if(sea==="winter"){c.fillStyle="#fff";c.beginPath();c.ellipse(q.x,q.y-q.w*.5-2,q.w*.7,2.5,0,0,Math.PI*2);c.fill()}}
   else if(q.t==="em")em(c,q.ch,q.x,q.y,q.s,false);
+  else if(q.t==="cairn"){c.fillStyle="#b5b0c4";[[0,0,9],[0,-7,7],[0,-13,5]].forEach(([dx,dy,r],i)=>{c.beginPath();c.ellipse(q.x+dx,q.y-3+dy*1,r*(1+q.h/40),r*.55,0,0,Math.PI*2);c.fill();c.fillStyle=i?"#cfc9dc":"#a9a3bd"})}
   else if(q.t==="sign"){c.fillStyle="#8b6a54";c.fillRect(q.x-2,q.y-34,4,34);c.fillStyle="#d8b48a";rr(c,q.x-20,q.y-44,40,20,5);c.fill();c.strokeStyle="#8b6a54";c.lineWidth=2;c.stroke();c.fillStyle="#6b4a3a";c.beginPath();c.moveTo(q.x-11,q.y-36);c.lineTo(q.x+5,q.y-36);c.lineTo(q.x+5,q.y-41);c.lineTo(q.x+14,q.y-34);c.lineTo(q.x+5,q.y-27);c.lineTo(q.x+5,q.y-32);c.lineTo(q.x-11,q.y-32);c.closePath();c.fill()}
 }
 function skyAndFar(S,c,W,H,sc,rm,P){
   const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,P.sky[0]);g.addColorStop(.6,P.sky[1]);g.addColorStop(1,P.sky[2]);c.fillStyle=g;c.fillRect(0,0,W,H);
+  if(S.scn.lk.tint){c.fillStyle=S.scn.lk.tint;c.fillRect(0,0,W,H)}
   const sg=c.createRadialGradient(W*.82,46*sc,2,W*.82,46*sc,70*sc);sg.addColorStop(0,P.sun+".9)");sg.addColorStop(1,P.sun+"0)");c.fillStyle=sg;c.beginPath();c.arc(W*.82,46*sc,70*sc,0,Math.PI*2);c.fill();
   const t=rm?0:S.t,n=S.scn;
   n.clouds.forEach(k=>{const span=W+500*sc,sx=(((k.x*sc-S.cam*sc*.12+t*k.sp*sc)%span)+span)%span-200*sc,y=k.y*sc,s=k.s*sc;c.fillStyle=S.scn.sea==="winter"?"rgba(255,255,255,.85)":"rgba(255,255,255,.8)";
     [[0,0,22],[24,-6,18],[-22,-3,16],[44,3,13],[-40,4,12]].forEach(([dx,dy,r])=>{c.beginPath();c.arc(sx+dx*s,y+dy*s,r*s,0,Math.PI*2);c.fill()});c.fillRect(sx-40*s,y+2*s,84*s,14*s)});
   const layer=(f,col,amp,base)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,H);for(let x=0;x<=W+20;x+=20){const wx=x/sc+(rm?0:S.cam*f);c.lineTo(x,(base-Math.sin(wx*.012)*amp-Math.sin(wx*.031)*amp*.4)*sc)}c.lineTo(W,H);c.closePath();c.fill()};
   layer(.25,P.hill[0],34,170);
-  n.far.forEach(f=>{const sx=(f.x-S.cam*.45)*sc;if(sx<-40||sx>W+40)return;c.fillStyle=n.sea==="winter"?"#d5def2":n.sea==="autumn"?"#e0b988":"#bcdcc9";const base=(190+Math.sin((f.x)*.02)*8)*sc,h=f.h*sc*.8;
+  n.far.forEach(f=>{const sx=(f.x-S.cam*.45)*sc;if(sx<-40||sx>W+40)return;
+    if(n.lk.far==="mountains"){const b2=200*sc,h2=f.h*sc*1.5;c.fillStyle=n.sea==="winter"?"#cfd8ee":"#b9c9d9";c.beginPath();c.moveTo(sx,b2-h2);c.lineTo(sx+h2*.55,b2);c.lineTo(sx-h2*.55,b2);c.closePath();c.fill();c.fillStyle="#fff";c.beginPath();c.moveTo(sx,b2-h2);c.lineTo(sx+h2*.14,b2-h2*.78);c.lineTo(sx-h2*.14,b2-h2*.78);c.closePath();c.fill();return}c.fillStyle=n.sea==="winter"?"#d5def2":n.sea==="autumn"?"#e0b988":"#bcdcc9";const base=(190+Math.sin((f.x)*.02)*8)*sc,h=f.h*sc*.8;
     if(f.k){c.beginPath();c.moveTo(sx,base-h);c.lineTo(sx+h*.3,base);c.lineTo(sx-h*.3,base);c.closePath();c.fill()}else{c.beginPath();c.arc(sx,base-h*.55,h*.34,0,Math.PI*2);c.fill();c.fillRect(sx-2*sc,base-h*.3,4*sc,h*.3)}});
   layer(.5,P.hill[1],26,205);
-  n.birds.forEach(b=>{const span=W+260*sc,sx=(((b.x*sc+t*b.sp*sc-S.cam*sc*.2)%span)+span)%span-130*sc,y=(b.y+(rm?0:Math.sin(t*3+b.ph)*5))*sc;em(c,"🐦",sx,y,16*sc,false,.85)});
+  n.birds.forEach(b=>{const span=W+260*sc,sx=(((b.x*sc+t*b.sp*sc-S.cam*sc*.2)%span)+span)%span-130*sc,y=(b.y+(rm?0:Math.sin(t*3+b.ph)*5))*sc;em(c,n.lk.bird||"🐦",sx,y,16*sc,false,.85)});
 }
 function worldScenery(S,c,P,sea,rm,when){
   const n=S.scn,t=rm?0:S.t,L=S.L;
   if(when==="water"){
     n.pads.forEach(p=>{c.fillStyle="#6fbf73";c.beginPath();c.ellipse(p.x,p.y+(rm?0:Math.sin(t*1.2+p.ph)*1),p.r,p.r*.38,0,0,Math.PI*2);c.fill();if(p.f&&sea!=="winter")blob(c,p.x+3,p.y-3,3.2,sea==="autumn"?"#f4c04a":"#ff9ac4")});
     n.reeds.forEach(r=>{const sw=rm?0:Math.sin(t*1.3+r.ph)*3;c.strokeStyle="#6aa65a";c.lineWidth=2.4;c.lineCap="round";c.beginPath();c.moveTo(r.x,288);c.quadraticCurveTo(r.x+sw*.5,288-r.h*.5,r.x+sw,288-r.h);c.stroke();c.fillStyle="#8a5a3c";c.fillRect(r.x+sw-2,288-r.h-8,4,10)});
-    n.ducks.forEach(d=>{const x=d.x+(rm?0:Math.sin(t*.25+d.ph)*d.g*.28),f=Math.cos(t*.25+d.ph)<0;em(c,"🦆",x,276+(rm?0:Math.sin(t*1.6+d.ph)*1.2),20,f)});
-    const f=n.frog;if(f){const px=f.pad.x,py=f.pad.y;if(f.s===0)em(c,"🐸",px,py-1,18,false);else if(f.s===1){const u=Math.min(1,f.t/.8);em(c,"🐸",px+u*26,py-Math.sin(u*Math.PI)*34+u*14,18,false,1-u*.4)}}
-    const fi=n.fish;if(fi.s===1){const u=fi.k/.9,y=fi.y-Math.sin(u*Math.PI)*46;em(c,"🐟",fi.x+u*30,y,16,u>.5);c.globalAlpha=Math.max(0,1-Math.abs(u-.05)*8)*.7+Math.max(0,1-Math.abs(u-.95)*8)*.7;c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.ellipse(fi.x+(u<.5?0:30),267,6+u*8,2.4,0,0,Math.PI*2);c.stroke();c.globalAlpha=1}
+    n.ducks.forEach(d=>{const x=d.x+(rm?0:Math.sin(t*.25+d.ph)*d.g*.28),f=Math.cos(t*.25+d.ph)<0;em(c,n.lk.duck||"🦆",x,276+(rm?0:Math.sin(t*1.6+d.ph)*1.2),20,f)});
+    const f=n.frog;if(f){const px=f.pad.x,py=f.pad.y;if(f.s===0)em(c,n.lk.frog||"🐸",px,py-1,18,false);else if(f.s===1){const u=Math.min(1,f.t/.8);em(c,n.lk.frog||"🐸",px+u*26,py-Math.sin(u*Math.PI)*34+u*14,18,false,1-u*.4)}}
+    const fi=n.fish;if(fi.s===1){const u=fi.k/.9,y=fi.y-Math.sin(u*Math.PI)*46;em(c,n.lk.fish||"🐟",fi.x+u*30,y,16,u>.5);c.globalAlpha=Math.max(0,1-Math.abs(u-.05)*8)*.7+Math.max(0,1-Math.abs(u-.95)*8)*.7;c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.ellipse(fi.x+(u<.5?0:30),267,6+u*8,2.4,0,0,Math.PI*2);c.stroke();c.globalAlpha=1}
     if(sea==="summer")n.flies.filter(q=>!q.k).forEach(q=>{const a=.35+.65*Math.max(0,Math.sin(t*2+q.ph)),x=q.x+(rm?0:Math.sin(t*.6+q.ph)*14),y=q.y+(rm?0:Math.cos(t*.8+q.ph)*8);c.fillStyle="rgba(255,244,150,"+(a*.35)+")";c.beginPath();c.arc(x,y,7,0,Math.PI*2);c.fill();c.fillStyle="rgba(255,250,200,"+a+")";c.beginPath();c.arc(x,y,1.8,0,Math.PI*2);c.fill()});
   }else if(when==="land"){
     const st=L.station;const bg=c.createLinearGradient(0,0,0,st.y-40);bg.addColorStop(0,"rgba(255,226,122,0)");bg.addColorStop(1,"rgba(255,226,122,.30)");c.fillStyle=bg;c.fillRect(st.x-16,0,32,st.y-40);
@@ -366,7 +370,7 @@ function worldScenery(S,c,P,sea,rm,when){
   }else if(when==="back"){
     n.props.forEach(q=>{if(q.t==="tree")tree(c,q,sea,t,rm)});
     n.props.forEach(q=>{if(q.t!=="tree")prop(c,q,sea,t,rm)});
-    n.perch.forEach(q=>{const b=q.bird;if(b.s===0)em(c,"🐦",q.x-q.h*.08,q.y-q.h*.82,15,false);else if(b.s===1){const u=b.t/3;em(c,"🐦",q.x-q.h*.08+u*140,q.y-q.h*.82-u*95,15,false,1-u)}});
+    n.perch.forEach(q=>{const b=q.bird;if(b.s===0)em(c,n.lk.perch||"🐦",q.x-q.h*.08,q.y-q.h*.82,15,false);else if(b.s===1){const u=b.t/3;em(c,n.lk.perch||"🐦",q.x-q.h*.08+u*140,q.y-q.h*.82-u*95,15,false,1-u)}});
     n.crit.forEach(q=>{const hop=q.s===1?Math.sin(Math.min(1,q.t/.6)*Math.PI*3)*Math.abs(Math.sin(Math.min(1,q.t/.6)*Math.PI*3))*9:0;em(c,q.ch,q.x,q.y-Math.abs(hop),20,q.dir>0&&q.s===1||(q.s===0&&false))});
     n.flies.filter(q=>q.k).forEach(q=>{const x=q.x+(rm?0:Math.sin(t*.9+q.ph)*30),y=q.y+(rm?0:Math.cos(t*1.3+q.ph)*14);em(c,q.k,x,y,14,false,.95)});
   }
@@ -388,7 +392,7 @@ function draw(){
   skyAndFar(S,c,W,H,sc,rm,P);
   c.setTransform(dpr*sc,0,0,dpr*sc,-S.cam*dpr*sc,0);
   const t=S.t;
-  c.fillStyle=P.water;c.fillRect(S.cam-10,262,W/sc+20,H/sc-250);
+  c.fillStyle=(n.sea!=="winter"&&n.lk.water)||P.water;c.fillRect(S.cam-10,262,W/sc+20,H/sc-250);
   c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=2;
   for(let x=Math.floor(S.cam/40)*40;x<S.cam+W/sc+40;x+=40){c.beginPath();c.arc(x,268+(rm?0:Math.sin(t*1.4+x)*1.5),9,Math.PI,0);c.stroke()}
   worldScenery(S,c,P,sea,rm,"water");
@@ -436,7 +440,7 @@ function placePet(){
   el.style.width=px+"px";el.style.height=px+"px";el.style.setProperty("--ps",px+"px");
   el.style.transform="translate3d("+((p.x-S.cam)*sc-px/2).toFixed(1)+"px,"+(p.y*sc-px+bob).toFixed(1)+"px,0)";
   const f=el.firstElementChild;if(f)f.style.transform="scale("+(p.face<0?-sx:sx).toFixed(3)+","+sy.toFixed(3)+")";
-  el.classList.toggle("pf-swimming",!!p.swim);el.style.setProperty("--pw",SEA[S.scn.sea].water);
+  el.classList.toggle("pf-swimming",!!p.swim);el.style.setProperty("--pw",(S.scn.sea!=="winter"&&S.scn.lk.water)||SEA[S.scn.sea].water);
   el.style.opacity=S.blink>0&&Math.floor(S.t*10)%2?".35":"1";
 }
 
@@ -530,10 +534,25 @@ const CHEER={
   e:["Nice work, NAME.","That felt good.","Well done.","Steady and strong.","Lovely.","Nice.","Great.","Well done, NAME."]
 };
 const QH=window.GTQuestHost=window.GTQuestHost||{armed:null,bypass:null};
-function makeQuestLevel(band,n,title){
+/* Every quest gets its spots made from its own steps: the first is a message, the last is the lantern, the ones between use the region's pictures.
+   QREC (above) can give a quest its own pictures and names. NOQ lists quests that should always play the classic way. */
+const NOQ=[];
+const ICONS={heart:["🪞","🫧","✨","💞","🫙","🌸"],mind:["🔍","💭","🦉","🌻","🧩","📚"],body:["🪨","🌿","🦘","🥁","⛰️","🍃"]};
+function genRec(q,n){
+  const set=ICONS[q.domain]||ICONS.heart,zones=[];
+  for(let i=0;i<n;i++)zones.push(i===0?{e:"📜",t:"A message"}:i===n-1?{e:"🏮",t:"The lantern"}:{e:set[(i-1)%set.length],t:"Something to find"});
+  return {zones};
+}
+/* The look of each region: heart is the pond (the default), mind is a quiet meadow stream, body is hills and mountains. */
+const LOOKS={
+  heart:{},
+  mind:{perch:"🦉",bird:"🦋",duck:"🦢",fish:"🐠",water:"#a9bdf2",tint:"rgba(190,170,255,.14)",extra:["book"],crit:"🐇"},
+  body:{perch:"🦅",bird:"🕊️",duck:"🦆",fish:"🐟",water:"#8fd8c8",tint:"rgba(255,210,140,.10)",far:"mountains",extra:["cairn"],crit:"🐐"}
+};
+function makeQuestLevel(band,n,title,look){
   const segs=Math.max(DF("rounds",band,5,{min:3,max:8}),Math.min(8,Math.ceil((n-1)/2)+2));
   const L=makeLevel(band,{segs});
-  L.id="quest";L.title=title;L.rings=[];
+  L.id="quest";L.title=title;L.rings=[];L.look=look||{};
   const spots=[],near=(x,a,d)=>Math.abs(x-a)<d;
   [120,90,70].some(stepX=>{
     spots.length=0;
@@ -559,7 +578,7 @@ function initQuest(S,qo){
 function openQuest(Q,id,H,rec){
   const a=A(),band=a.band(),q=Q.q,n=Q.steps.length;
   if(n<2||!$("#view"))return false;
-  const L=makeQuestLevel(band,n,q.title),orig=Q.steps.slice();
+  const L=makeQuestLevel(band,n,q.title,LOOKS[q.domain]),orig=Q.steps.slice();
   for(let i=1;i<n;i++)Q.steps[i]=(i=>()=>arrive(i))(i);
   const ok=open(L,{band,assist:band==="s",quest:{q,id,Q,H,rec,n,orig},onExit:()=>a.go("map")});
   if(!ok){for(let i=0;i<n;i++)Q.steps[i]=orig[i];return false}
@@ -571,8 +590,8 @@ QH.take=function(Q,id,H){
     if(QH.bypass===id){QH.bypass=null;return false}
     if(!arm||arm.id!==id||Date.now()-arm.t>30000)return false;
     const a=A(),prof=a.prof();
-    if(!prof||!prof.adv||!QREC[id])return false;
-    return openQuest(Q,id,H,QREC[id]);
+    if(!prof||!prof.adv||NOQ.indexOf(id)>=0||!Q.q)return false;
+    return openQuest(Q,id,H,QREC[id]||genRec(Q.q,Q.steps.length));
   }catch(e){try{console.error("platformer",e)}catch(e2){}return false}
 };
 function questClassic(){
@@ -662,7 +681,11 @@ function installHost(){
    Keepsake: one souvenir toy per quest, given the first time its adventure is finished (see KEEP).
    Secret spots: faint twinkles hidden in the level. Each holds a gift picked at random from the prizes the pet does not own yet (the pool in rewards.js), up to KN.GIFT_CAP gifts a day. After that a secret still gives extra sparkles.
    Nothing is ever taken away and nothing is bought. Stars come only from finishing a quest, as before. */
-const KEEP={breathe:{id:"av_shell",cat:"toy",e:"🐚",n:"Seashell",p:0,b:2,prize:true}};
+const KEEP={};
+[["breathe","av_shell","🐚","Seashell"],["nameit","av_glass","🔍","Magnifying glass"],["kindheart","av_letter","💌","Love letter"],["thankjar","av_jar","🫙","Little jar"],["tryagain","av_boomerang","🪃","Boomerang"],
+ ["notice","av_feather","🪶","Feather"],["wonder","av_star","🌠","Shooting star"],["askwhy","av_compass","🧭","Compass"],["teach","av_crayons","🖍️","Crayons"],["memory","av_candle","🕯️","Candle"],["focus","av_looking","🔎","Looking glass"],["sortit","av_basket","🧺","Basket"],
+ ["stretch","av_sunflower","🌻","Sunflower"],["moves","av_boots","🥾","Hiking boots"],["beat","av_drum","🥁","Drum"]
+].forEach(k=>{KEEP[k[0]]={id:k[1],cat:"toy",e:k[2],n:k[3],p:0,b:2,prize:true}});
 let RAND=Math.random;
 const ymd=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 function AV(){const d=A().D(),a=d.av=d.av||{};a.sparkles=a.sparkles||0;a.gifts=a.gifts||{};a.keeps=a.keeps||{};return a}
@@ -731,7 +754,7 @@ function css(){
 ".pf-jump:active{transform:scale(.94)}.pf-hint{position:absolute;left:0;right:0;top:10px;text-align:center;font-weight:800;color:#4b3a7a;z-index:3;pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.8)}"+
 ".pf-msg{position:absolute;left:12px;right:96px;bottom:18px;z-index:3;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.88);font-weight:800;color:#3b2f55;opacity:0;transition:opacity .25s;pointer-events:none;width:fit-content;max-width:calc(100% - 110px)}"+
 ".pf-msg.on{opacity:1}body.reduce .pf-msg{transition:none}"+
-".pf-qp{position:absolute;left:8px;right:8px;bottom:8px;max-height:82%;overflow:auto;z-index:5;background:rgba(255,255,255,.97);border-radius:20px;padding:10px 12px;box-shadow:0 8px 28px rgba(60,40,110,.3)}.pf-qp[hidden]{display:none}.pf-qp .bubble{margin:0 0 8px}.pf-notnow{margin-top:8px;width:100%}"+
+".pf-qp{position:absolute;left:8px;right:8px;bottom:8px;max-height:82%;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;z-index:5;background:rgba(255,255,255,.97);border-radius:20px;padding:10px 12px;box-shadow:0 8px 28px rgba(60,40,110,.3)}.pf-qp[hidden]{display:none}.pf-qp input,.pf-qp textarea{user-select:text;-webkit-user-select:text}.pf-qp .bubble{margin:0 0 8px}.pf-notnow{margin-top:8px;width:100%}"+
 ".pf-st{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:rgba(40,30,70,.35);z-index:4}.pf-st[hidden]{display:none}"+
 ".pf-stc{background:#fff;border-radius:22px;padding:18px 22px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;max-width:280px}.pf-ste{font-size:3rem}.pf-str{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}";
   document.head.appendChild(s);
@@ -744,14 +767,14 @@ function injectGU(){
   let cur="p";try{cur=a.band()}catch(e){}
   let curS="auto";try{curS=a.S().settings.advSeason||"auto"}catch(e){}
   let profs=[];try{profs=a.S().profiles||[]}catch(e){}
-  const advHTML=profs.length?'<h4 style="margin:0 0 4px">Adventure style</h4><p class="muted" style="margin:0 0 6px">Off for everyone until you turn it on. For now it covers the Breathe quest (Heart Cove).</p>'+profs.map(p=>'<div class="switch"><span>'+esc(p.avatar||"")+' '+esc(p.name||"")+'</span><button type="button" class="'+(p.adv?"on":"")+'" data-adv="'+esc(p.id)+'" aria-label="Adventure style for '+esc(p.name||"")+'">'+(p.adv?"On":"Off")+'</button></div>').join(""):"";
+  const advHTML=profs.length?'<h4 style="margin:0 0 4px">Adventure style</h4><p class="muted" style="margin:0 0 6px">Off for everyone until you turn it on. It covers every quest on the map.</p>'+profs.map(p=>'<div class="switch"><span>'+esc(p.avatar||"")+' '+esc(p.name||"")+'</span><button type="button" class="'+(p.adv?"on":"")+'" data-adv="'+esc(p.id)+'" aria-label="Adventure style for '+esc(p.name||"")+'">'+(p.adv?"On":"Off")+'</button></div>').join(""):"";
   const B=(window.GT&&window.GT.BANDS)||{s:{label:"Seedlings"},p:{label:"Sprouts"},e:{label:"Explorers"}};
-  anchor.insertAdjacentHTML("beforebegin",'<h3>🧭 Settings: Adventure levels (preview)</h3><div class="card" id="pf-sec">'+advHTML+'<p>Side-scrolling levels where your pet explores a small world. This is a preview. Turn Adventure style on for an explorer above to play the Breathe quest inside a level. Everyone else plays the classic way. You can also try a test level below.</p><label for="pf-band">Try it as</label><select id="pf-band">'+["s","p","e"].map(k=>'<option value="'+k+'"'+(k===cur?" selected":"")+">"+esc((B[k]||{label:k}).label)+"</option>").join("")+'</select><label for="pf-season" style="display:block;margin-top:8px">Scenery season</label><select id="pf-season">'+["auto","spring","summer","autumn","winter"].map(k=>'<option value="'+k+'"'+(k===curS?" selected":"")+">"+(k==="auto"?"Auto (follows the app's season)":SEA[k].name)+"</option>").join("")+'</select><div class="row" style="margin-top:10px"><button class="big" id="pf-try" type="button">▶ Try the test level</button></div><p class="muted" style="margin-top:8px">Seedlings get walking help and shorter levels. Sprouts and Explorers jump over the gaps themselves. The season changes the trees, flowers, weather and animals.</p></div>');
+  anchor.insertAdjacentHTML("beforebegin",'<h3>🧭 Settings: Adventure levels (preview)</h3><div class="card" id="pf-sec">'+advHTML+'<p>Side-scrolling levels where your pet explores a small world. This is a preview. Turn Adventure style on for an explorer above to play the quests from the map inside a level. Everyone else plays the classic way. You can also try a test level below.</p><label for="pf-band">Try it as</label><select id="pf-band">'+["s","p","e"].map(k=>'<option value="'+k+'"'+(k===cur?" selected":"")+">"+esc((B[k]||{label:k}).label)+"</option>").join("")+'</select><label for="pf-season" style="display:block;margin-top:8px">Scenery season</label><select id="pf-season">'+["auto","spring","summer","autumn","winter"].map(k=>'<option value="'+k+'"'+(k===curS?" selected":"")+">"+(k==="auto"?"Auto (follows the app's season)":SEA[k].name)+"</option>").join("")+'</select><div class="row" style="margin-top:10px"><button class="big" id="pf-try" type="button">▶ Try the test level</button></div><p class="muted" style="margin-top:8px">Seedlings get walking help and shorter levels. Sprouts and Explorers jump over the gaps themselves. The season changes the trees, flowers, weather and animals.</p></div>');
   document.querySelectorAll("#pf-sec [data-adv]").forEach(b=>b.onclick=()=>{try{const p=a.S().profiles.find(x=>String(x.id)===b.dataset.adv);if(!p)return;p.adv=!p.adv;if(a.save)a.save();b.classList.toggle("on",!!p.adv);b.textContent=p.adv?"On":"Off"}catch(err){}});
   $("#pf-season").onchange=e=>{try{a.S().settings.advSeason=e.target.value==="auto"?"auto":e.target.value;if(a.save)a.save()}catch(err){}};
   $("#pf-try").onclick=()=>{const b=$("#pf-band").value;open(makeLevel(b),{band:b,onStation:()=>{try{a.toast("🏮 This is where the quest will open.")}catch(e){}exitTo(null)}})};
 }
 function start(){const v=$("#view");if(!v)return;new MutationObserver(()=>{injectGU();installHost();rewardCard()}).observe(v,{childList:true});injectGU();installHost();setTimeout(installHost,1500)}
-window.GTPlatformer={open,makeLevel,QREC,KEEP,_rand:v=>{RAND=v||Math.random},KN,SC,SEA,_gap:gapAt,close:()=>{teardown();ST=null},_step:step,_draw:draw,_jump:jump,_state:()=>ST,_alive:()=>!!ST&&!ST.done};
+window.GTPlatformer={open,makeLevel,QREC,LOOKS,genRec,KEEP,_rand:v=>{RAND=v||Math.random},KN,SC,SEA,_gap:gapAt,close:()=>{teardown();ST=null},_step:step,_draw:draw,_jump:jump,_state:()=>ST,_alive:()=>!!ST&&!ST.done};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
