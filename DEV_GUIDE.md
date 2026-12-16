@@ -107,6 +107,7 @@ GT_API.S().settings.showAllGames=true;GT_API.save()
 | Adventure levels: the pet's cheer lines after each step (by age group, same order every time) | `platformer.js` `CHEER` | 8 lines per group | no |
 | Adventure levels: secret spots per level, how close to find one, gifts allowed a day, sparkles for a finished step and for a secret | `platformer.js` `KN` (`SECRETS`, `SECRET_R`, `GIFT_CAP`, `SPARKLE_STEP`, `SPARKLE_SECRET`) | 2, 28, 2, 1, 2 | `GTPlatformer.KN.GIFT_CAP=5` then reopen the level |
 | Adventure levels: the keepsake each quest gives the first time (one souvenir toy) | `platformer.js` `KEEP` (one entry per quest id) | Breathe: Seashell | `GTPlatformer.KEEP` |
+| Adventure levels: which quests never use the adventure; the pictures used for generated spots in each region; the look of each region (animals, water colour, sky tint, mountains, extra scenery) | `platformer.js` `NOQ`, `ICONS`, `LOOKS` | none excluded; heart, mind and body sets | `GTPlatformer.LOOKS` |
 | Code Lab unlock prize | `codetrail.js` `checkUnlock` | 5 stars | no |
 | Word Detective stars: Word of the Day, per practice word, practice words per day | `worddetective.js` `WD` | 2, 1, 6 | no |
 | Word Detective word length, tries and hints by band and level | `worddetective.js` `LEN`, `TRIES`, `HINTS` | Seedlings 3-4 letters, Sprouts 4-5, Explorers 5-6; 6 or 7 tries; 3, 2, 1 hints | no |

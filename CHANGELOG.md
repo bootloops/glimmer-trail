@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Adventure style now covers every quest, with spots made from each quest's steps, a look for Heart Cove, Mind Meadow and Body Hills, and a keepsake for each quest
+
+### Added
 - Adventure style: sparkles, a keepsake for finishing a quest's adventure, and two secret spots in each level that hold a random gift (up to 2 a day)
 
 ### Added
