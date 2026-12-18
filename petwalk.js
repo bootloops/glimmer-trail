@@ -15,6 +15,41 @@ const PW={IDEAS:{s:3,p:4,e:5},START:340,SPACING:430,TAIL:320,BUBBLE_EVERY:150,SE
 const TODS=[["morning","🌅","Morning"],["afternoon","☀️","Afternoon"],["evening","🌇","Evening"],["night","🌙","Night"]];
 const KIND={q:{e:"❓",l:"A question to wonder about"},t:{e:"👀",l:"Something to notice"},s:{e:"💭",l:"A little what-if"}};
 const I=(tod,k,t,s,f)=>({tod,k,t,s,f});
+const OPT=[
+ ["🌸 Something pretty","🐞 A tiny creature","🍃 A secret path","✨ A surprise"],
+ ["🐦 Birds","💨 Wind","🌳 Leaves","🚗 Far-away sounds","🤫 Quiet"],
+ ["💌 Good morning!","🌈 Have a great day","🎵 A little song","🗺️ Where to go"],
+ ["🌼 A flower","🐛 A bug","🌅 The light","🐦 A bird"],
+ ["🤗 Give a hug","🎁 Share something","💬 Say something kind","🧹 Help out"],
+ ["🎁 Under a leaf","🌳 In a tree","🏠 At home","🧁 In my lunch"],
+ ["🌬️ Cool","☀️ Warm","💧 A bit damp","🧸 Just right"],
+ ["📚 Reading","🎨 Drawing","🏃 Running","🧩 Puzzles","🤝 Being kind"],
+ ["⛰️ A hill","🌳 A tree","☁️ A cloud","🏠 A building"],
+ ["⬅️ It points left","➡️ It points right","📏 It is long","⚫ It is short"],
+ ["🎒 Snacks","🔦 A flashlight","🧸 A friend","🗺️ A map"],
+ ["🍂 A leaf","💧 A puddle","☁️ A cloud","🌱 A plant"],
+ ["🌌 Space","🐋 Animals","🔧 How things work","🎶 Music"],
+ ["🐉 A dragon","🏰 A castle","🐑 A sheep","🚀 A rocket"],
+ ["🐜 An ant","🌿 A seed","💎 A pebble","🕸️ A web"],
+ ["📖 I learned something","💛 I was kind","🔁 I kept trying","🎉 I helped"],
+ ["🍽️ Food","🎮 Playing","👨‍👩‍👧 Family","📚 Learning","🌳 Being outside"],
+ ["🟠 Orange","💗 Pink","💜 Purple","🟡 Gold","🔵 Blue"],
+ ["✨ Goodnight!","💛 Thank you","🌟 See you tomorrow","🎵 A little song"],
+ ["👩 A grown-up","🧒 A friend","🐾 My pet","🧑‍🏫 A teacher"],
+ ["🐦 Birds","🚗 Cars","🗣️ Voices","🌬️ The wind"],
+ ["😄 A laugh","🌈 A rainbow","🤗 A hug","🍦 A treat"],
+ ["😮‍💨 I took a breath","🤗 Someone helped","💪 I kept trying","🗣️ I told someone"],
+ ["🐦 A bird going home","🌼 A closing flower","🌞 The sun","🐝 A bee"],
+ ["🌙 The moon","🦗 Crickets","💨 The wind","🤫 My breathing"],
+ ["🌙 The moon","⭐ A bright star","☁️ Clouds","🛩️ A plane"],
+ ["❓ Why are you shiny?","🐇 Who lives up there?","💤 Are you sleepy?","🌍 Can you see my house?"],
+ ["🤗 Someone's hug","🎈 Something fun","🍰 Something tasty","📚 Something I learned"],
+ ["🫁 My belly moves","💨 Cool air in","🔥 Warm air out","💓 My heart"],
+ ["🏝️ A beach","🚀 Space","🏰 A castle","🌊 Under the sea"],
+ ["🤗 I love you","🙏 Thank you","😊 You make me happy","🌙 Sweet dreams"],
+ ["🛏️ My bed","🧸 A teddy","🤗 A hug","💡 A night light"]
+];
+const OPTLINE=["I like that one.","Ooh, good choice!","Me too, I think!","What a lovely thought.","I never thought of that!"];
 const IDEAS=[
  I("morning","q","What do you hope to find on our walk today?","What do you want to find today?","What is one small thing you hope for today?"),
  I("morning","t","Listen for three different sounds. Which one is farthest away?","What sounds can you hear?","Which sound do you only notice when you stop and listen?"),
@@ -48,7 +83,7 @@ const IDEAS=[
  I("night","s","What if dreams were little adventures? Where would you like to go tonight?","Where would you like to dream?","What makes a dream feel special?"),
  I("night","q","What would you like to say to someone you love before sleep?","Who do you love?","What small thing could you do for them tomorrow?"),
  I("night","t","Notice the dark. It can feel big and cozy at the same time. What helps you feel safe and cozy?","What makes you feel cozy?","Who or what helps you feel safe?")
-].map((x,i)=>Object.assign(x,{id:"w"+i}));
+].map((x,i)=>Object.assign(x,{id:"w"+i,o:(OPT[i]||[]).slice()}));
 const REPLY={
  qtold:["Thank you for telling me. I love hearing your thoughts.","Mmm, that is interesting. I will remember it.","I like how you think!"],
  qwrote:["Saved for later. Your thoughts matter.","I will keep that safe for you.","What a thoughtful note."],
@@ -144,23 +179,47 @@ const next=i=>{const nb=$("#pwk-next");if(!nb)return;nb.onclick=()=>{try{window.
 function ideaStep(i){
   const it=W.ideas[i],band=W.band,text=band==="s"&&it.s?it.s:it.t,kd=KIND[it.k];
   bubbleSet(W.pet+" "+text);speak(text);
-  const chips={q:[["🗣️","I told my pet","qtold"]].concat(band!=="s"?[["✍️","Write it down","qwrite"]]:[]).concat([["🤔","I am still thinking","qthink"]]),
+  const opts=(it.o||[]).slice(0,band==="s"?3:6),multi=it.k==="t"&&opts.length>0;
+  const generic={q:[["🗣️","I told my pet","qtold"]].concat(band!=="s"?[["✍️","Write it down","qwrite"]]:[]).concat([["🤔","I am still thinking","qthink"]]),
     t:[["👀","I noticed!","tyes"],["🤔","It is hard to see","thard"]],
     s:[["💗","Be kind","skind"],["🦁","Be brave","sbrave"],["🔍","Be curious","scurious"]]}[it.k];
-  body('<p class="muted pwk-kind">'+kd.e+" "+esc(kd.l)+'</p><div class="pwk-chips">'+chips.map(c=>'<button type="button" class="chip pwk-chip" data-r="'+c[2]+'">'+c[0]+" "+esc(c[1])+"</button>").join("")+'</div><div id="pwk-reply"></div>');
-  const reply=r=>{
-    const line=pickOf(REPLY[r]);
-    let h='<p class="pwk-pet">'+esc(W.pet+" "+line)+"</p>";
-    if(band==="e"&&it.f)h+='<p class="pwk-deeper">🕯️ Go deeper: '+esc(it.f)+"</p>";
-    h+='<div class="row"><button class="big" id="pwk-next" type="button">Keep walking ▶</button></div>';
-    $("#pwk-reply").innerHTML=h;speak(line);$$(".pwk-chip").forEach(b=>b.disabled=true);next(i);
+  const side=it.k==="t"?[["🤔","Hard to see","thard"],["🗣️","Tell my pet","qtold"]]:[["🗣️","Tell my pet","qtold"]].concat(band!=="s"?[["✍️","Write my own","qwrite"]]:[]).concat([["🤔","Still thinking","qthink"]]);
+  const btn=(c,cls)=>'<button type="button" class="'+cls+' pwk-chip" data-r="'+c[2]+'">'+c[0]+" "+esc(c[1])+"</button>";
+  let h='<p class="muted pwk-kind">'+kd.e+" "+esc(kd.l)+(multi?" · pick all you like":"")+"</p>";
+  if(opts.length)h+='<div class="pwk-opts'+(band==="s"?" big":"")+'">'+opts.map((o,j)=>'<button type="button" class="chip pwk-opt" data-j="'+j+'">'+esc(o)+"</button>").join("")+'</div><div class="pwk-side">'+side.map(c=>btn(c,"ghost")).join("")+"</div>";
+  else h+='<div class="pwk-chips">'+generic.map(c=>btn(c,"chip")).join("")+"</div>";
+  body(h+'<div id="pwk-reply"></div>');
+  const mark=()=>{if(W.seenMark!==i){W.seenMark=i;const w=WK();w.seen.push(it.id);if(w.seen.length>PW.SEEN_KEEP)w.seen=w.seen.slice(-PW.SEEN_KEEP);save()}};
+  const reply=(r,custom,keep)=>{
+    const line=custom||pickOf(REPLY[r]);
+    let x='<p class="pwk-pet">'+esc(W.pet+" "+line)+"</p>";
+    if(band==="e"&&it.f)x+='<p class="pwk-deeper">🕯️ Go deeper: '+esc(it.f)+"</p>";
+    x+='<div class="row"><button class="big" id="pwk-next" type="button">Keep walking ▶</button></div>';
+    $("#pwk-reply").innerHTML=x;
+    if(!keep)speak(line);
+    if(!keep)$$(".pwk-chip").forEach(b=>b.disabled=true);
+    if(!keep&&!multi)$$(".pwk-opt").forEach(b=>b.disabled=true);
+    if(!keep&&!multi)$$(".pwk-opts,.pwk-side,.pwk-chips,.pwk-kind").forEach(e=>{e.style.display="none"});
+    if(multi){$$(".pwk-side,.pwk-kind").forEach(e=>{e.style.display="none"});$$(".pwk-opts").forEach(e=>e.classList.add("compact"))}
+    next(i);mark();
     const nb=$("#pwk-next");if(nb)try{nb.focus({preventScroll:true})}catch(e){}
-    if(W.seenMark!==i){W.seenMark=i;const w=WK();w.seen.push(it.id);if(w.seen.length>PW.SEEN_KEEP)w.seen=w.seen.slice(-PW.SEEN_KEEP);save()}
   };
+  $$(".pwk-opt").forEach(b=>b.onclick=()=>{
+    if(multi){
+      b.classList.toggle("on");
+      const sel=$$(".pwk-opt.on").map(x=>x.textContent.trim());
+      if(!sel.length){$("#pwk-reply").innerHTML="";return}
+      reply("tyes","You noticed "+(sel.length===1?sel[0]:sel.length+" things")+". Good eyes!",true);
+      return;
+    }
+    $$(".pwk-opt").forEach(x=>{x.classList.toggle("on",x===b)});
+    reply(it.k==="t"?"tyes":"qtold",b.textContent.trim()+". "+pickOf(OPTLINE));
+  });
   $$(".pwk-chip").forEach(b=>b.onclick=()=>{
     const r=b.dataset.r;
     if(r!=="qwrite"){reply(r);return}
-    $$(".pwk-chip").forEach(x=>x.disabled=true);
+    $$(".pwk-chip,.pwk-opt").forEach(x=>x.disabled=true);
+    $$(".pwk-opts,.pwk-side,.pwk-chips").forEach(e=>{e.style.display="none"});
     $("#pwk-reply").innerHTML='<label class="sr-only" for="pwk-ta">Your note</label><textarea id="pwk-ta" class="ig-ta" maxlength="'+PW.MAXNOTE+'" rows="3" placeholder="Write a little here."></textarea><label class="ig-share"><input type="checkbox" id="pwk-share"> Share this with my grown-up</label><p class="muted" style="font-size:.85rem">Your journal stays on this device. Only notes you choose to share can be seen by a grown-up.</p><div class="row"><button class="big" id="pwk-save" type="button" disabled>Save to my journal 🌱</button><button class="ghost" id="pwk-skipw" type="button">Skip</button></div>';
     const ta=$("#pwk-ta"),sv=$("#pwk-save");
     ta.oninput=()=>{sv.disabled=ta.value.trim().length<3};
@@ -248,7 +307,9 @@ function css(){
 ".pwk-ff{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff9a8;box-shadow:0 0 10px 3px rgba(255,245,150,.85);animation:pwFf 5s ease-in-out infinite}.pwk-ff.gold{background:#ffd27a;box-shadow:0 0 10px 3px rgba(255,190,90,.8)}"+
 "@keyframes pwTw{0%,100%{opacity:.25}50%{opacity:1}}@keyframes pwFf{0%,100%{transform:translate(0,0);opacity:.3}50%{transform:translate(14px,-18px);opacity:1}}"+
 "body.reduce .pwk-star,body.reduce .pwk-ff{animation:none;opacity:.8}"+
-".pwk-chips{display:flex;flex-direction:column;gap:8px;margin:8px 0}.pwk-chip,.pwk-fav{text-align:left}.pwk-chip:disabled,.pwk-fav:disabled{opacity:.55}.pwk-kind{margin:0}.pwk-pet{background:#fef3c7;border-radius:12px;padding:8px 12px;font-weight:700}.pwk-deeper{background:#ede9fe;border-radius:12px;padding:8px 12px;font-weight:600}.pwk-end p{margin:6px 0}";
+".pwk-chips{display:flex;flex-direction:column;gap:8px;margin:8px 0}.pwk-chip,.pwk-fav{text-align:left}.pwk-chip:disabled,.pwk-fav:disabled{opacity:.55}.pwk-kind{margin:0}.pwk-pet{background:#fef3c7;border-radius:12px;padding:8px 12px;font-weight:700}.pwk-deeper{background:#ede9fe;border-radius:12px;padding:8px 12px;font-weight:600}.pwk-end p{margin:6px 0}"+
+".pwk-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.pwk-opt{min-height:54px;text-align:left;justify-content:flex-start;font-weight:800}.pwk-opt.on{background:#fde68a;border-color:#f59e0b}.pwk-opts.big{grid-template-columns:1fr}.pwk-opts.big .pwk-opt{min-height:64px;font-size:1.1rem}"+
+".pwk-opts.compact .pwk-opt{min-height:44px;padding-top:4px;padding-bottom:4px}.pwk-side{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.pwk-side .pwk-chip{flex:1 1 auto;min-height:42px;font-size:.9rem}";
   document.head.appendChild(s);
 }
 function boot(){
