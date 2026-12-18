@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Adventure and walk scenery: birds, ducks and the jumping fish now face the way they move, and the far mountains have a lit side, a shaded side and a snow cap so they clearly point up
+
 ### Changed
 - Lanterns now pay the same stars each (2, or 3 in Today's Trail) with bonus stars at 1, 3, 6, 10 and 15 lanterns a day, instead of paying less after 6. Each milestone, the Firefly Festival and the Grand Glow has a short animated scene. The Today's Trail card, the stars pop-up and the Lantern lit page show the milestones
 

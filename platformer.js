@@ -361,19 +361,24 @@ function skyAndFar(S,c,W,H,sc,rm,P){
   const layer=(f,col,amp,base)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,H);for(let x=0;x<=W+20;x+=20){const wx=x/sc+(rm?0:S.cam*f);c.lineTo(x,(base-Math.sin(wx*.012)*amp-Math.sin(wx*.031)*amp*.4)*sc)}c.lineTo(W,H);c.closePath();c.fill()};
   layer(.25,P.hill[0],34,170);
   n.far.forEach(f=>{const sx=(f.x-S.cam*.45)*sc;if(sx<-40||sx>W+40)return;
-    if(n.lk.far==="mountains"){const b2=200*sc,h2=f.h*sc*1.5;c.fillStyle=n.sea==="winter"?"#cfd8ee":"#b9c9d9";c.beginPath();c.moveTo(sx,b2-h2);c.lineTo(sx+h2*.55,b2);c.lineTo(sx-h2*.55,b2);c.closePath();c.fill();c.fillStyle="#fff";c.beginPath();c.moveTo(sx,b2-h2);c.lineTo(sx+h2*.14,b2-h2*.78);c.lineTo(sx-h2*.14,b2-h2*.78);c.closePath();c.fill();return}c.fillStyle=n.sea==="winter"?"#d5def2":n.sea==="autumn"?"#e0b988":"#bcdcc9";const base=(190+Math.sin((f.x)*.02)*8)*sc,h=f.h*sc*.8;
+    if(n.lk.far==="mountains"){
+      /* each mountain has a lit left side, a shaded right side and a snow cap with a jagged edge, so it reads as a mountain even when they overlap */
+      const b2=200*sc,h2=f.h*sc*(f.k?1.15:1.5),w2=h2*.55,win=n.sea==="winter",ch=h2*.26,cw=w2*.26;
+      c.fillStyle=win?"#c6d2ee":"#aebfd6";c.beginPath();c.moveTo(sx,b2-h2);c.lineTo(sx+w2,b2);c.lineTo(sx-w2,b2);c.closePath();c.fill();
+      c.fillStyle=win?"#a9b9dc":"#8ea4c2";c.beginPath();c.moveTo(sx,b2-h2);c.lineTo(sx+w2,b2);c.lineTo(sx+w2*.1,b2);c.lineTo(sx-w2*.05,b2-h2*.45);c.closePath();c.fill();
+      c.fillStyle="#fff";c.beginPath();c.moveTo(sx,b2-h2);c.lineTo(sx+cw,b2-h2+ch);c.lineTo(sx+cw*.45,b2-h2+ch*.78);c.lineTo(sx,b2-h2+ch*1.05);c.lineTo(sx-cw*.5,b2-h2+ch*.78);c.lineTo(sx-cw,b2-h2+ch);c.closePath();c.fill();return}c.fillStyle=n.sea==="winter"?"#d5def2":n.sea==="autumn"?"#e0b988":"#bcdcc9";const base=(190+Math.sin((f.x)*.02)*8)*sc,h=f.h*sc*.8;
     if(f.k){c.beginPath();c.moveTo(sx,base-h);c.lineTo(sx+h*.3,base);c.lineTo(sx-h*.3,base);c.closePath();c.fill()}else{c.beginPath();c.arc(sx,base-h*.55,h*.34,0,Math.PI*2);c.fill();c.fillRect(sx-2*sc,base-h*.3,4*sc,h*.3)}});
   layer(.5,P.hill[1],26,205);
-  n.birds.forEach(b=>{const span=W+260*sc,sx=(((b.x*sc+t*b.sp*sc-S.cam*sc*.2)%span)+span)%span-130*sc,y=(b.y+(rm?0:Math.sin(t*3+b.ph)*5))*sc;em(c,n.lk.bird||"🐦",sx,y,16*sc,false,.85)});
+  n.birds.forEach(b=>{const span=W+260*sc,sx=(((b.x*sc+t*b.sp*sc-S.cam*sc*.2)%span)+span)%span-130*sc,y=(b.y+(rm?0:Math.sin(t*3+b.ph)*5))*sc;em(c,n.lk.bird||"🐦",sx,y,16*sc,true,.85)});
 }
 function worldScenery(S,c,P,sea,rm,when){
   const n=S.scn,t=rm?0:S.t,L=S.L;
   if(when==="water"){
     n.pads.forEach(p=>{c.fillStyle="#6fbf73";c.beginPath();c.ellipse(p.x,p.y+(rm?0:Math.sin(t*1.2+p.ph)*1),p.r,p.r*.38,0,0,Math.PI*2);c.fill();if(p.f&&sea!=="winter")blob(c,p.x+3,p.y-3,3.2,sea==="autumn"?"#f4c04a":"#ff9ac4")});
     n.reeds.forEach(r=>{const sw=rm?0:Math.sin(t*1.3+r.ph)*3;c.strokeStyle="#6aa65a";c.lineWidth=2.4;c.lineCap="round";c.beginPath();c.moveTo(r.x,288);c.quadraticCurveTo(r.x+sw*.5,288-r.h*.5,r.x+sw,288-r.h);c.stroke();c.fillStyle="#8a5a3c";c.fillRect(r.x+sw-2,288-r.h-8,4,10)});
-    n.ducks.forEach(d=>{const x=d.x+(rm?0:Math.sin(t*.25+d.ph)*d.g*.28),f=Math.cos(t*.25+d.ph)<0;em(c,n.lk.duck||"🦆",x,276+(rm?0:Math.sin(t*1.6+d.ph)*1.2),20,f)});
+    n.ducks.forEach(d=>{const x=d.x+(rm?0:Math.sin(t*.25+d.ph)*d.g*.28),f=Math.cos(t*.25+d.ph)>0;em(c,n.lk.duck||"🦆",x,276+(rm?0:Math.sin(t*1.6+d.ph)*1.2),20,f)});
     const f=n.frog;if(f){const px=f.pad.x,py=f.pad.y;if(f.s===0)em(c,n.lk.frog||"🐸",px,py-1,18,false);else if(f.s===1){const u=Math.min(1,f.t/.8);em(c,n.lk.frog||"🐸",px+u*26,py-Math.sin(u*Math.PI)*34+u*14,18,false,1-u*.4)}}
-    const fi=n.fish;if(fi.s===1){const u=fi.k/.9,y=fi.y-Math.sin(u*Math.PI)*46;em(c,n.lk.fish||"🐟",fi.x+u*30,y,16,u>.5);c.globalAlpha=Math.max(0,1-Math.abs(u-.05)*8)*.7+Math.max(0,1-Math.abs(u-.95)*8)*.7;c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.ellipse(fi.x+(u<.5?0:30),267,6+u*8,2.4,0,0,Math.PI*2);c.stroke();c.globalAlpha=1}
+    const fi=n.fish;if(fi.s===1){const u=fi.k/.9,y=fi.y-Math.sin(u*Math.PI)*46;em(c,n.lk.fish||"🐟",fi.x+u*30,y,16,true);c.globalAlpha=Math.max(0,1-Math.abs(u-.05)*8)*.7+Math.max(0,1-Math.abs(u-.95)*8)*.7;c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.ellipse(fi.x+(u<.5?0:30),267,6+u*8,2.4,0,0,Math.PI*2);c.stroke();c.globalAlpha=1}
     if(sea==="summer")n.flies.filter(q=>!q.k).forEach(q=>{const a=.35+.65*Math.max(0,Math.sin(t*2+q.ph)),x=q.x+(rm?0:Math.sin(t*.6+q.ph)*14),y=q.y+(rm?0:Math.cos(t*.8+q.ph)*8);c.fillStyle="rgba(255,244,150,"+(a*.35)+")";c.beginPath();c.arc(x,y,7,0,Math.PI*2);c.fill();c.fillStyle="rgba(255,250,200,"+a+")";c.beginPath();c.arc(x,y,1.8,0,Math.PI*2);c.fill()});
   }else if(when==="land"){
     const st=L.station;const bg=c.createLinearGradient(0,0,0,st.y-40);bg.addColorStop(0,"rgba(255,226,122,0)");bg.addColorStop(1,"rgba(255,226,122,.30)");c.fillStyle=bg;c.fillRect(st.x-16,0,32,st.y-40);
@@ -381,7 +386,7 @@ function worldScenery(S,c,P,sea,rm,when){
   }else if(when==="back"){
     n.props.forEach(q=>{if(q.t==="tree")tree(c,q,sea,t,rm)});
     n.props.forEach(q=>{if(q.t!=="tree")prop(c,q,sea,t,rm)});
-    n.perch.forEach(q=>{const b=q.bird;if(b.s===0)em(c,n.lk.perch||"🐦",q.x-q.h*.08,q.y-q.h*.82,15,false);else if(b.s===1){const u=b.t/3;em(c,n.lk.perch||"🐦",q.x-q.h*.08+u*140,q.y-q.h*.82-u*95,15,false,1-u)}});
+    n.perch.forEach(q=>{const b=q.bird;if(b.s===0)em(c,n.lk.perch||"🐦",q.x-q.h*.08,q.y-q.h*.82,15,false);else if(b.s===1){const u=b.t/3;em(c,n.lk.perch||"🐦",q.x-q.h*.08+u*140,q.y-q.h*.82-u*95,15,true,1-u)}});
     n.crit.forEach(q=>{const hop=q.s===1?Math.sin(Math.min(1,q.t/.6)*Math.PI*3)*Math.abs(Math.sin(Math.min(1,q.t/.6)*Math.PI*3))*9:0;em(c,q.ch,q.x,q.y-Math.abs(hop),20,q.dir>0&&q.s===1||(q.s===0&&false))});
     n.flies.filter(q=>q.k).forEach(q=>{const x=q.x+(rm?0:Math.sin(t*.9+q.ph)*30),y=q.y+(rm?0:Math.cos(t*1.3+q.ph)*14);em(c,q.k,x,y,14,false,.95)});
   }
