@@ -155,7 +155,7 @@ function start(o){
   const Q={q,steps:orig.slice()};
   for(let i=1;i<n;i++)Q.steps[i]=(i=>()=>b.arrive(i))(i);
   const rec={zones:ideas.map(x=>({e:KIND[x.k].e,t:KIND[x.k].l})).concat([{e:"🏡",t:"Home"}])};
-  const ok=b.open(L,{band,assist:band==="s",quest:{q,id:"walk",Q,H:{clearQ(){}},rec,n,orig},onExit:()=>{W=null;try{a.go("map")}catch(e){}}});
+  const ok=b.open(L,{band,assist:band==="s",quest:{q,id:"walk",Q,H:{clearQ(){}},rec,n,orig},onExit:()=>{cancelAdv();W=null;try{a.go("map")}catch(e){}}});
   if(!ok){W=null;return false}
   setTimeout(()=>decorate(tod),0);
   const sk=$("#pf-skip");if(sk)sk.hidden=true;
@@ -175,7 +175,32 @@ function decorate(tod){
 }
 const bubbleSet=t=>{const e=$("#bub");if(e)e.textContent=t};
 const body=h=>{const e=$("#qbody");if(e)e.innerHTML=h};
-const next=i=>{const nb=$("#pwk-next");if(!nb)return;nb.onclick=()=>{try{window.GTPlatformer._state().quest.Q.steps[i+1]()}catch(e){}}};
+/* after an answer the walk carries on by itself once the pet has finished speaking (or after a short read time when Read aloud is off) */
+let advT=0,advP=0;
+const cancelAdv=()=>{clearTimeout(advT);clearInterval(advP);advT=advP=0};
+function speakThen(t,cb,gap){
+  cancelAdv();
+  gap=gap==null?700:gap;
+  let said=false;
+  try{if(A().readOn&&A().readOn()&&window.speechSynthesis){A().speak(String(t));said=true}}catch(e){}
+  const fallback=Math.max(2600,Math.min(6500,String(t).split(/\s+/).length*320))+(gap>1500?gap:0);
+  if(!said){advT=setTimeout(cb,fallback);return}
+  const t0=Date.now();let started=false;
+  advP=setInterval(()=>{
+    const sp=window.speechSynthesis.speaking;if(sp)started=true;
+    const waited=Date.now()-t0;
+    if((started&&!sp)||(!started&&waited>1500)||waited>25000){clearInterval(advP);advP=0;advT=setTimeout(cb,started?gap:fallback)}
+  },150);
+}
+function goOn(i){
+  cancelAdv();
+  try{
+    const S=window.GTPlatformer._state(),qp=$("#pf-qp");
+    if(!W||W.done||!S||!S.quest||S.quest.idx!==i||!qp||qp.hidden)return;
+    S.quest.Q.steps[i+1]();
+  }catch(e){}
+}
+const next=i=>{const nb=$("#pwk-next");if(nb)nb.onclick=()=>goOn(i)};
 function ideaStep(i){
   const it=W.ideas[i],band=W.band,text=band==="s"&&it.s?it.s:it.t,kd=KIND[it.k];
   bubbleSet(W.pet+" "+text);speak(text);
@@ -194,9 +219,9 @@ function ideaStep(i){
     const line=custom||pickOf(REPLY[r]);
     let x='<p class="pwk-pet">'+esc(W.pet+" "+line)+"</p>";
     if(band==="e"&&it.f)x+='<p class="pwk-deeper">🕯️ Go deeper: '+esc(it.f)+"</p>";
-    x+='<div class="row"><button class="big" id="pwk-next" type="button">Keep walking ▶</button></div>';
+    x+='<p class="pwk-go"><span>Walking on in a moment…</span><button class="ghost" id="pwk-next" type="button">Go now ▶</button></p>';
     $("#pwk-reply").innerHTML=x;
-    if(!keep)speak(line);
+    speakThen(line+(band==="e"&&it.f?" "+it.f:""),()=>goOn(i),multi?2600:700);
     if(!keep)$$(".pwk-chip").forEach(b=>b.disabled=true);
     if(!keep&&!multi)$$(".pwk-opt").forEach(b=>b.disabled=true);
     if(!keep&&!multi)$$(".pwk-opts,.pwk-side,.pwk-chips,.pwk-kind").forEach(e=>{e.style.display="none"});
@@ -242,12 +267,12 @@ function homeStep(){
     $$(".pwk-fav").forEach(x=>x.disabled=true);W.fav=+b.dataset.i;
     const line=pickOf(["I loved that part too.","That was a good one. Thank you for walking with me.","Me too. Let us do it again soon."]);
     $("#pwk-reply").innerHTML='<p class="pwk-pet">'+esc(W.pet+" "+line)+'</p><div class="row"><button class="big" id="pwk-finish" type="button">Finish the walk 🌟</button></div>';
-    speak(line);$("#pwk-finish").onclick=endWalk;
+    speakThen(line,()=>{if(W&&!W.done)endWalk()},600);$("#pwk-finish").onclick=()=>{cancelAdv();endWalk()};
     try{$("#pwk-finish").focus({preventScroll:true})}catch(e){}
   });
 }
 function endWalk(){
-  if(!W||W.done)return;W.done=true;
+  if(!W||W.done)return;W.done=true;cancelAdv();
   const a=A(),d=a.D(),w=WK(),S=window.GTPlatformer._state(),Z=S&&S.quest;
   const total=Z?(Z.bub||0)+(Z.sparkles||0):0,day=ymd();
   const av=d.av=d.av||{};av.sparkles=(av.sparkles||0)+total;
@@ -309,7 +334,8 @@ function css(){
 "body.reduce .pwk-star,body.reduce .pwk-ff{animation:none;opacity:.8}"+
 ".pwk-chips{display:flex;flex-direction:column;gap:8px;margin:8px 0}.pwk-chip,.pwk-fav{text-align:left}.pwk-chip:disabled,.pwk-fav:disabled{opacity:.55}.pwk-kind{margin:0}.pwk-pet{background:#fef3c7;border-radius:12px;padding:8px 12px;font-weight:700}.pwk-deeper{background:#ede9fe;border-radius:12px;padding:8px 12px;font-weight:600}.pwk-end p{margin:6px 0}"+
 ".pwk-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.pwk-opt{min-height:54px;text-align:left;justify-content:flex-start;font-weight:800}.pwk-opt.on{background:#fde68a;border-color:#f59e0b}.pwk-opts.big{grid-template-columns:1fr}.pwk-opts.big .pwk-opt{min-height:64px;font-size:1.1rem}"+
-".pwk-opts.compact .pwk-opt{min-height:44px;padding-top:4px;padding-bottom:4px}.pwk-side{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.pwk-side .pwk-chip{flex:1 1 auto;min-height:42px;font-size:.9rem}";
+".pwk-opts.compact .pwk-opt{min-height:44px;padding-top:4px;padding-bottom:4px}.pwk-side{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.pwk-side .pwk-chip{flex:1 1 auto;min-height:42px;font-size:.9rem}"+
+".pwk-go{margin:6px 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#6b5a8a;font-weight:700}.pwk-go .ghost{min-height:38px;white-space:nowrap}";
   document.head.appendChild(s);
 }
 function boot(){

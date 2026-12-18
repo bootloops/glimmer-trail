@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Changed
+- Pet walk: after an answer the walk moves on by itself once the pet has finished speaking (or after a short read time with Read aloud off), with a small Go now button; no more scrolling to Keep walking
+
+### Changed
 - Adventure and walk screen: the scene now stretches down to the bottom menu and the pop-up has more room, so it no longer needs scrolling
 - Pet walk: every built-in idea has its own choices to tap (pick several for things to notice), with Tell my pet, Write my own and Still thinking underneath, and the choices fold away after an answer
 
