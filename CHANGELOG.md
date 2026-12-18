@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Pet walk for Seedlings: the choices no longer turn into one red button with invisible words
+
 ### Changed
 - Pet House washroom: the Bath Time and Wash Your Hands / Brush Your Teeth pop-ups are bigger and easier to read, and the sink card can use most of the room's height
 
