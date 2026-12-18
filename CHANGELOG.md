@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Adventure and walk screen: the scene now stretches down to the bottom menu and the pop-up has more room, so it no longer needs scrolling
+- Pet walk: every built-in idea has its own choices to tap (pick several for things to notice), with Tell my pet, Write my own and Still thinking underneath, and the choices fold away after an answer
+
 ### Fixed
 - Adventure and walk scenery: birds, ducks and the jumping fish now face the way they move, and the far mountains have a lit side, a shaded side and a snow cap so they clearly point up
 
