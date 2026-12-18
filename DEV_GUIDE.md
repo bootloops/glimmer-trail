@@ -112,6 +112,8 @@ GT_API.S().settings.showAllGames=true;GT_API.save()
 | Adventure levels: which controls show (stick, tap and swipe, both) | Grown-ups, Settings, Adventure levels, Controls (`settings.advControls`: auto, stick, tap, all); `ctlMode` in `platformer.js` | auto | `GTPlatformer.ctlMode('p')` |
 | Inner Garden: the lessons, their cards, the nutrients they feed and the conversation starters | `innergarden.js` `LESSONS` (one `L(...)` entry each), `NUTR`; see `INNER_GARDEN.md` | 15 lessons, 11 nutrients | `GTInnerGarden.data` |
 | Inner Garden: how long a note can be, how many notes are kept | `innergarden.js` `MAXNOTE`, `MAXNOTES` | 600, 300 | `GTInnerGarden.open('ig_meet')` |
+| Pet walk: ideas on each walk (Seedlings, Sprouts, Explorers), how far apart the glowing spots are, how long the path after the last one is, how many recent ideas are not repeated, stars for the first walk each day | `petwalk.js` `PW` (`IDEAS`, `SPACING`, `TAIL`, `SEEN_KEEP`, `STARS_PER_DAY`) | 3 / 4 / 5, 430, 320, 24, 1 | `GTPetWalk.PW.SPACING=300` then start a walk |
+| Pet walk: the built-in ideas (eight per time of day) and the keepsakes | `petwalk.js` `IDEAS`, `KEEPW` | 32 ideas, 4 keepsakes | `GTPetWalk.ideas` |
 | Code Lab unlock prize | `codetrail.js` `checkUnlock` | 5 stars | no |
 | Word Detective stars: Word of the Day, per practice word, practice words per day | `worddetective.js` `WD` | 2, 1, 6 | no |
 | Word Detective word length, tries and hints by band and level | `worddetective.js` `LEN`, `TRIES`, `HINTS` | Seedlings 3-4 letters, Sprouts 4-5, Explorers 5-6; 6 or 7 tries; 3, 2, 1 hints | no |
