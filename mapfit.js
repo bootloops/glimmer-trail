@@ -54,7 +54,7 @@ function organize(){
   const world=v.querySelector(".world"),daily=v.querySelector(".dailyc"),glim=v.querySelector(".glimrow");
   if(!world||!daily||!glim||v.querySelector(".w-edit"))return;
   const nav=v.querySelector(".w-nav"),mapb=v.querySelector(".mapb");
-  const m=((mapb&&mapb.textContent)||"").match(/(\d+)\s*of\s*(\d+)/),lit=m?m[1]:"0",all=m?m[2]:"15";
+  const m=((mapb&&mapb.textContent)||"").match(/(\d+)\s*of\s*(\d+)/),all=m?m[2]:"15";let lit=m?m[1]:"0";try{const gs=window.GTLanterns&&window.GTLanterns.state&&window.GTLanterns.state();if(gs&&gs.active)lit=String(gs.lit.length)}catch(e){}
   const stage=el("div","mv-stage","mv-stage");
   world.before(stage);stage.appendChild(world);
   stage.addEventListener("scroll",()=>{saved=stage.scrollTop},{passive:true});

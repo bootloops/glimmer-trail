@@ -55,10 +55,18 @@ function decorate(){
   const note=v.querySelector(".gl-note");
   if(!active){isl.forEach(b=>{delete b.dataset.gl});if(note)note.remove();return}
   const lit=new Set(g.lit),n=isl.filter(b=>lit.has(b.dataset.q)).length;
+  const ml=v.querySelector(".mv-lit");
+  if(ml){
+    const tot=total();
+    ml.innerHTML="🏮 <b>"+n+"</b>/"+tot;
+    ml.setAttribute("aria-label",n+" of "+tot+" lanterns glowing today");
+    ml.title="Lanterns glowing today. They rest every night, so light them again each day!";
+    if(!ml.dataset.gl){ml.dataset.gl="1";ml.setAttribute("role","button");ml.tabIndex=0;const say=()=>{try{a.toast("🌙 The lanterns rest every night. Light them again today!")}catch(e){}};ml.addEventListener("click",say);ml.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();say()}})}
+  }
   isl.forEach(b=>{
     const id=b.dataset.q,l=lit.has(id);
     b.dataset.gl=l?"1":"0";b.classList.toggle("done",l);
-    const st=b.querySelector(".st");if(st&&st.firstChild&&st.firstChild.nodeType===3)st.firstChild.nodeValue=l?"⭐":"\u00a0";
+    const st=b.querySelector(".st");if(st&&st.firstChild&&st.firstChild.nodeType===3)st.firstChild.nodeValue=l?"⭐":"🌙";
     const lbl=(b.querySelector(".lbl")||{}).textContent||id;
     b.setAttribute("aria-label",lbl+(l?", glowing today":", dark"));
   });
@@ -83,7 +91,7 @@ const later=()=>{clearTimeout(tm);tm=setTimeout(decorate,140)};
 function css(){
   if(document.getElementById("gl-css"))return;
   const s=document.createElement("style");s.id="gl-css";
-  s.textContent='.island[data-gl="0"] .disc{filter:grayscale(.75) brightness(.93);opacity:.88}.island[data-gl="1"] .disc{box-shadow:0 0 0 6px rgba(255,213,74,.55),0 0 26px rgba(255,213,74,.85)}';
+  s.textContent='.island[data-gl="0"] .disc{filter:grayscale(.35) brightness(1);opacity:.95}.island[data-gl="1"] .disc{box-shadow:0 0 0 6px rgba(255,213,74,.55),0 0 26px rgba(255,213,74,.85)}';
   document.head.appendChild(s);
 }
 function start(){

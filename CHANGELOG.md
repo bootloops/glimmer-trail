@@ -2,6 +2,10 @@
 
 ## Unreleased
 ### Fixed
+- Map: the lantern count at the bottom now shows how many lanterns glow today (it showed the lifetime 15/15 on a new day), resting lanterns are only softly dimmed with a moon, and tapping the count explains it
+- Map: the Walk button sits above the bottom bar on phones instead of behind Today's Trail
+
+### Fixed
 - Pet House: the pet walk styles used class names that match the Pet House wall classes (pw-sky, pw-sun), which stretched the room over the stats row, menus and buttons. Pet walk classes now start with pwk-
 
 ### Added
