@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Lanterns now pay the same stars each (2, or 3 in Today's Trail) with bonus stars at 1, 3, 6, 10 and 15 lanterns a day, instead of paying less after 6. Each milestone, the Firefly Festival and the Grand Glow has a short animated scene. The Today's Trail card, the stars pop-up and the Lantern lit page show the milestones
+
 ### Fixed
 - Map: the lantern count at the bottom now shows how many lanterns glow today (it showed the lifetime 15/15 on a new day), resting lanterns are only softly dimmed with a moon, and tapping the count explains it
 - Map: the Walk button sits above the bottom bar on phones instead of behind Today's Trail
