@@ -112,6 +112,16 @@ On touch screens there is now a walking stick in the bottom-left corner and the 
 
 Which controls show can be chosen in Grown-ups, Settings, Adventure levels, "Controls": Automatic (the default), Walking stick and jump button, Tap, swipe and jump button, or All of them. Automatic means the stick on touch screens (stick and tap together for Seedlings, who may prefer tapping), and tap and swipe with the mouse on computers. The keyboard (arrows or A and D, and space) always works. While a step's panel is open the stick and the jump button are hidden. The message line moved to the top of the level so it does not sit under the stick.
 
+## The pet walk (step 6)
+
+Taking the pet for a walk is an adventure for exploring things to wonder about. It uses the same level engine, opt-in switch and controls as the quests. A **Walk** button (named for the time of day: Morning, Afternoon, Evening or Night walk) shows on the map for explorers who have Adventure style on. A grown-up can also try it from Grown-ups, Settings, "Pet walk (preview)", where the time of day can be set instead of following the clock.
+
+The path is flat and calm, with no gaps to fall into. Along it are glowing spots (three for Seedlings, four for Sprouts, five for Explorers) and then home. Each spot holds a small thing to wonder about: **a question** (❓), **something to notice** (👀) or **a little what-if** (💭). The child answers by telling their pet, noticing, choosing to be kind, brave or curious, or (Sprouts and Explorers) writing a short note, which goes into the private Inner Garden journal and is shared with a grown-up only if the child chooses. Explorers also get a "Go deeper" line from Lumen. Nothing is scored and there is no wrong answer. At home the child picks a favorite part, and the walk ends with sparkles, the secret spots from the adventure levels, +1 star for the first walk each day and a keepsake toy the first time each time of day is walked (Daisy, Clover, Sunset postcard, Little moon).
+
+**Time of day** (from the clock: morning 5 to 11, afternoon 11 to 5, evening 5 to 9, night 9 to 5) changes the ideas, a wash of light over the whole level (cool and starry at night with fireflies and a moon, warm gold in the evening, soft pink in the morning), and a sun or moon in the sky. Each walk also borrows one of the three regional looks (pond, meadow or hills) so no two walks look the same.
+
+**Ideas.** 32 are built in (eight for each time of day), each with a simple version for Seedlings, a standard one and a deeper line for Explorers. Any ideas a grown-up approved in the Adventure Workshop (`GTAdvPacks.walks`) are mixed in automatically, and the last 24 ideas a child saw are not repeated. Add ideas to `IDEAS` in `petwalk.js`.
+
 ## Open questions
 
 - Level length (start at about a minute and tune by playing).

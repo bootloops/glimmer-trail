@@ -1,0 +1,254 @@
+/* Glimmer Trail: Pet Walk (adventure step 6). Take the pet for a walk.
+   A gentle walk along a calm path in the adventure engine. Along the way the pet and child come across things to wonder about: a question, something to notice, or a small "what if".
+   What they find depends on the time of day (morning, afternoon, evening, night, from the clock), and the sky, light and little night-time glows follow it.
+   - Starts from a "Walk" button on the map (only for explorers who have Adventure style on), and from Grown-ups, Settings, "Pet walk" (which also lets a grown-up pick the time of day to try).
+   - Ideas: 32 built-in ideas (eight for each time of day), each written in a simple version for Seedlings, a standard one, and a "go deeper" line for Explorers; plus any ideas a grown-up approved in the Adventure Workshop (GTAdvPacks.walks). Recently seen ideas are not repeated.
+   - Nothing is scored. A walk has 3 ideas for Seedlings, 4 for Sprouts and 5 for Explorers, then home. Children can answer by telling their pet, noticing, imagining, or (Sprouts and Explorers) writing a short note, which goes in the private Inner Garden journal and is shared with a grown-up only if the child chooses.
+   - Rewards are gentle: sparkles for bubbles and ideas, the secret spots from the adventure levels, +1 star for the first walk of each day, and a keepsake toy for the pet the first time each time of day is walked.
+   - Uses the adventure engine through GTPlatformer.bridge. Saves in d.walk (counts, the first walk of each day, recently seen ideas) and settings.walkTod. Loaded after platformer.js. */
+(function(){
+"use strict";
+const A=()=>window.GT_API;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PW={IDEAS:{s:3,p:4,e:5},START:340,SPACING:430,TAIL:320,BUBBLE_EVERY:150,SEEN_KEEP:24,STARS_PER_DAY:1,MAXNOTE:400};
+const TODS=[["morning","🌅","Morning"],["afternoon","☀️","Afternoon"],["evening","🌇","Evening"],["night","🌙","Night"]];
+const KIND={q:{e:"❓",l:"A question to wonder about"},t:{e:"👀",l:"Something to notice"},s:{e:"💭",l:"A little what-if"}};
+const I=(tod,k,t,s,f)=>({tod,k,t,s,f});
+const IDEAS=[
+ I("morning","q","What do you hope to find on our walk today?","What do you want to find today?","What is one small thing you hope for today?"),
+ I("morning","t","Listen for three different sounds. Which one is farthest away?","What sounds can you hear?","Which sound do you only notice when you stop and listen?"),
+ I("morning","s","What if the first bird you see has a message for you? What might it say?","What if a bird could talk? What would it say?","What would you most like a bird to tell you?"),
+ I("morning","t","Look for something that is waking up: a flower, a bug, the light. How can you tell?","Look! What is waking up?","What helps living things wake up and start their day?"),
+ I("morning","q","What is one kind thing you could do for someone today?","Who can you be kind to today?","How might a small kind act change someone's day, or yours?"),
+ I("morning","s","What if today had a secret surprise hidden in it? Where might it be?","What if today has a surprise?","What small surprises are already hiding in an ordinary day?"),
+ I("morning","t","Feel the air on your face. Is it warm, cool, or in between? How does your body feel?","How does the air feel?","How does your body feel right now, from your head to your toes?"),
+ I("morning","q","What is one thing you want to get a tiny bit better at today?","What do you want to try today?","What is the smallest first step toward it?"),
+ I("afternoon","q","What is the biggest thing you can see from here?","What is the biggest thing you see?","How would it look from far away, or from above?"),
+ I("afternoon","t","Look at your shadow. Which way does it point, and why do you think that is?","Where is your shadow?","What do shadows tell us about where the sun is?"),
+ I("afternoon","s","What if the path ahead led somewhere you have never been? What would you pack?","What if this path goes somewhere new?","What would you hope to find, and what would you need to be brave?"),
+ I("afternoon","t","Find something that has changed since yesterday: a leaf, a puddle, a cloud. What changed it?","What looks different today?","What is something that changes so slowly you hardly ever notice?"),
+ I("afternoon","q","What is something you are curious about right now?","What do you wonder about?","How could you find out more about it?"),
+ I("afternoon","s","What if every cloud was a story? What story is that one telling?","What shape is that cloud?","What story would you tell about it?"),
+ I("afternoon","t","Look for something tiny that is hard to see. What does it do?","Find something very small.","Why might tiny things matter a lot?"),
+ I("afternoon","q","What is something you are proud of from this week?","What did you do well this week?","What made it possible?"),
+ I("evening","q","What was the best part of your day?","What was the best part of today?","What made it good, and who was part of it?"),
+ I("evening","t","The light is turning golden. What colors do you see in the sky?","What colors are in the sky?","Why do you think the sky changes color as the sun goes down?"),
+ I("evening","s","What if the fireflies came out to say goodnight? What would they flash?","What if the fireflies say hello?","What would you say back?"),
+ I("evening","q","Who helped you today? How could you say thank you?","Who helped you today?","What do you think it felt like for them to help you?"),
+ I("evening","t","Notice how the day is slowing down. What is getting quieter?","What is getting quiet?","How does your body feel when things get quiet?"),
+ I("evening","s","What if you could keep one moment from today in a jar? Which one?","Which moment would you keep?","What makes that moment worth keeping?"),
+ I("evening","q","Was there a moment today that was hard? What helped?","Was anything hard today?","What would you tell a friend who had the same moment?"),
+ I("evening","t","Find something that is getting ready to rest: a bird heading home, a flower closing.","Who is going home?","What does everything need in order to rest well?"),
+ I("night","q","What is something quiet you can notice right now?","What is quiet right now?","What do you hear when you really listen?"),
+ I("night","t","Find the moon or a star. Even if clouds hide it, it is still there. What do you think about that?","Can you find the moon or a star?","Starlight can travel for many years. What does it mean that we see light from long ago?"),
+ I("night","s","What if the moon walked with us? What would you ask it?","What if the moon walks with us?","What do you think the moon has seen?"),
+ I("night","q","What is one thing you are glad about from today?","What are you glad about?","What do you want to remember tomorrow?"),
+ I("night","t","Take three slow breaths and listen to the night. What do you notice?","Take three slow breaths.","Which feeling would you like to let go of tonight?"),
+ I("night","s","What if dreams were little adventures? Where would you like to go tonight?","Where would you like to dream?","What makes a dream feel special?"),
+ I("night","q","What would you like to say to someone you love before sleep?","Who do you love?","What small thing could you do for them tomorrow?"),
+ I("night","t","Notice the dark. It can feel big and cozy at the same time. What helps you feel safe and cozy?","What makes you feel cozy?","Who or what helps you feel safe?")
+].map((x,i)=>Object.assign(x,{id:"w"+i}));
+const REPLY={
+ qtold:["Thank you for telling me. I love hearing your thoughts.","Mmm, that is interesting. I will remember it.","I like how you think!"],
+ qwrote:["Saved for later. Your thoughts matter.","I will keep that safe for you.","What a thoughtful note."],
+ qthink:["Take your time. Good thoughts grow slowly.","Thinking is a wonderful thing to do.","We can keep wondering as we walk."],
+ tyes:["Good noticing! The world has so much to see.","You have sharp eyes!","I saw it too. We make a good team."],
+ thard:["That is okay. Some things need a slow look. We will try again.","Noticing is a practice. It gets easier."],
+ skind:["A kind idea. Kindness makes everything brighter.","I like how your heart works."],
+ sbrave:["That sounds brave. Brave can be one small step.","Brave and careful is a good mix."],
+ scurious:["Ooh, curiosity! What might we discover?","Curious minds find the best things."]
+};
+const GREET={morning:"Good morning! Let us walk and wonder.",afternoon:"Lovely afternoon for a walk!",evening:"Golden evening light. Let us wander.",night:"A quiet night walk. Let us go slowly."};
+const KEEPW={morning:["av_w_daisy","🌼","Daisy"],afternoon:["av_w_clover","🍀","Clover"],evening:["av_w_postcard","🖼️","Sunset postcard"],night:["av_w_moon","🌙","Little moon"]};
+const pickOf=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ymd=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function todNow(d){const h=(d||new Date()).getHours();return h>=21||h<5?"night":h<11?"morning":h<17?"afternoon":"evening"}
+function todPick(){let m="auto";try{m=A().S().settings.walkTod||"auto"}catch(e){}return TODS.some(t=>t[0]===m)?m:todNow()}
+const todInfo=t=>TODS.find(x=>x[0]===t)||TODS[1];
+const WK=()=>{const d=A().D(),w=d.walk=d.walk||{};w.n=w.n||0;w.days=w.days||{};w.tod=w.tod||{};w.seen=Array.isArray(w.seen)?w.seen:[];return w};
+const save=()=>{try{A().save()}catch(e){}};
+function registerKeeps(){
+  const g=window.GTPet;if(!g||!g.ITEMS||!g.BY)return;
+  Object.keys(KEEPW).forEach(t=>{const k=KEEPW[t];if(!g.BY[k[0]]){const it={id:k[0],cat:"toy",e:k[1],n:k[2],p:0,b:2,prize:true};g.ITEMS.push(it);g.BY[it.id]=it}});
+}
+
+/* ---------- choosing the ideas for a walk ---------- */
+function ideasFor(tod,band,k){
+  let pool=IDEAS.filter(x=>x.tod===tod);
+  try{
+    const ap=window.GTAdvPacks;
+    if(ap&&ap.walks)ap.walks(tod,band).filter(w=>w&&w.ai&&w.t&&(band!=="s"||w.t.length<=70)).forEach(w=>pool.push({id:"a"+w.id,tod,k:w.k,t:w.t,s:w.t,f:""}));
+  }catch(e){}
+  const w=WK(),fresh=pool.filter(x=>w.seen.indexOf(x.id)<0);
+  let src=fresh.length>=k?fresh:pool;
+  src=shuf(src);
+  const out=[];
+  while(out.length<k&&src.length){
+    const last=out.length?out[out.length-1].k:"",i=src.findIndex(x=>x.k!==last),x=src.splice(i>=0?i:0,1)[0];
+    out.push(x);
+  }
+  return out;
+}
+
+/* ---------- the level ---------- */
+function makeWalkLevel(band,k,look){
+  const n=k+1,zones=[];
+  for(let i=0;i<n;i++)zones.push({x:PW.START+i*PW.SPACING,y:230});
+  const sx=zones[n-1].x,w=sx+PW.TAIL,bubbles=[];
+  for(let x=200;x<sx+160;x+=PW.BUBBLE_EVERY)if(!zones.some(z=>Math.abs(z.x-x)<50))bubbles.push({x,y:196,got:0});
+  const mid=i=>Math.round((zones[i].x+zones[i+1].x)/2),secrets=[{x:mid(0),y:230,found:0},{x:mid(n-2),y:230,found:0}];
+  return {id:"walk",title:"A walk with your pet",w:w+60,plats:[{x:0,y:230,w}],checks:[],rings:[],bubbles,station:{x:sx,y:230},start:{x:60,y:230},band,gap:64,zones,secrets,look:look||{}};
+}
+
+/* ---------- the walk ---------- */
+let W=null;
+const bridge=()=>window.GTPlatformer&&window.GTPlatformer.bridge;
+const speak=t=>{try{if(A().readOn&&A().readOn())A().speak(String(t).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,""))}catch(e){}};
+function start(o){
+  o=o||{};
+  const b=bridge(),a=A();if(!b||!a||!$("#view"))return false;
+  registerKeeps();
+  const prof=a.prof(),band=a.band(),tod=o.tod||todPick(),k=PW.IDEAS[band]||PW.IDEAS.p,ideas=ideasFor(tod,band,k);
+  if(!ideas.length)return false;
+  const regions=["heart","mind","body"],look=b.LOOKS[pickOf(regions)]||{},L=makeWalkLevel(band,k,look),n=k+1;
+  const pet=(prof&&prof.avatar)||"🐾";
+  W={tod,band,ideas,pet,i:0,n,test:!!o.test,fav:null,done:false,notes:0};
+  const q={id:"walk",title:"A walk with your pet",emoji:"🐾",color:"#fbbf24",domain:"mind"},orig=[];
+  for(let i=0;i<n;i++)orig.push(i===n-1?()=>homeStep():(i=>()=>ideaStep(i))(i));
+  const Q={q,steps:orig.slice()};
+  for(let i=1;i<n;i++)Q.steps[i]=(i=>()=>b.arrive(i))(i);
+  const rec={zones:ideas.map(x=>({e:KIND[x.k].e,t:KIND[x.k].l})).concat([{e:"🏡",t:"Home"}])};
+  const ok=b.open(L,{band,assist:band==="s",quest:{q,id:"walk",Q,H:{clearQ(){}},rec,n,orig},onExit:()=>{W=null;try{a.go("map")}catch(e){}}});
+  if(!ok){W=null;return false}
+  setTimeout(()=>decorate(tod),0);
+  const sk=$("#pf-skip");if(sk)sk.hidden=true;
+  const hint=$("#pf-hint");if(hint)hint.textContent=hint.textContent.replace(/·.*$/,"")+" · glowing spots hold things to wonder about";
+  try{b.say(GREET[tod],true)}catch(e){}
+  return true;
+}
+function decorate(tod){
+  const st=$("#pf-stage");if(!st||$(".pw-wash",st))return;
+  st.dataset.tod=tod;
+  let h='<div class="pw-wash '+tod+'" aria-hidden="true"></div><div class="pw-sky '+tod+'" aria-hidden="true">';
+  if(tod==="night"){h+='<span class="pw-moon">🌙</span>';for(let i=0;i<16;i++)h+='<i class="pw-star" style="left:'+((i*37+11)%96)+'%;top:'+((i*17+5)%34)+'%;animation-delay:'+(i%5)*.4+'s"></i>';for(let i=0;i<9;i++)h+='<i class="pw-ff" style="left:'+((i*29+8)%92)+'%;top:'+(52+(i*13)%36)+'%;animation-delay:'+(i%4)*.7+'s"></i>'}
+  else if(tod==="evening"){h+='<span class="pw-sun low">🌇</span>';for(let i=0;i<5;i++)h+='<i class="pw-ff gold" style="left:'+((i*31+14)%88)+'%;top:'+(58+(i*11)%28)+'%;animation-delay:'+(i%3)*.8+'s"></i>'}
+  else if(tod==="morning")h+='<span class="pw-sun rise">🌅</span>';
+  else h+='<span class="pw-sun high">☀️</span>';
+  st.insertAdjacentHTML("beforeend",h+"</div>");
+}
+const bubbleSet=t=>{const e=$("#bub");if(e)e.textContent=t};
+const body=h=>{const e=$("#qbody");if(e)e.innerHTML=h};
+const next=i=>{const nb=$("#pw-next");if(!nb)return;nb.onclick=()=>{try{window.GTPlatformer._state().quest.Q.steps[i+1]()}catch(e){}}};
+function ideaStep(i){
+  const it=W.ideas[i],band=W.band,text=band==="s"&&it.s?it.s:it.t,kd=KIND[it.k];
+  bubbleSet(W.pet+" "+text);speak(text);
+  const chips={q:[["🗣️","I told my pet","qtold"]].concat(band!=="s"?[["✍️","Write it down","qwrite"]]:[]).concat([["🤔","I am still thinking","qthink"]]),
+    t:[["👀","I noticed!","tyes"],["🤔","It is hard to see","thard"]],
+    s:[["💗","Be kind","skind"],["🦁","Be brave","sbrave"],["🔍","Be curious","scurious"]]}[it.k];
+  body('<p class="muted pw-kind">'+kd.e+" "+esc(kd.l)+'</p><div class="pw-chips">'+chips.map(c=>'<button type="button" class="chip pw-chip" data-r="'+c[2]+'">'+c[0]+" "+esc(c[1])+"</button>").join("")+'</div><div id="pw-reply"></div>');
+  const reply=r=>{
+    const line=pickOf(REPLY[r]);
+    let h='<p class="pw-pet">'+esc(W.pet+" "+line)+"</p>";
+    if(band==="e"&&it.f)h+='<p class="pw-deeper">🕯️ Go deeper: '+esc(it.f)+"</p>";
+    h+='<div class="row"><button class="big" id="pw-next" type="button">Keep walking ▶</button></div>';
+    $("#pw-reply").innerHTML=h;speak(line);$$(".pw-chip").forEach(b=>b.disabled=true);next(i);
+    const nb=$("#pw-next");if(nb)try{nb.focus({preventScroll:true})}catch(e){}
+    if(W.seenMark!==i){W.seenMark=i;const w=WK();w.seen.push(it.id);if(w.seen.length>PW.SEEN_KEEP)w.seen=w.seen.slice(-PW.SEEN_KEEP);save()}
+  };
+  $$(".pw-chip").forEach(b=>b.onclick=()=>{
+    const r=b.dataset.r;
+    if(r!=="qwrite"){reply(r);return}
+    $$(".pw-chip").forEach(x=>x.disabled=true);
+    $("#pw-reply").innerHTML='<label class="sr-only" for="pw-ta">Your note</label><textarea id="pw-ta" class="ig-ta" maxlength="'+PW.MAXNOTE+'" rows="3" placeholder="Write a little here."></textarea><label class="ig-share"><input type="checkbox" id="pw-share"> Share this with my grown-up</label><p class="muted" style="font-size:.85rem">Your journal stays on this device. Only notes you choose to share can be seen by a grown-up.</p><div class="row"><button class="big" id="pw-save" type="button" disabled>Save to my journal 🌱</button><button class="ghost" id="pw-skipw" type="button">Skip</button></div>';
+    const ta=$("#pw-ta"),sv=$("#pw-save");
+    ta.oninput=()=>{sv.disabled=ta.value.trim().length<3};
+    sv.onclick=()=>{addNote(text,ta.value.trim().slice(0,PW.MAXNOTE),!!$("#pw-share").checked);W.notes++;reply("qwrote")};
+    $("#pw-skipw").onclick=()=>reply("qthink");
+    try{ta.focus({preventScroll:true})}catch(e){}
+  });
+}
+function addNote(q,t,share){
+  const d=A().D(),g=d.garden=d.garden||{};g.n=g.n||{};g.seeds=g.seeds||{};if(!Array.isArray(g.notes))g.notes=[];
+  g.notes.push({k:"walk|"+Date.now(),l:"walk",q,t,share,at:Date.now()});
+  if(g.notes.length>300)g.notes=g.notes.slice(-300);
+  save();
+}
+function homeStep(){
+  bubbleSet(W.pet+" We are home! What was your favorite part of our walk?");speak("We are home! What was your favorite part of our walk?");
+  const opts=W.ideas.map((x,i)=>[KIND[x.k].e,(W.band==="s"&&x.s?x.s:x.t).replace(/^(.{44}).+$/,"$1…")]).concat([["🌟","All of it"]]);
+  body('<div class="pw-chips">'+opts.map((o,i)=>'<button type="button" class="chip pw-fav" data-i="'+i+'">'+o[0]+" "+esc(o[1])+"</button>").join("")+'</div><div id="pw-reply"></div>');
+  $$(".pw-fav").forEach(b=>b.onclick=()=>{
+    $$(".pw-fav").forEach(x=>x.disabled=true);W.fav=+b.dataset.i;
+    const line=pickOf(["I loved that part too.","That was a good one. Thank you for walking with me.","Me too. Let us do it again soon."]);
+    $("#pw-reply").innerHTML='<p class="pw-pet">'+esc(W.pet+" "+line)+'</p><div class="row"><button class="big" id="pw-finish" type="button">Finish the walk 🌟</button></div>';
+    speak(line);$("#pw-finish").onclick=endWalk;
+    try{$("#pw-finish").focus({preventScroll:true})}catch(e){}
+  });
+}
+function endWalk(){
+  if(!W||W.done)return;W.done=true;
+  const a=A(),d=a.D(),w=WK(),S=window.GTPlatformer._state(),Z=S&&S.quest;
+  const total=Z?(Z.bub||0)+(Z.sparkles||0):0,day=ymd();
+  const av=d.av=d.av||{};av.sparkles=(av.sparkles||0)+total;
+  let star=0,keep=null;
+  w.n++;w.tod[W.tod]=(w.tod[W.tod]||0)+1;
+  if(!w.days[day]&&!W.test){w.days[day]=1;star=PW.STARS_PER_DAY;d.stars=(d.stars||0)+star;try{a.chrome()}catch(e){}}
+  const kp=KEEPW[W.tod],g=window.GTPet;
+  if(kp&&g&&g.P&&!W.test){registerKeeps();const p=g.P();if(!p.owned[kp[0]]){p.owned[kp[0]]=1;keep=kp}}
+  save();try{a.confetti()}catch(e){}
+  const gifts=Z?Z.gifts.slice():[];
+  bubbleSet(W.pet+" What a lovely walk!");
+  body('<div class="pw-end"><p><b>Walk complete! ✨</b></p><p>✨ '+total+" sparkle"+(total===1?"":"s")+(Z&&Z.found?" · "+Z.found+" secret"+(Z.found===1?"":"s")+" found":"")+"</p>"+(star?"<p>+"+star+" ⭐ for your walk today</p>":"")+(keep?'<div class="tre" style="margin-bottom:8px;text-align:left"><span>'+esc(keep[1])+'</span><div><b>New keepsake: '+esc(keep[2])+'</b><br><small class="muted">Play with it in the Pet House.</small></div></div>':"")+gifts.map(i=>'<div class="tre" style="margin-bottom:8px;text-align:left"><span>'+esc(i.e)+'</span><div><b>Secret gift: '+esc(i.n)+'</b></div></div>').join("")+'</div><div class="row"><button class="big" id="pw-map" type="button">Back to the map</button></div>');
+  speak("Walk complete!");
+  $("#pw-map").onclick=()=>{const b=$("#pf-back");if(b)b.click()};
+  const nb=$("#pf-notnow");if(nb)nb.hidden=true;
+}
+
+/* ---------- starting a walk from the map and from Grown-ups ---------- */
+function injectBtn(){
+  const v=$("#view");if(!v||!A()||!A().prof||$("#pw-btn")||$("#pf-root"))return;
+  if(!v.querySelector(".island"))return;
+  let p=null;try{p=A().prof()}catch(e){}
+  if(!p||!p.adv||!bridge())return;
+  const t=todInfo(todPick()),b=document.createElement("button");
+  b.id="pw-btn";b.type="button";b.className="pw-btn";b.innerHTML="<span aria-hidden=\"true\">"+t[1]+"</span> "+esc(t[2])+" walk";
+  b.setAttribute("aria-label","Take your pet for a "+t[2].toLowerCase()+" walk");
+  const nav=$("#nav"),h=nav&&getComputedStyle(nav).display!=="none"?nav.offsetHeight:0;b.style.bottom=(h+14)+"px";
+  b.onclick=()=>{start()};
+  v.appendChild(b);
+}
+function counts(){let ap=0;try{ap=(window.GTAdvPacks?window.GTAdvPacks.walks("",""):[]).filter(w=>w.ai).length}catch(e){}return {builtin:IDEAS.length,approved:ap}}
+function injectGU(){
+  const v=$("#view"),gu=v&&v.querySelector(".gu"),pf=gu&&gu.querySelector("#pf-sec");
+  if(!gu||!pf||gu.querySelector("#pw-sec")||!A()||!A().S)return;
+  let cur="auto";try{cur=A().S().settings.walkTod||"auto"}catch(e){}
+  const c=counts();
+  pf.insertAdjacentHTML("afterend",'<h3>🐾 Settings: Pet walk (preview)</h3><div class="card" id="pw-sec"><p>A calm walk with the pet where things to wonder about (a question, something to notice, a little what-if) wait along the path. What they find follows the time of day. A <b>Walk</b> button shows on the map for explorers who have Adventure style on. Answers are never scored; Sprouts and Explorers can write a short note, which stays private unless the child shares it.</p><label for="pw-tod">Time of day</label><select id="pw-tod">'+[["auto","Automatic (the clock)"]].concat(TODS.map(t=>[t[0],t[1]+" "+t[2]])).map(k=>'<option value="'+k[0]+'"'+(k[0]===cur?" selected":"")+">"+esc(k[1])+"</option>").join("")+'</select><div class="row" style="margin-top:10px"><button class="big" id="pw-try" type="button">▶ Try a walk</button></div><p class="muted" style="margin-top:8px">'+c.builtin+" ideas are built in"+(c.approved?", plus "+c.approved+" approved in the Adventure Workshop":"")+". Approved ideas from the Adventure Workshop are mixed in automatically.</p></div>");
+  $("#pw-tod").onchange=e=>{try{A().S().settings.walkTod=e.target.value;if(A().save)A().save()}catch(err){}};
+  $("#pw-try").onclick=()=>{if(!start({test:true}))try{A().toast("The walk is not available right now.")}catch(e){}};
+}
+function css(){
+  if($("#pw-css"))return;
+  const s=document.createElement("style");s.id="pw-css";
+  s.textContent=
+".pw-btn{position:fixed;left:12px;z-index:30;padding:10px 16px;border-radius:999px;border:3px solid #fff;background:#f59e0b;color:#fff;font-weight:800;font-size:1rem;box-shadow:0 4px 14px rgba(70,50,20,.35);cursor:pointer}.pw-btn:active{transform:scale(.96)}"+
+".pw-wash{position:absolute;inset:0;pointer-events:none;z-index:2}.pw-wash.night{background:rgba(25,30,90,.46);mix-blend-mode:multiply}.pw-wash.evening{background:rgba(255,140,70,.20);mix-blend-mode:multiply}.pw-wash.morning{background:rgba(255,205,225,.16)}"+
+".pw-sky{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}.pw-moon{position:absolute;right:14%;top:8%;font-size:2.4rem;filter:drop-shadow(0 0 12px rgba(255,250,210,.9))}"+
+".pw-sun{position:absolute;font-size:2.6rem}.pw-sun.low{right:10%;top:18%;filter:drop-shadow(0 0 14px rgba(255,150,60,.9))}.pw-sun.rise{left:10%;top:16%;filter:drop-shadow(0 0 14px rgba(255,190,120,.9))}.pw-sun.high{right:12%;top:6%;filter:drop-shadow(0 0 16px rgba(255,230,120,.9))}"+
+".pw-star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;animation:pwTw 3s ease-in-out infinite}"+
+".pw-ff{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff9a8;box-shadow:0 0 10px 3px rgba(255,245,150,.85);animation:pwFf 5s ease-in-out infinite}.pw-ff.gold{background:#ffd27a;box-shadow:0 0 10px 3px rgba(255,190,90,.8)}"+
+"@keyframes pwTw{0%,100%{opacity:.25}50%{opacity:1}}@keyframes pwFf{0%,100%{transform:translate(0,0);opacity:.3}50%{transform:translate(14px,-18px);opacity:1}}"+
+"body.reduce .pw-star,body.reduce .pw-ff{animation:none;opacity:.8}"+
+".pw-chips{display:flex;flex-direction:column;gap:8px;margin:8px 0}.pw-chip,.pw-fav{text-align:left}.pw-chip:disabled,.pw-fav:disabled{opacity:.55}.pw-kind{margin:0}.pw-pet{background:#fef3c7;border-radius:12px;padding:8px 12px;font-weight:700}.pw-deeper{background:#ede9fe;border-radius:12px;padding:8px 12px;font-weight:600}.pw-end p{margin:6px 0}";
+  document.head.appendChild(s);
+}
+function boot(){
+  css();registerKeeps();
+  const v=$("#view");
+  if(v){new MutationObserver(()=>{registerKeeps();injectBtn();injectGU()}).observe(v,{childList:true});injectBtn();injectGU()}
+}
+window.GTPetWalk={start,ideas:IDEAS,PW,todNow,makeWalkLevel,ideasFor};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();

@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Take the pet for a walk: a calm adventure that follows the time of day, with questions, things to notice and what-ifs to wonder about, a private journal, and gentle rewards. A Walk button on the map (Adventure style on) and a try-out in Grown-ups, Settings
+
+### Added
 - The Inner Garden: a path of fifteen lessons for ages 9 and up with two guides, Lumen and Querel, covering thinking, feelings, curiosity, wonder, gratitude, love, respect, acceptance, ownership, family, creativity and courage. Includes a garden that grows, a private journal (children choose what to share) and conversation starters for grown-ups
 
 ### Added

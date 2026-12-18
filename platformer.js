@@ -809,6 +809,6 @@ function injectGU(){
   $("#pf-try").onclick=()=>{const b=$("#pf-band").value;open(makeLevel(b),{band:b,onStation:()=>{try{a.toast("🏮 This is where the quest will open.")}catch(e){}exitTo(null)}})};
 }
 function start(){const v=$("#view");if(!v)return;new MutationObserver(()=>{injectGU();installHost();rewardCard()}).observe(v,{childList:true});injectGU();installHost();setTimeout(installHost,1500)}
-window.GTPlatformer={open,makeLevel,ctlMode,QREC,LOOKS,genRec,KEEP,_rand:v=>{RAND=v||Math.random},KN,SC,SEA,_gap:gapAt,close:()=>{teardown();ST=null},_step:step,_draw:draw,_jump:jump,_state:()=>ST,_alive:()=>!!ST&&!ST.done};
+window.GTPlatformer={bridge:{open,arrive,say,LOOKS},open,makeLevel,ctlMode,QREC,LOOKS,genRec,KEEP,_rand:v=>{RAND=v||Math.random},KN,SC,SEA,_gap:gapAt,close:()=>{teardown();ST=null},_step:step,_draw:draw,_jump:jump,_state:()=>ST,_alive:()=>!!ST&&!ST.done};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
