@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Changed
+- Pet House washroom: the Bath Time and Wash Your Hands / Brush Your Teeth pop-ups are bigger and easier to read, and the sink card can use most of the room's height
+
+### Changed
 - Pet walk: after an answer the walk moves on by itself once the pet has finished speaking (or after a short read time with Read aloud off), with a small Go now button; no more scrolling to Keep walking
 
 ### Changed
