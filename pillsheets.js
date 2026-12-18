@@ -60,7 +60,7 @@ function close(){const o=document.getElementById("overlay");if(o){o.innerHTML=""
 function starsSheet(){
   const s=starInfo();
   const jar=s.cap?`<div class="ps-jar"><div class="ps-row"><b>🫙 Glow Jar</b><span>${s.jar} of ${s.cap} ⭐</span></div><div class="ps-bar" role="img" aria-label="${s.jar} of ${s.cap} stars in the jar"><i style="width:${Math.min(100,Math.round(s.jar/s.cap*100))}%"></i></div><small class="muted">${Math.max(0,s.cap-s.jar)} more stars for a free gift!</small></div>`:"";
-  const lant=s.cap?`<p class="ps-line">🏮 ${s.fullLeft>0?`${s.fullLeft} more ${s.fullLeft===1?"lantern pays":"lanterns pay"} ${s.fullStars} ⭐ today. After that each pays ${s.afterStars} ⭐. Tomorrow starts fresh!`:`Today's big-star lanterns are done. New ones pay ${s.afterStars} ⭐ now. Tomorrow starts fresh!`}</p>`:"";
+  const lant=(()=>{try{const m=window.GTStarBalance.milestones();return m?`<p class="ps-line">🏮 ${esc(m.line)}</p>`:""}catch(e){return ""}})();
   modal(`<button class="ps-x" id="ps-x" type="button" aria-label="Close">✕</button><div class="em" aria-hidden="true">⭐</div><h2>My stars</h2>
   <p class="ps-big"><b>${s.has}</b> ⭐ to spend</p>
   <p class="ps-line">Today you earned <b>${s.today}</b> ⭐. In all you earned <b>${s.total}</b> ⭐.</p>${jar}${lant}

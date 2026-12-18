@@ -13,12 +13,12 @@
 "use strict";
 const A=()=>window.GT_API,G=()=>window.GTPet;
 const $=(s,r=document)=>r.querySelector(s);
-const SB={QUEST_FULL:6,QUEST_STARS:3,QUEST_AFTER:1,JAR_CAP:60,JAR_FALLBACK:10};
+const SB={QUEST_FULL:6,QUEST_STARS:3,QUEST_AFTER:1,BASE:2,MS:[{at:1,b:2,n:"First light",k:"first"},{at:3,b:1,n:"Three lanterns glowing",k:"three"},{at:6,b:2,n:"Six lanterns glowing",k:"six"},{at:10,b:3,n:"Ten lanterns glowing",k:"ten"},{at:15,b:3,n:"Firefly Festival",k:"festival"}],JAR_CAP:60,JAR_FALLBACK:10};
 const pad=n=>String(n).padStart(2,"0");
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 const esc=s=>{const a=A();return a&&a.esc?a.esc(s):String(s)};
-const sbs=d=>{const s=d.sb||(d.sb={});["today","full","jar","total","fills"].forEach(k=>{if(typeof s[k]!=="number")s[k]=0});if(typeof s.last!=="number")s.last=null;if(typeof s.date!=="string")s.date="";return s};
-const roll=s=>{const t=today();if(s.date!==t){s.date=t;s.today=0;s.full=0}};
+const sbs=d=>{const s=d.sb||(d.sb={});["today","full","jar","total","fills"].forEach(k=>{if(typeof s[k]!=="number")s[k]=0});if(typeof s.last!=="number")s.last=null;if(typeof s.date!=="string")s.date="";if(!Array.isArray(s.ids))s.ids=[];if(!Array.isArray(s.ms))s.ms=[];return s};
+const roll=s=>{const t=today();if(s.date!==t){s.date=t;s.today=0;s.full=0;s.ids=[];s.ms=[]}};
 let note=null;
 
 /* ----- every star earned fills the meter and the jar (spending never takes anything out) ----- */
@@ -43,7 +43,7 @@ function onQuest(id,x){
   if(!earned)return;
   let pay=earned;
   const dl=d.daily,trail=dl&&Array.isArray(dl.ids)&&dl.ids.includes(id);
-  if(!trail){s.full++;if(s.full>SB.QUEST_FULL)pay=Math.min(earned,SB.QUEST_AFTER)}
+  if(!trail)pay=Math.min(earned,SB.BASE);if(!s.ids.includes(id))s.ids.push(id);
   const cut=earned-pay;
   if(cut>0){
     d.stars=Math.max(0,(d.stars||0)-cut);x.stars=pay;
@@ -51,8 +51,9 @@ function onQuest(id,x){
     try{a.save();a.chrome()}catch(e){}
   }
   s.today+=pay;s.jar+=pay;s.total+=pay;s.last=d.stars||0;
+  award(d,s,pay);
 }
-function fixResult(){
+function fixResultOld(){
   if(!note)return;
   if(Date.now()-note.at>4000){note=null;return}
   const v=$("#view"),st=v&&v.querySelector('.stars[aria-label="3 stars"]');if(!st)return;
@@ -60,6 +61,47 @@ function fixResult(){
   st.textContent=n>0?"⭐".repeat(n):"";st.setAttribute("aria-label",n+(n===1?" star":" stars"));
   st.insertAdjacentHTML("afterend",'<p class="muted sb-note">Wow, '+SB.QUEST_FULL+" lanterns today! New ones earn "+SB.QUEST_AFTER+" ⭐ now. Tomorrow's lanterns are worth "+SB.QUEST_STARS+" again. 🌱</p>");
 }
+/* ----- milestones: every lantern pays the same, and bonuses come as the day's count grows (replaces the old "fewer stars after 6 lanterns") ----- */
+const festivalDone=()=>{try{return !!A().D().festival}catch(e){return false}};
+const lastMS=()=>SB.MS[SB.MS.length-1];
+const bonusFor=m=>m.at===lastMS().at&&festivalDone()?0:m.b;
+function milestones(){
+  const a=A();let d;try{d=a.D()}catch(e){return null}
+  const s=sbs(d);roll(s);
+  const n=s.ids.length,nx=SB.MS.find(m=>n<m.at)||null;
+  const left=nx?nx.at-n:0;
+  const line=n+(n===1?" lantern":" lanterns")+" lit today. "+(nx?left+(left===1?" more lantern":" more lanterns")+(bonusFor(nx)>0?" for +"+bonusFor(nx)+" ⭐!":" for the Grand Glow!"):"All of today's bonuses are lit!");
+  return {n,next:nx?{at:nx.at,left,bonus:bonusFor(nx),name:nx.n}:null,line,list:SB.MS.map(m=>({at:m.at,bonus:bonusFor(m),done:s.ms.includes(m.at)}))};
+}
+function award(d,s,pay){
+  const a=A(),n=s.ids.length;let got=null;
+  SB.MS.forEach(m=>{
+    if(n>=m.at&&!s.ms.includes(m.at)){
+      s.ms.push(m.at);
+      const b=bonusFor(m),final=m.at===lastMS().at,after=final&&festivalDone();
+      if(b>0){d.stars=(d.stars||0)+b;s.today+=b;s.jar+=b;s.total+=b}
+      got={at:m.at,bonus:b,name:after?"All "+m.at+" lit today":m.n,kind:after?"grand":m.k};
+      try{window.dispatchEvent(new CustomEvent("gt-milestone",{detail:got}))}catch(e){}
+    }
+  });
+  s.last=d.stars||0;
+  note={pay,at:Date.now(),got};
+  try{a.save();a.chrome()}catch(e){}
+}
+function fixResult(){
+  if(!note)return;
+  if(Date.now()-note.at>4000){note=null;return}
+  const v=$("#view"),st=v&&v.querySelector('.stars[aria-label="3 stars"]');if(!st)return;
+  const nt=note;note=null;const n=nt.pay,g=nt.got,m=milestones();
+  if(n!==3){st.textContent=n>0?"⭐".repeat(n):"";st.setAttribute("aria-label",n+(n===1?" star":" stars"))}
+  const html=(g?'<p class="sb-note sb-got">🎉 '+esc(g.name)+(g.bonus>0?" · +"+g.bonus+" ⭐ bonus":"")+"</p>":"")+(m?'<p class="muted sb-note">'+esc(m.line)+" 🌱</p>":"");
+  st.insertAdjacentHTML("afterend",html);
+}
+function msRow(){
+  const m=milestones();if(!m)return"";
+  return '<div class="sb-ms" aria-label="Lantern bonuses today">'+m.list.map(x=>'<span class="sb-m'+(x.done?" on":"")+(m.next&&m.next.at===x.at?" next":"")+'"><b>'+x.at+"</b><i>"+(x.done?"✓":x.bonus>0?"+"+x.bonus+"⭐":"🎆")+"</i></span>").join("")+'</div><small class="muted">'+esc(m.line)+"</small>";
+}
+const MSCSS=".sb-ms{display:flex;gap:6px;margin:6px 0 2px}.sb-m{flex:1;display:flex;flex-direction:column;align-items:center;padding:3px 2px;border-radius:12px;background:#f3f0fa;font-size:.8rem;line-height:1.15}.sb-m b{font-size:.95rem}.sb-m i{font-style:normal;font-size:.7rem;color:#b45309;font-weight:800}.sb-m.on{background:#bbf7d0}.sb-m.on i{color:#15803d}.sb-m.next{outline:2px solid #6d3fe0}.sb-got{font-weight:900;color:#b45309;margin:6px 0}";
 /* ----- the jar ----- */
 function gift(d){
   const R=window.GTRewards,g=G();let p;try{p=g&&g.P&&g.P()}catch(e){p=null}
@@ -93,7 +135,7 @@ function jarSVG(p){
 function cardHTML(){
   const a=A(),d=a.D(),s=sbs(d);roll(s);
   const p=s.jar/SB.JAR_CAP,left=Math.max(0,SB.JAR_CAP-s.jar);
-  return '<div class="sb-card" data-v="'+s.jar+"|"+s.today+'">'+jarSVG(p)+'<div class="sb-main"><div class="sb-row"><b>Glow Jar</b><span class="sb-today">Today ⭐ '+s.today+'</span></div><div class="sb-bar" role="img" aria-label="'+s.jar+" of "+SB.JAR_CAP+' stars in the jar"><i style="width:'+Math.min(100,Math.round(p*100))+'%"></i></div><small class="muted">'+s.jar+" / "+SB.JAR_CAP+" ⭐ · "+left+" more for a free gift!</small></div></div>";
+  return '<div class="sb-card" data-v="'+s.jar+"|"+s.today+"|"+s.ids.length+"|"+s.ms.length+'">'+jarSVG(p)+'<div class="sb-main"><div class="sb-row"><b>Glow Jar</b><span class="sb-today">Today ⭐ '+s.today+'</span></div><div class="sb-bar" role="img" aria-label="'+s.jar+" of "+SB.JAR_CAP+' stars in the jar"><i style="width:'+Math.min(100,Math.round(p*100))+'%"></i></div><small class="muted">'+s.jar+" / "+SB.JAR_CAP+" ⭐ · "+left+" more for a free gift!</small>"+msRow()+"</div></div>";
 }
 function paint(force){
   const a=A(),v=$("#view");if(!a||!a.D||!v)return;
@@ -101,7 +143,7 @@ function paint(force){
   sync();
   const old=host.querySelector(".sb-card");
   const d=a.D(),s=sbs(d);
-  if(old&&!force&&old.dataset.v===s.jar+"|"+s.today)return;
+  if(old&&!force&&old.dataset.v===s.jar+"|"+s.today+"|"+s.ids.length+"|"+s.ms.length)return;
   if(old)old.remove();
   const ci=host.querySelector(".ci-card"),slots=host.querySelector(".dslots");
   const html=cardHTML();
@@ -111,7 +153,7 @@ function paint(force){
 function css(){
   if(document.getElementById("sb-css"))return;
   const st=document.createElement("style");st.id="sb-css";
-  st.textContent=".sb-card{display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 12px;border:3px dashed #d9c9ff;border-radius:18px;background:#faf6ff;text-align:left}.sb-jar{flex:0 0 auto}.sb-main{flex:1;min-width:0}.sb-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.sb-today{font-weight:900;font-size:.85rem;color:#b45309}.sb-bar{height:12px;margin:4px 0;border-radius:99px;background:#e9e1fb;overflow:hidden}.sb-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffd54a,#fb923c);transition:width .4s}body.reduce .sb-bar i{transition:none}";
+  st.textContent=".sb-card{display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 12px;border:3px dashed #d9c9ff;border-radius:18px;background:#faf6ff;text-align:left}.sb-jar{flex:0 0 auto}.sb-main{flex:1;min-width:0}.sb-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.sb-today{font-weight:900;font-size:.85rem;color:#b45309}.sb-bar{height:12px;margin:4px 0;border-radius:99px;background:#e9e1fb;overflow:hidden}.sb-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffd54a,#fb923c);transition:width .4s}body.reduce .sb-bar i{transition:none}"+MSCSS;
   document.head.appendChild(st);
 }
 function start(){
@@ -129,6 +171,6 @@ function start(){
   if(v){new MutationObserver(()=>{fixResult();paint(false)}).observe(v,{childList:true});paint(false)}
   setInterval(()=>{sync();paint(false)},2000);
 }
-window.GTStarBalance={SB,sync,paint,state:()=>{const d=A().D();return JSON.parse(JSON.stringify(sbs(d)))}};
+window.GTStarBalance={SB,milestones,sync,paint,state:()=>{const d=A().D();return JSON.parse(JSON.stringify(sbs(d)))}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

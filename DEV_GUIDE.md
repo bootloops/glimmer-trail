@@ -115,6 +115,8 @@ GT_API.S().settings.showAllGames=true;GT_API.save()
 | Pet walk: ideas on each walk (Seedlings, Sprouts, Explorers), how far apart the glowing spots are, how long the path after the last one is, how many recent ideas are not repeated, stars for the first walk each day | `petwalk.js` `PW` (`IDEAS`, `SPACING`, `TAIL`, `SEEN_KEEP`, `STARS_PER_DAY`) | 3 / 4 / 5, 430, 320, 24, 1 | `GTPetWalk.PW.SPACING=300` then start a walk |
 | Pet walk: the built-in ideas (eight per time of day) and the keepsakes | `petwalk.js` `IDEAS`, `KEEPW` | 32 ideas, 4 keepsakes | `GTPetWalk.ideas` |
 | Pet House keys: how fast the pet walks with the keyboard (rooms a second), how close counts as next to a thing, how many times the hint shows, how long a hop lasts | `phkeys.js` `KN` (`SPEED`, `REACH`, `HINTS`, `HOP_MS`) | .42, .13, 3, 900 | `GTPetKeys.KN.SPEED=.6` |
+| Lantern milestones: stars for each lantern, and the bonus stars paid when 1, 3, 6, 10 and 15 lanterns are finished in a day (the 15th pays 0 after the Firefly Festival, because the Grand Glow pays) | `starbalance.js` `SB` (`BASE`, `MS`) | 2 each; +2, +1, +2, +3, +3 | `GTStarBalance.SB.BASE=3` |
+| Milestone scenes: how many seconds each scene plays, how many lanterns and fireworks | `milestones.js` `MS` (`SECS`, `LANTERNS`, `BURSTS`) | 3 to 7 seconds | `GTMilestones.play("festival")` |
 | Code Lab unlock prize | `codetrail.js` `checkUnlock` | 5 stars | no |
 | Word Detective stars: Word of the Day, per practice word, practice words per day | `worddetective.js` `WD` | 2, 1, 6 | no |
 | Word Detective word length, tries and hints by band and level | `worddetective.js` `LEN`, `TRIES`, `HINTS` | Seedlings 3-4 letters, Sprouts 4-5, Explorers 5-6; 6 or 7 tries; 3, 2, 1 hints | no |

@@ -61,7 +61,7 @@ function decorate(){
     ml.innerHTML="🏮 <b>"+n+"</b>/"+tot;
     ml.setAttribute("aria-label",n+" of "+tot+" lanterns glowing today");
     ml.title="Lanterns glowing today. They rest every night, so light them again each day!";
-    if(!ml.dataset.gl){ml.dataset.gl="1";ml.setAttribute("role","button");ml.tabIndex=0;const say=()=>{try{a.toast("🌙 The lanterns rest every night. Light them again today!")}catch(e){}};ml.addEventListener("click",say);ml.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();say()}})}
+    if(!ml.dataset.gl){ml.dataset.gl="1";ml.setAttribute("role","button");ml.tabIndex=0;const say=()=>{try{a.toast("🌙 The lanterns rest every night. Light them again today!"+(()=>{try{const m=window.GTStarBalance.milestones();return m&&m.next?" "+m.next.left+" more for "+(m.next.bonus>0?"+"+m.next.bonus+" ⭐.":"the Grand Glow."):""}catch(e){return""}})())}catch(e){}};ml.addEventListener("click",say);ml.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();say()}})}
   }
   isl.forEach(b=>{
     const id=b.dataset.q,l=lit.has(id);
