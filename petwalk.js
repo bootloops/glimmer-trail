@@ -129,43 +129,43 @@ function start(o){
   return true;
 }
 function decorate(tod){
-  const st=$("#pf-stage");if(!st||$(".pw-wash",st))return;
+  const st=$("#pf-stage");if(!st||$(".pwk-wash",st))return;
   st.dataset.tod=tod;
-  let h='<div class="pw-wash '+tod+'" aria-hidden="true"></div><div class="pw-sky '+tod+'" aria-hidden="true">';
-  if(tod==="night"){h+='<span class="pw-moon">🌙</span>';for(let i=0;i<16;i++)h+='<i class="pw-star" style="left:'+((i*37+11)%96)+'%;top:'+((i*17+5)%34)+'%;animation-delay:'+(i%5)*.4+'s"></i>';for(let i=0;i<9;i++)h+='<i class="pw-ff" style="left:'+((i*29+8)%92)+'%;top:'+(52+(i*13)%36)+'%;animation-delay:'+(i%4)*.7+'s"></i>'}
-  else if(tod==="evening"){h+='<span class="pw-sun low">🌇</span>';for(let i=0;i<5;i++)h+='<i class="pw-ff gold" style="left:'+((i*31+14)%88)+'%;top:'+(58+(i*11)%28)+'%;animation-delay:'+(i%3)*.8+'s"></i>'}
-  else if(tod==="morning")h+='<span class="pw-sun rise">🌅</span>';
-  else h+='<span class="pw-sun high">☀️</span>';
+  let h='<div class="pwk-wash '+tod+'" aria-hidden="true"></div><div class="pwk-sky '+tod+'" aria-hidden="true">';
+  if(tod==="night"){h+='<span class="pwk-moon">🌙</span>';for(let i=0;i<16;i++)h+='<i class="pwk-star" style="left:'+((i*37+11)%96)+'%;top:'+((i*17+5)%34)+'%;animation-delay:'+(i%5)*.4+'s"></i>';for(let i=0;i<9;i++)h+='<i class="pwk-ff" style="left:'+((i*29+8)%92)+'%;top:'+(52+(i*13)%36)+'%;animation-delay:'+(i%4)*.7+'s"></i>'}
+  else if(tod==="evening"){h+='<span class="pwk-sun low">🌇</span>';for(let i=0;i<5;i++)h+='<i class="pwk-ff gold" style="left:'+((i*31+14)%88)+'%;top:'+(58+(i*11)%28)+'%;animation-delay:'+(i%3)*.8+'s"></i>'}
+  else if(tod==="morning")h+='<span class="pwk-sun rise">🌅</span>';
+  else h+='<span class="pwk-sun high">☀️</span>';
   st.insertAdjacentHTML("beforeend",h+"</div>");
 }
 const bubbleSet=t=>{const e=$("#bub");if(e)e.textContent=t};
 const body=h=>{const e=$("#qbody");if(e)e.innerHTML=h};
-const next=i=>{const nb=$("#pw-next");if(!nb)return;nb.onclick=()=>{try{window.GTPlatformer._state().quest.Q.steps[i+1]()}catch(e){}}};
+const next=i=>{const nb=$("#pwk-next");if(!nb)return;nb.onclick=()=>{try{window.GTPlatformer._state().quest.Q.steps[i+1]()}catch(e){}}};
 function ideaStep(i){
   const it=W.ideas[i],band=W.band,text=band==="s"&&it.s?it.s:it.t,kd=KIND[it.k];
   bubbleSet(W.pet+" "+text);speak(text);
   const chips={q:[["🗣️","I told my pet","qtold"]].concat(band!=="s"?[["✍️","Write it down","qwrite"]]:[]).concat([["🤔","I am still thinking","qthink"]]),
     t:[["👀","I noticed!","tyes"],["🤔","It is hard to see","thard"]],
     s:[["💗","Be kind","skind"],["🦁","Be brave","sbrave"],["🔍","Be curious","scurious"]]}[it.k];
-  body('<p class="muted pw-kind">'+kd.e+" "+esc(kd.l)+'</p><div class="pw-chips">'+chips.map(c=>'<button type="button" class="chip pw-chip" data-r="'+c[2]+'">'+c[0]+" "+esc(c[1])+"</button>").join("")+'</div><div id="pw-reply"></div>');
+  body('<p class="muted pwk-kind">'+kd.e+" "+esc(kd.l)+'</p><div class="pwk-chips">'+chips.map(c=>'<button type="button" class="chip pwk-chip" data-r="'+c[2]+'">'+c[0]+" "+esc(c[1])+"</button>").join("")+'</div><div id="pwk-reply"></div>');
   const reply=r=>{
     const line=pickOf(REPLY[r]);
-    let h='<p class="pw-pet">'+esc(W.pet+" "+line)+"</p>";
-    if(band==="e"&&it.f)h+='<p class="pw-deeper">🕯️ Go deeper: '+esc(it.f)+"</p>";
-    h+='<div class="row"><button class="big" id="pw-next" type="button">Keep walking ▶</button></div>';
-    $("#pw-reply").innerHTML=h;speak(line);$$(".pw-chip").forEach(b=>b.disabled=true);next(i);
-    const nb=$("#pw-next");if(nb)try{nb.focus({preventScroll:true})}catch(e){}
+    let h='<p class="pwk-pet">'+esc(W.pet+" "+line)+"</p>";
+    if(band==="e"&&it.f)h+='<p class="pwk-deeper">🕯️ Go deeper: '+esc(it.f)+"</p>";
+    h+='<div class="row"><button class="big" id="pwk-next" type="button">Keep walking ▶</button></div>';
+    $("#pwk-reply").innerHTML=h;speak(line);$$(".pwk-chip").forEach(b=>b.disabled=true);next(i);
+    const nb=$("#pwk-next");if(nb)try{nb.focus({preventScroll:true})}catch(e){}
     if(W.seenMark!==i){W.seenMark=i;const w=WK();w.seen.push(it.id);if(w.seen.length>PW.SEEN_KEEP)w.seen=w.seen.slice(-PW.SEEN_KEEP);save()}
   };
-  $$(".pw-chip").forEach(b=>b.onclick=()=>{
+  $$(".pwk-chip").forEach(b=>b.onclick=()=>{
     const r=b.dataset.r;
     if(r!=="qwrite"){reply(r);return}
-    $$(".pw-chip").forEach(x=>x.disabled=true);
-    $("#pw-reply").innerHTML='<label class="sr-only" for="pw-ta">Your note</label><textarea id="pw-ta" class="ig-ta" maxlength="'+PW.MAXNOTE+'" rows="3" placeholder="Write a little here."></textarea><label class="ig-share"><input type="checkbox" id="pw-share"> Share this with my grown-up</label><p class="muted" style="font-size:.85rem">Your journal stays on this device. Only notes you choose to share can be seen by a grown-up.</p><div class="row"><button class="big" id="pw-save" type="button" disabled>Save to my journal 🌱</button><button class="ghost" id="pw-skipw" type="button">Skip</button></div>';
-    const ta=$("#pw-ta"),sv=$("#pw-save");
+    $$(".pwk-chip").forEach(x=>x.disabled=true);
+    $("#pwk-reply").innerHTML='<label class="sr-only" for="pwk-ta">Your note</label><textarea id="pwk-ta" class="ig-ta" maxlength="'+PW.MAXNOTE+'" rows="3" placeholder="Write a little here."></textarea><label class="ig-share"><input type="checkbox" id="pwk-share"> Share this with my grown-up</label><p class="muted" style="font-size:.85rem">Your journal stays on this device. Only notes you choose to share can be seen by a grown-up.</p><div class="row"><button class="big" id="pwk-save" type="button" disabled>Save to my journal 🌱</button><button class="ghost" id="pwk-skipw" type="button">Skip</button></div>';
+    const ta=$("#pwk-ta"),sv=$("#pwk-save");
     ta.oninput=()=>{sv.disabled=ta.value.trim().length<3};
-    sv.onclick=()=>{addNote(text,ta.value.trim().slice(0,PW.MAXNOTE),!!$("#pw-share").checked);W.notes++;reply("qwrote")};
-    $("#pw-skipw").onclick=()=>reply("qthink");
+    sv.onclick=()=>{addNote(text,ta.value.trim().slice(0,PW.MAXNOTE),!!$("#pwk-share").checked);W.notes++;reply("qwrote")};
+    $("#pwk-skipw").onclick=()=>reply("qthink");
     try{ta.focus({preventScroll:true})}catch(e){}
   });
 }
@@ -178,13 +178,13 @@ function addNote(q,t,share){
 function homeStep(){
   bubbleSet(W.pet+" We are home! What was your favorite part of our walk?");speak("We are home! What was your favorite part of our walk?");
   const opts=W.ideas.map((x,i)=>[KIND[x.k].e,(W.band==="s"&&x.s?x.s:x.t).replace(/^(.{44}).+$/,"$1…")]).concat([["🌟","All of it"]]);
-  body('<div class="pw-chips">'+opts.map((o,i)=>'<button type="button" class="chip pw-fav" data-i="'+i+'">'+o[0]+" "+esc(o[1])+"</button>").join("")+'</div><div id="pw-reply"></div>');
-  $$(".pw-fav").forEach(b=>b.onclick=()=>{
-    $$(".pw-fav").forEach(x=>x.disabled=true);W.fav=+b.dataset.i;
+  body('<div class="pwk-chips">'+opts.map((o,i)=>'<button type="button" class="chip pwk-fav" data-i="'+i+'">'+o[0]+" "+esc(o[1])+"</button>").join("")+'</div><div id="pwk-reply"></div>');
+  $$(".pwk-fav").forEach(b=>b.onclick=()=>{
+    $$(".pwk-fav").forEach(x=>x.disabled=true);W.fav=+b.dataset.i;
     const line=pickOf(["I loved that part too.","That was a good one. Thank you for walking with me.","Me too. Let us do it again soon."]);
-    $("#pw-reply").innerHTML='<p class="pw-pet">'+esc(W.pet+" "+line)+'</p><div class="row"><button class="big" id="pw-finish" type="button">Finish the walk 🌟</button></div>';
-    speak(line);$("#pw-finish").onclick=endWalk;
-    try{$("#pw-finish").focus({preventScroll:true})}catch(e){}
+    $("#pwk-reply").innerHTML='<p class="pwk-pet">'+esc(W.pet+" "+line)+'</p><div class="row"><button class="big" id="pwk-finish" type="button">Finish the walk 🌟</button></div>';
+    speak(line);$("#pwk-finish").onclick=endWalk;
+    try{$("#pwk-finish").focus({preventScroll:true})}catch(e){}
   });
 }
 function endWalk(){
@@ -200,20 +200,20 @@ function endWalk(){
   save();try{a.confetti()}catch(e){}
   const gifts=Z?Z.gifts.slice():[];
   bubbleSet(W.pet+" What a lovely walk!");
-  body('<div class="pw-end"><p><b>Walk complete! ✨</b></p><p>✨ '+total+" sparkle"+(total===1?"":"s")+(Z&&Z.found?" · "+Z.found+" secret"+(Z.found===1?"":"s")+" found":"")+"</p>"+(star?"<p>+"+star+" ⭐ for your walk today</p>":"")+(keep?'<div class="tre" style="margin-bottom:8px;text-align:left"><span>'+esc(keep[1])+'</span><div><b>New keepsake: '+esc(keep[2])+'</b><br><small class="muted">Play with it in the Pet House.</small></div></div>':"")+gifts.map(i=>'<div class="tre" style="margin-bottom:8px;text-align:left"><span>'+esc(i.e)+'</span><div><b>Secret gift: '+esc(i.n)+'</b></div></div>').join("")+'</div><div class="row"><button class="big" id="pw-map" type="button">Back to the map</button></div>');
+  body('<div class="pwk-end"><p><b>Walk complete! ✨</b></p><p>✨ '+total+" sparkle"+(total===1?"":"s")+(Z&&Z.found?" · "+Z.found+" secret"+(Z.found===1?"":"s")+" found":"")+"</p>"+(star?"<p>+"+star+" ⭐ for your walk today</p>":"")+(keep?'<div class="tre" style="margin-bottom:8px;text-align:left"><span>'+esc(keep[1])+'</span><div><b>New keepsake: '+esc(keep[2])+'</b><br><small class="muted">Play with it in the Pet House.</small></div></div>':"")+gifts.map(i=>'<div class="tre" style="margin-bottom:8px;text-align:left"><span>'+esc(i.e)+'</span><div><b>Secret gift: '+esc(i.n)+'</b></div></div>').join("")+'</div><div class="row"><button class="big" id="pwk-map" type="button">Back to the map</button></div>');
   speak("Walk complete!");
-  $("#pw-map").onclick=()=>{const b=$("#pf-back");if(b)b.click()};
+  $("#pwk-map").onclick=()=>{const b=$("#pf-back");if(b)b.click()};
   const nb=$("#pf-notnow");if(nb)nb.hidden=true;
 }
 
 /* ---------- starting a walk from the map and from Grown-ups ---------- */
 function injectBtn(){
-  const v=$("#view");if(!v||!A()||!A().prof||$("#pw-btn")||$("#pf-root"))return;
+  const v=$("#view");if(!v||!A()||!A().prof||$("#pwk-btn")||$("#pf-root"))return;
   if(!v.querySelector(".island"))return;
   let p=null;try{p=A().prof()}catch(e){}
   if(!p||!p.adv||!bridge())return;
   const t=todInfo(todPick()),b=document.createElement("button");
-  b.id="pw-btn";b.type="button";b.className="pw-btn";b.innerHTML="<span aria-hidden=\"true\">"+t[1]+"</span> "+esc(t[2])+" walk";
+  b.id="pwk-btn";b.type="button";b.className="pwk-btn";b.innerHTML="<span aria-hidden=\"true\">"+t[1]+"</span> "+esc(t[2])+" walk";
   b.setAttribute("aria-label","Take your pet for a "+t[2].toLowerCase()+" walk");
   const nav=$("#nav"),h=nav&&getComputedStyle(nav).display!=="none"?nav.offsetHeight:0;b.style.bottom=(h+14)+"px";
   b.onclick=()=>{start()};
@@ -222,26 +222,26 @@ function injectBtn(){
 function counts(){let ap=0;try{ap=(window.GTAdvPacks?window.GTAdvPacks.walks("",""):[]).filter(w=>w.ai).length}catch(e){}return {builtin:IDEAS.length,approved:ap}}
 function injectGU(){
   const v=$("#view"),gu=v&&v.querySelector(".gu"),pf=gu&&gu.querySelector("#pf-sec");
-  if(!gu||!pf||gu.querySelector("#pw-sec")||!A()||!A().S)return;
+  if(!gu||!pf||gu.querySelector("#pwk-sec")||!A()||!A().S)return;
   let cur="auto";try{cur=A().S().settings.walkTod||"auto"}catch(e){}
   const c=counts();
-  pf.insertAdjacentHTML("afterend",'<h3>🐾 Settings: Pet walk (preview)</h3><div class="card" id="pw-sec"><p>A calm walk with the pet where things to wonder about (a question, something to notice, a little what-if) wait along the path. What they find follows the time of day. A <b>Walk</b> button shows on the map for explorers who have Adventure style on. Answers are never scored; Sprouts and Explorers can write a short note, which stays private unless the child shares it.</p><label for="pw-tod">Time of day</label><select id="pw-tod">'+[["auto","Automatic (the clock)"]].concat(TODS.map(t=>[t[0],t[1]+" "+t[2]])).map(k=>'<option value="'+k[0]+'"'+(k[0]===cur?" selected":"")+">"+esc(k[1])+"</option>").join("")+'</select><div class="row" style="margin-top:10px"><button class="big" id="pw-try" type="button">▶ Try a walk</button></div><p class="muted" style="margin-top:8px">'+c.builtin+" ideas are built in"+(c.approved?", plus "+c.approved+" approved in the Adventure Workshop":"")+". Approved ideas from the Adventure Workshop are mixed in automatically.</p></div>");
-  $("#pw-tod").onchange=e=>{try{A().S().settings.walkTod=e.target.value;if(A().save)A().save()}catch(err){}};
-  $("#pw-try").onclick=()=>{if(!start({test:true}))try{A().toast("The walk is not available right now.")}catch(e){}};
+  pf.insertAdjacentHTML("afterend",'<h3>🐾 Settings: Pet walk (preview)</h3><div class="card" id="pwk-sec"><p>A calm walk with the pet where things to wonder about (a question, something to notice, a little what-if) wait along the path. What they find follows the time of day. A <b>Walk</b> button shows on the map for explorers who have Adventure style on. Answers are never scored; Sprouts and Explorers can write a short note, which stays private unless the child shares it.</p><label for="pwk-tod">Time of day</label><select id="pwk-tod">'+[["auto","Automatic (the clock)"]].concat(TODS.map(t=>[t[0],t[1]+" "+t[2]])).map(k=>'<option value="'+k[0]+'"'+(k[0]===cur?" selected":"")+">"+esc(k[1])+"</option>").join("")+'</select><div class="row" style="margin-top:10px"><button class="big" id="pwk-try" type="button">▶ Try a walk</button></div><p class="muted" style="margin-top:8px">'+c.builtin+" ideas are built in"+(c.approved?", plus "+c.approved+" approved in the Adventure Workshop":"")+". Approved ideas from the Adventure Workshop are mixed in automatically.</p></div>");
+  $("#pwk-tod").onchange=e=>{try{A().S().settings.walkTod=e.target.value;if(A().save)A().save()}catch(err){}};
+  $("#pwk-try").onclick=()=>{if(!start({test:true}))try{A().toast("The walk is not available right now.")}catch(e){}};
 }
 function css(){
-  if($("#pw-css"))return;
-  const s=document.createElement("style");s.id="pw-css";
+  if($("#pwk-css"))return;
+  const s=document.createElement("style");s.id="pwk-css";
   s.textContent=
-".pw-btn{position:fixed;left:12px;z-index:30;padding:10px 16px;border-radius:999px;border:3px solid #fff;background:#f59e0b;color:#fff;font-weight:800;font-size:1rem;box-shadow:0 4px 14px rgba(70,50,20,.35);cursor:pointer}.pw-btn:active{transform:scale(.96)}"+
-".pw-wash{position:absolute;inset:0;pointer-events:none;z-index:2}.pw-wash.night{background:rgba(25,30,90,.46);mix-blend-mode:multiply}.pw-wash.evening{background:rgba(255,140,70,.20);mix-blend-mode:multiply}.pw-wash.morning{background:rgba(255,205,225,.16)}"+
-".pw-sky{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}.pw-moon{position:absolute;right:14%;top:8%;font-size:2.4rem;filter:drop-shadow(0 0 12px rgba(255,250,210,.9))}"+
-".pw-sun{position:absolute;font-size:2.6rem}.pw-sun.low{right:10%;top:18%;filter:drop-shadow(0 0 14px rgba(255,150,60,.9))}.pw-sun.rise{left:10%;top:16%;filter:drop-shadow(0 0 14px rgba(255,190,120,.9))}.pw-sun.high{right:12%;top:6%;filter:drop-shadow(0 0 16px rgba(255,230,120,.9))}"+
-".pw-star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;animation:pwTw 3s ease-in-out infinite}"+
-".pw-ff{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff9a8;box-shadow:0 0 10px 3px rgba(255,245,150,.85);animation:pwFf 5s ease-in-out infinite}.pw-ff.gold{background:#ffd27a;box-shadow:0 0 10px 3px rgba(255,190,90,.8)}"+
+".pwk-btn{position:fixed;left:12px;z-index:30;padding:10px 16px;border-radius:999px;border:3px solid #fff;background:#f59e0b;color:#fff;font-weight:800;font-size:1rem;box-shadow:0 4px 14px rgba(70,50,20,.35);cursor:pointer}.pwk-btn:active{transform:scale(.96)}"+
+".pwk-wash{position:absolute;inset:0;pointer-events:none;z-index:2}.pwk-wash.night{background:rgba(25,30,90,.46);mix-blend-mode:multiply}.pwk-wash.evening{background:rgba(255,140,70,.20);mix-blend-mode:multiply}.pwk-wash.morning{background:rgba(255,205,225,.16)}"+
+".pwk-sky{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}.pwk-moon{position:absolute;right:14%;top:8%;font-size:2.4rem;filter:drop-shadow(0 0 12px rgba(255,250,210,.9))}"+
+".pwk-sun{position:absolute;font-size:2.6rem}.pwk-sun.low{right:10%;top:18%;filter:drop-shadow(0 0 14px rgba(255,150,60,.9))}.pwk-sun.rise{left:10%;top:16%;filter:drop-shadow(0 0 14px rgba(255,190,120,.9))}.pwk-sun.high{right:12%;top:6%;filter:drop-shadow(0 0 16px rgba(255,230,120,.9))}"+
+".pwk-star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;animation:pwTw 3s ease-in-out infinite}"+
+".pwk-ff{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff9a8;box-shadow:0 0 10px 3px rgba(255,245,150,.85);animation:pwFf 5s ease-in-out infinite}.pwk-ff.gold{background:#ffd27a;box-shadow:0 0 10px 3px rgba(255,190,90,.8)}"+
 "@keyframes pwTw{0%,100%{opacity:.25}50%{opacity:1}}@keyframes pwFf{0%,100%{transform:translate(0,0);opacity:.3}50%{transform:translate(14px,-18px);opacity:1}}"+
-"body.reduce .pw-star,body.reduce .pw-ff{animation:none;opacity:.8}"+
-".pw-chips{display:flex;flex-direction:column;gap:8px;margin:8px 0}.pw-chip,.pw-fav{text-align:left}.pw-chip:disabled,.pw-fav:disabled{opacity:.55}.pw-kind{margin:0}.pw-pet{background:#fef3c7;border-radius:12px;padding:8px 12px;font-weight:700}.pw-deeper{background:#ede9fe;border-radius:12px;padding:8px 12px;font-weight:600}.pw-end p{margin:6px 0}";
+"body.reduce .pwk-star,body.reduce .pwk-ff{animation:none;opacity:.8}"+
+".pwk-chips{display:flex;flex-direction:column;gap:8px;margin:8px 0}.pwk-chip,.pwk-fav{text-align:left}.pwk-chip:disabled,.pwk-fav:disabled{opacity:.55}.pwk-kind{margin:0}.pwk-pet{background:#fef3c7;border-radius:12px;padding:8px 12px;font-weight:700}.pwk-deeper{background:#ede9fe;border-radius:12px;padding:8px 12px;font-weight:600}.pwk-end p{margin:6px 0}";
   document.head.appendChild(s);
 }
 function boot(){

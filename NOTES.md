@@ -133,3 +133,10 @@ Patches have been delivered as Python scripts that edit files by matching exact 
 
 ## Ideas parked
 See `ROADMAP.md`.
+
+## Class name prefixes (read before adding CSS)
+
+The Pet House builds its wall and floor classes from item ids: `pw-sky`, `pw-sun`, `pw-pink`, `pw-meadow`, `pw-night` and `pf-wood`, `pf-grass`, `pf-rug`, `pf-cloud`. A new rule like `.pw-sky{...}` therefore restyles the whole Pet House room. Never start a new class with `pw-` (use `pwk-` for the pet walk) and never reuse those wall or floor names.
+
+Prefixes in use: `ph-` Pet House, `pm-` rooms, `pc-` pet card, `kc-` kitchen cards, `pb-` story book, `ps-` pill sheets, `pf-` adventure levels, `pwk-` pet walk, `ig-` Inner Garden, `aw-` Adventure Workshop, `pk-` Pet House keys. Check a new prefix with a search before using it.
+

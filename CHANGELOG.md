@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Pet House: the pet walk styles used class names that match the Pet House wall classes (pw-sky, pw-sun), which stretched the room over the stats row, menus and buttons. Pet walk classes now start with pwk-
+
 ### Added
 - Pet House: walk the pet with the keyboard like in the adventure levels (arrows or A and D to walk, Space or Up to hop, Enter or E to use the glowing thing, Shift with the arrows or Page Up and Down to change room)
 
