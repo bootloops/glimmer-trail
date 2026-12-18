@@ -210,8 +210,8 @@ function ideaStep(i){
     s:[["💗","Be kind","skind"],["🦁","Be brave","sbrave"],["🔍","Be curious","scurious"]]}[it.k];
   const side=it.k==="t"?[["🤔","Hard to see","thard"],["🗣️","Tell my pet","qtold"]]:[["🗣️","Tell my pet","qtold"]].concat(band!=="s"?[["✍️","Write my own","qwrite"]]:[]).concat([["🤔","Still thinking","qthink"]]);
   const btn=(c,cls)=>'<button type="button" class="'+cls+' pwk-chip" data-r="'+c[2]+'">'+c[0]+" "+esc(c[1])+"</button>";
-  let h='<p class="muted pwk-kind">'+kd.e+" "+esc(kd.l)+(multi?" · pick all you like":"")+"</p>";
-  if(opts.length)h+='<div class="pwk-opts'+(band==="s"?" big":"")+'">'+opts.map((o,j)=>'<button type="button" class="chip pwk-opt" data-j="'+j+'">'+esc(o)+"</button>").join("")+'</div><div class="pwk-side">'+side.map(c=>btn(c,"ghost")).join("")+"</div>";
+  let h='<p class="muted pwk-kind">'+kd.e+" "+esc(kd.l)+(multi?" · tap any you like":"")+"</p>";
+  if(opts.length)h+='<div class="pwk-opts'+(band==="s"?" lg":"")+'">'+opts.map((o,j)=>'<button type="button" class="chip pwk-opt" data-j="'+j+'">'+esc(o)+"</button>").join("")+'</div><div class="pwk-side">'+side.map(c=>btn(c,"ghost")).join("")+"</div>";
   else h+='<div class="pwk-chips">'+generic.map(c=>btn(c,"chip")).join("")+"</div>";
   body(h+'<div id="pwk-reply"></div>');
   const mark=()=>{if(W.seenMark!==i){W.seenMark=i;const w=WK();w.seen.push(it.id);if(w.seen.length>PW.SEEN_KEEP)w.seen=w.seen.slice(-PW.SEEN_KEEP);save()}};
@@ -333,7 +333,7 @@ function css(){
 "@keyframes pwTw{0%,100%{opacity:.25}50%{opacity:1}}@keyframes pwFf{0%,100%{transform:translate(0,0);opacity:.3}50%{transform:translate(14px,-18px);opacity:1}}"+
 "body.reduce .pwk-star,body.reduce .pwk-ff{animation:none;opacity:.8}"+
 ".pwk-chips{display:flex;flex-direction:column;gap:8px;margin:8px 0}.pwk-chip,.pwk-fav{text-align:left}.pwk-chip:disabled,.pwk-fav:disabled{opacity:.55}.pwk-kind{margin:0}.pwk-pet{background:#fef3c7;border-radius:12px;padding:8px 12px;font-weight:700}.pwk-deeper{background:#ede9fe;border-radius:12px;padding:8px 12px;font-weight:600}.pwk-end p{margin:6px 0}"+
-".pwk-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.pwk-opt{min-height:54px;text-align:left;justify-content:flex-start;font-weight:800}.pwk-opt.on{background:#fde68a;border-color:#f59e0b}.pwk-opts.big{grid-template-columns:1fr}.pwk-opts.big .pwk-opt{min-height:64px;font-size:1.1rem}"+
+".pwk-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.pwk-opt{min-height:54px;text-align:left;justify-content:flex-start;font-weight:800}.pwk-opt.on{background:#fde68a;border-color:#f59e0b}.pwk-opts.lg{grid-template-columns:1fr}.pwk-opts.lg .pwk-opt{min-height:64px;font-size:1.1rem}.pwk-opt{color:#3b2f55}"+
 ".pwk-opts.compact .pwk-opt{min-height:44px;padding-top:4px;padding-bottom:4px}.pwk-side{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.pwk-side .pwk-chip{flex:1 1 auto;min-height:42px;font-size:.9rem}"+
 ".pwk-go{margin:6px 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#6b5a8a;font-weight:700}.pwk-go .ghost{min-height:38px;white-space:nowrap}";
   document.head.appendChild(s);
