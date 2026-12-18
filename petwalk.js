@@ -207,6 +207,12 @@ function endWalk(){
 }
 
 /* ---------- starting a walk from the map and from Grown-ups ---------- */
+function placeBtn(b){
+  const nav=$("#nav"),h=nav&&getComputedStyle(nav).display!=="none"?nav.offsetHeight:0,dk=$("#mv-dock");
+  let bottom=h+14;
+  if(dk&&dk.offsetHeight){const r=dk.getBoundingClientRect();if(r.top>0)bottom=Math.max(bottom,Math.round(window.innerHeight-r.top+10))}
+  b.style.bottom=bottom+"px";
+}
 function injectBtn(){
   const v=$("#view");if(!v||!A()||!A().prof||$("#pwk-btn")||$("#pf-root"))return;
   if(!v.querySelector(".island"))return;
@@ -215,9 +221,10 @@ function injectBtn(){
   const t=todInfo(todPick()),b=document.createElement("button");
   b.id="pwk-btn";b.type="button";b.className="pwk-btn";b.innerHTML="<span aria-hidden=\"true\">"+t[1]+"</span> "+esc(t[2])+" walk";
   b.setAttribute("aria-label","Take your pet for a "+t[2].toLowerCase()+" walk");
-  const nav=$("#nav"),h=nav&&getComputedStyle(nav).display!=="none"?nav.offsetHeight:0;b.style.bottom=(h+14)+"px";
+  placeBtn(b);
   b.onclick=()=>{start()};
   v.appendChild(b);
+  setTimeout(()=>placeBtn(b),350);
 }
 function counts(){let ap=0;try{ap=(window.GTAdvPacks?window.GTAdvPacks.walks("",""):[]).filter(w=>w.ai).length}catch(e){}return {builtin:IDEAS.length,approved:ap}}
 function injectGU(){
@@ -246,6 +253,7 @@ function css(){
 }
 function boot(){
   css();registerKeeps();
+  window.addEventListener("resize",()=>{const b=$("#pwk-btn");if(b)placeBtn(b)});
   const v=$("#view");
   if(v){new MutationObserver(()=>{registerKeeps();injectBtn();injectGU()}).observe(v,{childList:true});injectBtn();injectGU()}
 }
