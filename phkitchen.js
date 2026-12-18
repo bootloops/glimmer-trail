@@ -159,8 +159,9 @@ function layout(){
   const rw=rr.width,rh=rr.height,w=Math.min(rw*.94,440),left=(rw-w)/2,petTop=pr.top-rr.top;
   let maxH=Math.min(rh*.78,440),bottom=rh-(petTop-16);
   const avail=petTop-16-8;
-  if(avail>=170)maxH=Math.min(maxH,avail);else{maxH=Math.min(rh*.84,440);bottom=rh-(8+maxH)}
-  const s=K.el.style;s.left=left+"px";s.width=w+"px";s.bottom=Math.max(6,bottom)+"px";s.maxHeight=maxH+"px";
+  if(K.el.classList.contains("kc-xl"))maxH=Math.min(rh*.94,520);
+  else if(avail>=170)maxH=Math.min(maxH,avail);else{maxH=Math.min(rh*.84,440);bottom=rh-(8+maxH)}
+  const s=K.el.style;s.left=left+"px";s.width=w+"px";if(K.el.classList.contains("kc-xl")){s.top="6px";s.bottom="auto"}else{s.top="";s.bottom=Math.max(6,bottom)+"px"}s.maxHeight=maxH+"px";
 }
 function cleanup(){
   if(!K)return;clearInterval(K.iv);clearTimeout(K.tm);cancelAnimationFrame(K.raf);
@@ -188,6 +189,7 @@ function startRecipe(id){
   const r=RECIPES[id];if(!r)return;
   if(K){cleanup()}
   if(!openCard("recipe",{id,r}))return;
+  if(r.clean)K.el.classList.add("kc-xl");
   step();
 }
 function dotsHTML(){const n=K.r.steps.length;return Array.from({length:n},(_,i)=>`<i class="${i<K.i?"done":i===K.i?"on":""}"></i>`).join("")}

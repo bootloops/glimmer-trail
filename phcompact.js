@@ -26,6 +26,14 @@ function css(){
   `#ph-room .kc-prog{height:${p(12)};margin:${p(4)} ${p(6)}}`,
   `#ph-room .kc-sticker{padding:${p(3)} ${p(10)};margin:${p(2)} 0;font-size:${r(.8)}}#ph-room .kc-real{margin-top:${p(4)};padding:${p(5)} ${p(9)}}#ph-room .kc-real p{font-size:${r(.76)};line-height:1.3}`,
   `#ph-room .kc-rec{margin:${p(5)} 0;padding:${p(5)} ${p(8)};border-radius:10px}#ph-room .kc-rhead span:first-child{font-size:${r(1.25)}}#ph-room .kc-rhead{gap:${p(6)};font-size:${r(.88)}}#ph-room .kc-badge{font-size:${r(.72)}}#ph-room .kc-rtip{font-size:${r(.72)};margin-top:${p(3)}}`,
+  /* the washroom activities (Wash Your Hands, Brush Your Teeth) and Bath Time are drawn a bit bigger so all of them can be read and tapped easily */
+  `#ph-room .kc-card.kc-xl{--cp:1.25}`,
+  `#ph-room .bth-card{--cp:1.3}`,
+  `#ph-room .bth-head{padding:${p(4)} ${p(8)} ${p(4)} ${p(12)};font-size:${r(.88)};gap:${p(8)}}`,
+  `#ph-room .bth-x,#ph-room .bth-snd{width:${p(30)};height:${p(30)};font-size:${r(.85)}}`,
+  `#ph-room .bth-body{padding:${p(6)} ${p(10)} ${p(10)}}#ph-room .bth-text{margin:0 0 ${p(6)};font-size:${r(.82)};line-height:1.3}`,
+  `#ph-room .bth-row{gap:${p(8)}}#ph-room .bth-tool,#ph-room .bth-pick{min-height:${p(54)};padding:${p(3)} ${p(6)}}#ph-room .bth-tool span,#ph-room .bth-pick span{font-size:${r(1.6)}}#ph-room .bth-tool small,#ph-room .bth-pick small{font-size:${r(.78)}}`,
+  `#ph-room .bth-dots{gap:${p(4)}}#ph-room .bth-dots i{width:${p(8)};height:${p(8)}}`,
   /* story book */
   `#ph-room .pb-book{border-width:3px;border-radius:18px;box-shadow:0 5px 0 rgba(59,47,85,.28),0 12px 22px rgba(59,47,85,.22)}`,
   `#ph-room .pb-head{padding:${p(3)} ${p(6)} ${p(3)} ${p(10)};font-size:${r(.88)}}#ph-room .pb-x{width:${p(30)};height:${p(30)};border-width:2px;font-size:${r(.85)}}`,
