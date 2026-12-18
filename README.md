@@ -1,6 +1,6 @@
 # Glimmer Trail
 
-A free, private, offline-capable "learn how to learn" game for children ages 3 to 11.
+A free, private, offline-capable "learn how to learn" game for children ages 3+.
 No accounts, no ads, no tracking, no chat with strangers, no links out. Everything a child does stays on their own device.
 
 Live site: https://bootloops.github.io/glimmer-trail/
