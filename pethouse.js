@@ -225,6 +225,6 @@ function start(){
   setInterval(wander,3000);
   enhance();
 }
-window.GTRooms={walkTo,step,state:S,act,switchPlace,enhance};
+window.GTRooms={walkTo,step,state:S,act,switchPlace,enhance,place,camFor,nA};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

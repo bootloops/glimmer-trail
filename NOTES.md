@@ -31,6 +31,7 @@ Everything lives in the repo root. Scripts are plain `<script>` files loaded by 
 | `pet.js` | Pet, store items, meters, `window.GTPet` |
 | `petworld.js`, `petbuddy.js` | Pet on the map and as a companion during quests |
 | `pethouse.js` | Pet House rooms, Closet, Shop button, outside areas, `window.GTRooms` |
+| `phkeys.js` | Keyboard for the Pet House: hold arrows or A and D to walk, Space hops, Enter or E uses the glowing thing, Shift with arrows changes room. Uses `GTRooms` (walking, camera, place). Class prefix `pk-` |
 | `dollhouse.js` | Dollhouse: animated SVG cutaway of the Pet House (Rooms button, `window.GTDollhouse`). Room list `ROOMS` holds each room's place, index and spot; tapping one calls `GTRooms.switchPlace` and `GTRooms.walkTo`. Add a room by adding a `ROOMS` entry and an art function |
 | `activity.js`, `rewards.js` | Activity log, daily prize chest |
 | `checkin.js` | Check-in and Weekly Treasure: a daily "Check in for Glim's gift" button inside the Today's Trail card (inserted above `.dslots`), a Mon-Sun week row, and a Weekly Treasure after 6 of 7 check-ins. Separate from the sparkle streak in `rewards.js`. Saves `d.ci`. Test days with `GTCheckin.at("2026-12-14")` |
