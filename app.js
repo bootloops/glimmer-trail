@@ -613,6 +613,8 @@ const TREAS=[
  {id:"mover",e:"🏃",t:"Mover",d:"Move your body 5 times",ok:d=>d.bodyfeel.length>=5||["stretch","moves","beat"].reduce((a,q)=>a+((d.done[q]||{}).count||0),0)>=5}
 ];
 function checkTreasures(){const d=D(),fresh=[];TREAS.forEach(t=>{if(!d.treasures.includes(t.id)&&t.ok(d)){d.treasures.push(t.id);fresh.push(t)}});if(fresh.length)save();return fresh}
+/* start a quest from a button that is not on the map (Today's trail, Play this again): if Adventure style is on for this explorer it opens as an adventure, otherwise as the classic quest, exactly like tapping its island on the map */
+function playQuest(id){try{if(window.GTQuestHost)window.GTQuestHost.armed={id,t:Date.now()}}catch(e){}go("quest",id)}
 function complete(){
   const q=Q.q,d=D(),t=today();
   const rec=d.done[q.id]||(d.done[q.id]={count:0,last:null});
@@ -635,8 +637,8 @@ function complete(){
   ${nq?`<button class="big teal" id="nxt">${nxId?"Today's trail":"Next"}: ${nq.emoji} ${nq.title}</button>`:""}
   <button class="ghost" id="again" style="margin-top:12px">Play this again</button></div>`;
   $("#mapb").onclick=()=>go("map");
-  const n=$("#nxt");if(n)n.onclick=()=>go("quest",nq.id);
-  $("#again").onclick=()=>go("quest",q.id);
+  const n=$("#nxt");if(n)n.onclick=()=>playQuest(nq.id);
+  $("#again").onclick=()=>playQuest(q.id);
   if(readOn()){const parts=["Lantern lit! You practiced "+kidSkill(q),dailyMsg,regMsg].concat(fresh.map(f=>"New treasure: "+f.t+"."));speak(parts.filter(Boolean).join(" "))}
 }
 
@@ -676,7 +678,7 @@ function viewCalm(){
   v.innerHTML=`<div class="qbar"><button class="qbtn" id="pb" aria-label="Back">←</button><h2 style="margin:0;flex:1">Calm Corner 🧰</h2></div>
   ${mine.length?`<p class="muted">Your tools for big feelings. Pick one to try!</p><div class="grid">${mine.map(t=>`<button class="tile tool" data-k="${t.k}"><span>${t.e}</span>${t.t}</button>`).join("")}</div>`:`<div class="card center"><div style="font-size:3rem">🕵️</div><p>Your toolbox is empty. Visit <b>Feelings Detective</b> on the map to fill it!</p><button class="big" id="gd">Go to Feelings Detective</button></div>`}`;
   $("#pb").onclick=()=>go("play");
-  const g=$("#gd");if(g)g.onclick=()=>go("quest","nameit");
+  const g=$("#gd");if(g)g.onclick=()=>playQuest("nameit");
   $$(".tool").forEach(b=>b.onclick=()=>{if(b.dataset.k==="breath")go("play","bubble");else toast(GT.TOOLBOX.find(t=>t.k===b.dataset.k).t+". Give it a try now! 💛")});
 }
 function viewDoodle(){
