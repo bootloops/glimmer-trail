@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Free Pet: 14 actions instead of 5 (stretch, sing, yawn, daydream, gaze, spin, wave, sniff, wander), more lines and effects for everything it visits, and choices that follow the time of day, the place and how it feels
+
 ### Fixed
 - Pet walk for Seedlings: the choices no longer turn into one red button with invisible words
 
