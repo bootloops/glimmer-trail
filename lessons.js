@@ -16,7 +16,9 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const band=()=>{try{return A().band()}catch(e){return "p"}};
 const D=()=>A().D(),save=()=>{try{A().save()}catch(e){}};
-const BANDS=()=>(window.GT&&window.GT.BANDS)||{};
+/* data.js declares GT with const, which is NOT a property of window, so it must be read as the plain name GT */
+const GTD=()=>{try{if(typeof GT!=="undefined")return GT}catch(e){}return window.GT||null};
+const BANDS=()=>(GTD()&&GTD().BANDS)||{};
 const tierLabel=t=>{const b=BANDS()[t];return b?b.emoji+" "+b.label:String(t)};
 const L=()=>{const d=D();d.lessons=d.lessons||{last:null,done:{}};d.lessons.done=d.lessons.done||{};return d.lessons};
 const say=t=>{try{if(A().readOn&&A().readOn())A().speak(String(t).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,""))}catch(e){}};
@@ -30,9 +32,9 @@ function addStep(s){
 }
 const doneQ=id=>{try{return !!(D().done||{})[id]}catch(e){return false}};
 /* what a child sees under a lesson: the short line written for their age (GT.KID, kidtext.js), or the older wording */
-const whyOf=s=>{try{const k=s.qid&&window.GT&&window.GT.KID&&window.GT.KID[s.qid];if(k)return "Practice "+(k[band()]||k.p)}catch(e){}return s.why||""};
+const whyOf=s=>{try{const k=s.qid&&GTD()&&GTD().KID&&GTD().KID[s.qid];if(k)return "Practice "+(k[band()]||k.p)}catch(e){}return s.why||""};
 function addQuestSteps(){
-  const qs=(window.GT&&window.GT.QUESTS)||[];
+  const qs=(GTD()&&GTD().QUESTS)||[];
   qs.forEach(q=>addStep({id:"q_"+q.id,qid:q.id,title:q.title,e:q.emoji,why:q.skill,dom:q.domain,done:()=>doneQ(q.id),count:()=>{try{return ((D().done||{})[q.id]||{}).count||0}catch(e){return 0}},go:()=>A().go("quest",q.id)}));
 }
 const trMap=()=>((D().trace||{}).done)||{};

@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Fixed
+- Lessons: the header now says For 🌱 Seedlings (not For s), and lessons read the game's content correctly
+
+### Fixed
 - Free Pet: waits 20 seconds (60 for the first question) for the local model instead of 7, keeps the model loaded for 30 minutes, and sends shorter instructions
 
 ### Fixed
