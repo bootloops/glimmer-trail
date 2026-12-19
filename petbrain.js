@@ -176,18 +176,18 @@ async function askModel(b,ps){
   const state={time:tod(),place:(function(){try{return R().state.place==="out"?"outside":"inside"}catch(e){return"inside"}})(),feelings:{},needs:{},likes:topPrefs(b),tags:allTags(ps),actions:(brain.allowed||ACTS).slice(),recent:b.mem.slice(-4).map(m=>m.a+(m.tag?":"+m.tag:""))};
   MOODS.forEach(m=>state.feelings[m]=Math.round(b.emo[m]*100)/100);
   ["tum","fun","cln","rst"].forEach(k=>state.needs[NEEDKEY[k]]=Math.round(need(k)*100)/100);
-  const sys='You control a small, gentle pet in a children\'s game. Reply with ONLY one JSON object: {"action":"<one of actions>","tag":"<one of tags, only when action is visit>","mood":"joy|calm|curious|sleepy|lonely|playful"}. Actions mean: think, listen, dance, sleep, stretch, sing, yawn, daydream, gaze (look at the sky), spin, wave (say hi to the child), sniff (a small step), wander (a stroll) and visit (walk to something on screen). Pick what fits the pet\'s feelings, needs and the time of day. Choose something different from the recent actions. Be playful, curious and a little surprising, like a real pet.';
-  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),7000);
+  const sys='Pick ONE action for a gentle pet in a children\'s game. Reply with ONLY JSON: {"action":"<one of actions>","tag":"<one of tags, only for visit>","mood":"joy|calm|curious|sleepy|lonely|playful"}. Fit the time, feelings and needs. Not the same as recent. Be playful and a little surprising.';
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),brain.warm?20000:60000);
   try{
     const r=await fetch(base+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctl.signal,
-      body:JSON.stringify({model:ai.model,stream:false,format:"json",options:{temperature:.8,num_predict:60},
+      body:JSON.stringify({model:ai.model,stream:false,format:"json",keep_alive:"30m",options:{temperature:.8,num_predict:60},
         messages:[{role:"system",content:sys},{role:"user",content:JSON.stringify(state)}]})});
     clearTimeout(t);
     if(!r.ok)throw new Error("HTTP "+r.status);
     const j=await r.json(),txt=j&&j.message&&j.message.content;
     const d=valid(JSON.parse(String(txt||"")),ps);
     if(!d)throw new Error("invalid choice");
-    brain.fails=0;return d;
+    brain.fails=0;brain.warm=true;return d;
   }catch(e){
     clearTimeout(t);brain.fails++;
     if(brain.fails>=3){brain.backoff=now()+300000;brain.fails=0}
