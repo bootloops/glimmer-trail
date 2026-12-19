@@ -157,10 +157,20 @@ function questDone(){
   };
   doneT=setTimeout(()=>wait(0),CFG.questGap);
 }
-function finish(id){
-  if(!CTX||CTX.s!==id||CTX.fired||CTX.was)return;
-  CTX.fired=true;const c=CTX;
-  doneT=setTimeout(()=>{if(CTX===c)showDone()},CFG.gap);
+function waitSpeech(c,n){
+  if(CTX!==c)return;
+  let sp=false;try{sp=!!(window.speechSynthesis&&window.speechSynthesis.speaking)}catch(e){}
+  if(sp&&n<20){doneT=setTimeout(()=>waitSpeech(c,n+1),600);return}
+  c.pend=false;showDone();
+}
+/* explicit = the lesson itself reported it finished (GTLessons.complete), so replays count too */
+function finish(id,explicit){
+  if(!CTX||CTX.s!==id)return;
+  if(CTX.fired){if(!explicit||CTX.pend||$("#ls-done")||Date.now()-(CTX.at||0)<4000)return}
+  else if(CTX.was&&!explicit)return;
+  CTX.fired=true;CTX.pend=true;CTX.at=Date.now();const c=CTX;
+  clearTimeout(doneT);
+  doneT=setTimeout(()=>waitSpeech(c,0),CFG.gap);
 }
 function showDone(){
   const c=CTX;if(!c)return;
@@ -256,8 +266,15 @@ function injectSwitch(){
 /* quests opened from a path: their own Back and Back to my path buttons lead to the path */
 document.addEventListener("click",e=>{
   if(!CTX||!CTX.q||!e.target||!e.target.closest)return;
-  const t=e.target.closest("#mapb,#leave,#qback,#again");if(!t)return;
+  const t=e.target.closest("#mapb,#leave,#qback,#again,#nxt");if(!t)return;
   if(t.id==="again"){clearTimeout(doneT);clearInterval(cdT);const o=$("#ls-done");if(o)o.remove();CTX.fired=false;CTX.gone=0;try{CTX.c0=STEPS[CTX.s].count()}catch(x){}return}
+  if(t.id==="nxt"){
+    e.preventDefault();e.stopImmediatePropagation();
+    const c=CTX,nx=nextOf(),path=PATH(c.path)||{id:c.path,title:c.title||"this path",steps:c.ids};
+    clearTimeout(doneT);clearInterval(cdT);const o=$("#ls-done");if(o)o.remove();
+    if(nx)launch(path,nx,c.ids);else{clearCtx();openPath(c.path)}
+    return;
+  }
   if(t.id==="qback"){const at=$$("#qdots i").findIndex(i=>i.classList.contains("now"));if(at>0)return}
   e.preventDefault();e.stopImmediatePropagation();
   const id=CTX.path;clearCtx();openPath(id);
@@ -280,6 +297,6 @@ function wire(){
 function start(){const vw=$("#view");if(vw)new MutationObserver(injectSwitch).observe(vw,{childList:true});let n=0;const t=setInterval(()=>{if(wire()||++n>50)clearInterval(t)},100);wire()}
 function removePath(id){const i=PATHS.findIndex(p=>p.id===id&&p.custom);if(i<0)return false;PATHS.splice(i,1);return true}
 addBuiltInSteps();addBuiltInPaths();
-window.GTLessons={view,addStep,addPath,removePath,complete:finish,current:()=>CTX?{p:CTX.path,s:CTX.s,was:CTX.was}:null,_cfg:CFG,steps:()=>Object.values(STEPS).filter(s=>!s.avail||s.avail()).map(s=>({id:s.id,title:s.title,e:s.e,dom:s.dom,tiers:s.tiers||null})),paths:()=>PATHS.slice(),personal,progress,launch,_STEPS:STEPS};
+window.GTLessons={view,addStep,addPath,removePath,complete:id=>finish(id,true),current:()=>CTX?{p:CTX.path,s:CTX.s,was:CTX.was}:null,_cfg:CFG,steps:()=>Object.values(STEPS).filter(s=>!s.avail||s.avail()).map(s=>({id:s.id,title:s.title,e:s.e,dom:s.dom,tiers:s.tiers||null})),paths:()=>PATHS.slice(),personal,progress,launch,_STEPS:STEPS};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

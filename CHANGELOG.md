@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Fixed
+- Lessons: the Next button on a finished quest goes to the path's next lesson, replays of any lesson show the Lesson complete popup, and the popup waits for the read-aloud to finish
+
+### Fixed
 - Lessons: the header now says For 🌱 Seedlings (not For s), and lessons read the game's content correctly
 
 ### Fixed
