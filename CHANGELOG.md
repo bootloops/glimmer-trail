@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Fixed
+- Free Pet: waits 20 seconds (60 for the first question) for the local model instead of 7, keeps the model loaded for 30 minutes, and sends shorter instructions
+
+### Fixed
 - The buttons on the Lantern lit! screen (Today's trail, Play this again) and the Calm Corner shortcut now open an adventure when Adventure style is on, and a classic quest when it is off
 
 ### Added
