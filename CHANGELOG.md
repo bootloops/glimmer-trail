@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- The buttons on the Lantern lit! screen (Today's trail, Play this again) and the Calm Corner shortcut now open an adventure when Adventure style is on, and a classic quest when it is off
+
 ### Added
 - Free Pet: 14 actions instead of 5 (stretch, sing, yawn, daydream, gaze, spin, wave, sniff, wander), more lines and effects for everything it visits, and choices that follow the time of day, the place and how it feels
 
