@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Nature Explorers: a nature path in Lessons, a Nature Notebook and a Nature Trail card on the map
+
 ### Fixed
 - Story Maker: big stories are planned and written a few pages at a time, streamed and retried, trimmed when pages run long, and a failure now stays on screen with the reason and steps
 
