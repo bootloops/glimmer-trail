@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Game Night 2: Pong (against Buddy, or Rally together) and Air Hockey to play with your pet buddy
+
+### Added
 - Game Night: Connect 4 and Memory Match to play with your pet buddy (or team up in Memory Match). Buddy plays at a level that follows how you do.
 
 ### Changed
