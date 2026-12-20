@@ -5,6 +5,7 @@
    - Small local models do not count well, so the app checks the page count and the length of every page itself. If the story is
      off, it asks the model once more with specific feedback, then keeps the better of the two tries.
    - A story with an unsuitable word is thrown away. A good story still opens as a draft, so a grown-up reviews it before keeping it.
+   - Big stories are written a few pages at a time (plan first, then batches), streamed, retried on a 500, and stopped if you leave.
    Loaded after cube.js. */
 (function(){
 "use strict";
@@ -86,41 +87,207 @@ function finish(list,pl){
   if(out.length<Math.max(3,Math.ceil(n*.6)))throw new Error(`Only ${out.length} usable pages came back. Try again, or ask for fewer pages.`);
   return out;
 }
-async function make(topic,ctx){
-  const o=opts(),pl=plan(ctx.p.band,o),ages=(typeof GT!=="undefined"&&GT.BANDS&&GT.BANDS[pl.band])?GT.BANDS[pl.band].ages:"6 to 8";
-  let gone=false;
-  const v=ctx.view;
-  v.innerHTML=`<div class="qbar"><button class="qbtn" id="pb" aria-label="Back">←</button><h2 style="margin:0;flex:1">Making a story…</h2></div><div class="card center"><div style="font-size:4rem">✨</div><p class="muted" id="st-prog">Glim is writing a ${pl.n}-page story. This can take a minute.</p></div>`;
-  const pb=$("#pb",v);if(pb)pb.onclick=()=>{gone=true;ctx.go("nook")};
-  const prog=t=>{const e=$("#st-prog");if(e)e.textContent=t};
-  const ask=async messages=>{
-    const j=await ctx.fetch("/api/chat",{model:ctx.ai.model,stream:false,format:"json",messages,options:{temperature:.7}});
-    const content=j.message.content,raw=parse(content);
-    return {content,raw,list:items(raw,ctx)};
-  };
+/* ---------- writing the story: a little at a time ---------- */
+/* One long request for a big story is what made Ollama answer "500" after a while: it runs for minutes, the model can run out of
+   memory or stop, and a left-behind request keeps the model busy. So now:
+   - the story is planned first (title and one idea per page), then written a few pages at a time (small, quick requests);
+   - answers are streamed, so a long wait is not a silent wait, and each request is capped in length;
+   - a 500 (or a model that stopped) is tried again after a short rest, up to three times, and the real reason from Ollama is shown;
+   - going Back, or starting another story, stops the request that is still running;
+   - if the last pages cannot be written but most of the story is done, the finished pages are kept as a draft. */
+let live=null;
+function stopLive(){if(live){live.gone=true;try{live.ctl.abort()}catch(e){}live=null}}
+const sleep=(ms,sig)=>new Promise((res,rej)=>{
+  if(sig&&sig.aborted)return rej(new Error("stopped"));
+  const t=setTimeout(res,ms);
+  if(sig)sig.addEventListener("abort",()=>{clearTimeout(t);rej(new Error("stopped"))},{once:true});
+});
+const baseUrl=ctx=>String((ctx.ai&&ctx.ai.url)||"http://localhost:11434").replace(/\/+$/,"");
+/* one streamed question to Ollama; returns the whole text. Throws an Error with .status and .reason on trouble */
+async function chat(ctx,messages,limit,sig,tick){
+  const ic=new AbortController(),onAbort=()=>ic.abort();
+  if(sig){if(sig.aborted)throw new Error("stopped");sig.addEventListener("abort",onAbort,{once:true})}
+  let idle=null,stalled=false;
+  const arm=ms=>{clearTimeout(idle);idle=setTimeout(()=>{stalled=true;ic.abort()},ms)};
   try{
-    const prompt=buildPrompt(topic,ages,pl),msgs=[{role:"user",content:prompt}];
-    const a=await ask(msgs),ca=check(a.list,pl);
-    let best=a,cb=ca;
-    if(!ca.ok&&(ca.bad||ca.count<pl.n||ca.long.length||ca.short.length)){
-      prog(ca.bad?"Checking the words in the story. One more try…":`Checking the story: ${ca.count} pages, asking for ${pl.n}. One more try…`);
-      try{
-        const b=await ask(msgs.concat([{role:"assistant",content:a.content},{role:"user",content:feedback(ca,pl)}]));
-        const cc=check(b.list,pl);
-        if(cc.score<ca.score||ca.bad){best=b;cb=cc}
-      }catch(e){}
+    arm(180000);
+    let r;
+    try{
+      r=await fetch(baseUrl(ctx)+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},signal:ic.signal,
+        body:JSON.stringify({model:ctx.ai.model,stream:true,format:"json",keep_alive:"15m",messages,options:{temperature:.7,num_predict:limit}})});
+    }catch(e){
+      if(stalled){const x=new Error("Ollama did not answer in time.");x.reason="timeout";throw x}
+      if(sig&&sig.aborted)throw new Error("stopped");
+      const x=new Error("Cannot reach Ollama. Is it running?");x.reason="network";throw x;
     }
-    if(gone)return;
-    let title=(best.raw&&typeof best.raw.title==="string"?best.raw.title:"").replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim().slice(0,50);
-    if(!title||BAD.test(title))title="A New Story";
-    const used=finish(best.list,pl);
-    const pages=used.map(x=>x.t),art=used.map(x=>x.a||(ctx.words?ctx.words(x.t):""));
-    const book={id:"ai"+Date.now(),band:pl.band,emoji:"✨",title,pages,art};
-    book.draft=true;ctx.open(book);
-    if(pages.length!==pl.n)ctx.toast(`Made ${pages.length} pages (you asked for ${pl.n}).`);
+    if(!r.ok){
+      let msg="";try{const t=await r.text();try{msg=JSON.parse(t).error||t}catch(e){msg=t}}catch(e){}
+      const x=new Error(String(msg||("HTTP "+r.status)).slice(0,300));x.status=r.status;throw x;
+    }
+    if(!r.body||!r.body.getReader){const j=await r.json();return String(j&&j.message&&j.message.content||"")}
+    const rd=r.body.getReader(),dec=new TextDecoder();
+    let buf="",out="",done=false;
+    arm(60000);
+    for(;;){
+      let chunk;
+      try{chunk=await rd.read()}catch(e){
+        if(stalled){const x=new Error("Ollama stopped answering.");x.reason="timeout";throw x}
+        if(sig&&sig.aborted)throw new Error("stopped");
+        const x=new Error("The connection to Ollama was lost.");x.reason="network";throw x;
+      }
+      if(chunk.done)break;
+      arm(60000);
+      buf+=dec.decode(chunk.value,{stream:true});
+      let i;
+      while((i=buf.indexOf("\n"))>=0){
+        const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
+        if(!line)continue;
+        let o;try{o=JSON.parse(line)}catch(e){continue}
+        if(o.error){const x=new Error(String(o.error).slice(0,300));x.status=500;throw x}
+        if(o.message&&typeof o.message.content==="string")out+=o.message.content;
+        if(o.done)done=true;
+        if(tick)tick(out.length);
+      }
+    }
+    if(buf.trim()){try{const o=JSON.parse(buf.trim());if(o.error){const x=new Error(String(o.error).slice(0,300));x.status=500;throw x}if(o.message&&typeof o.message.content==="string")out+=o.message.content;if(o.done)done=true}catch(e){if(e.status)throw e}}
+    if(!done&&!out){const x=new Error("Ollama sent nothing back.");x.reason="incomplete";throw x}
+    return out;
+  }finally{clearTimeout(idle);if(sig)sig.removeEventListener("abort",onAbort)}
+}
+/* a clear sentence for a grown-up, and whether trying again could help */
+function explain(e){
+  const m=String(e&&e.message||""),st=e&&e.status;
+  if(/more system memory|out of memory|oom|insufficient memory|not enough memory|cuda error|vram/i.test(m))return {text:"Ollama ran out of memory for this model. Use a smaller model, or ask for fewer pages.",retry:false};
+  if(st===404||/not found/i.test(m))return {text:"Ollama could not find the model. Pick a model again in the Local AI card.",retry:false};
+  if(st===400)return {text:"Ollama did not accept the request ("+m+").",retry:false};
+  if(e&&e.reason==="network")return {text:m,retry:true,net:true};
+  if(/terminated|unexpectedly stopped|runner|exit status|eof|connection reset|broken pipe|apply-template|chat prompt/i.test(m))return {text:"The model stopped for a moment (Ollama said: "+m.slice(0,120)+").",retry:true};
+  if(e&&(e.reason==="timeout"||e.reason==="incomplete"))return {text:m,retry:true};
+  if(st>=500)return {text:"Ollama had a problem (HTTP "+st+(m&&m!=="HTTP "+st?": "+m.slice(0,120):"")+").",retry:true};
+  return {text:m||"Something went wrong.",retry:false};
+}
+/* ask, and on a retryable problem rest a little and ask again (three tries in all) */
+async function askRetry(ctx,messages,limit,sig,prog,label,tick){
+  let last;
+  for(let i=0;i<3;i++){
+    try{return await chat(ctx,messages,limit,sig,tick)}
+    catch(e){
+      if(sig&&sig.aborted)throw new Error("stopped");
+      if(e&&e.message==="stopped")throw e;
+      last=e;const ex=explain(e);e.friendly=ex.text;
+      if(!ex.retry||i===2)throw e;
+      prog(label+": "+ex.text+" Trying again in a moment…");
+      await sleep(i===0?2500:6000,sig);
+      prog(label+"…");
+    }
+  }
+  throw last;
+}
+/* pull pages out of what the model sent, even if the JSON was cut short */
+function readPages(content,ctx){
+  let raw=null;
+  try{raw=parse(content)}catch(e){}
+  let list=[];
+  if(raw){
+    if(Array.isArray(raw))raw={pages:raw};
+    else if(!Array.isArray(raw.pages)&&window.GTAIJson){const l=window.GTAIJson.list(raw,["pages","story","items"],["text","sentence"]);if(l)raw={pages:l,title:raw.title}}
+    list=items(raw,ctx);
+  }
+  if(!list.length){
+    const re=/"(?:text|sentence)"\s*:\s*"((?:[^"\\]|\\.)*)"(?:\s*,\s*"scene"\s*:\s*"((?:[^"\\]|\\.)*)")?/g;let m;
+    const pages=[];
+    while((m=re.exec(String(content||"")))){
+      let t="",s="";try{t=JSON.parse('"'+m[1]+'"')}catch(e){t=m[1]}try{s=m[2]?JSON.parse('"'+m[2]+'"'):""}catch(e){s=m[2]||""}
+      pages.push({text:t,scene:s});
+    }
+    list=items({pages},ctx);
+  }
+  return {raw,list};
+}
+const cleanTitle=t=>String(t||"").replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim().slice(0,50);
+async function make(topic,ctx){
+  stopLive();
+  const o=opts(),pl=plan(ctx.p.band,o),ages=(typeof GT!=="undefined"&&GT.BANDS&&GT.BANDS[pl.band])?GT.BANDS[pl.band].ages:"6 to 8";
+  const me={gone:false,ctl:new AbortController()};live=me;
+  const sig=me.ctl.signal,{n,L}=pl;
+  const v=ctx.view;
+  v.innerHTML=`<div class="qbar"><button class="qbtn" id="pb" aria-label="Back">←</button><h2 style="margin:0;flex:1">Making a story…</h2></div><div class="card center"><div style="font-size:4rem">✨</div><p class="muted" id="st-prog" aria-live="polite">Glim is planning a ${n}-page story. This can take a minute.</p></div>`;
+  const pb=$("#pb",v);if(pb)pb.onclick=()=>{if(live===me)stopLive();else me.gone=true;ctx.go("nook")};
+  const prog=t=>{if(!me.gone){const e=$("#st-prog");if(e)e.textContent=t}};
+  const maxWords=Math.ceil(L.max*1.4),perPage=Math.ceil(maxWords*1.7)+45;
+  const batch=n>12?5:6;
+  let title="",beats=[],pages=[],problem=null;
+  try{
+    /* 1. plan: a title and one short idea per page */
+    try{
+      prog(`Glim is planning a ${n}-page story…`);
+      const pp=`Plan a gentle, original children's story for a child aged ${ages}. Topic: ${topic}.
+The story has ${n} pages with a beginning, a small problem, and a calm, warm ending. Kind, safe and hopeful. No violence, romance, brands or adult themes.
+Return JSON only: {"title":"short title","beats":["what happens on page 1","what happens on page 2"]} with exactly ${n} short beats (each under 14 words).`;
+      const txt=await askRetry(ctx,[{role:"user",content:pp}],n*40+160,sig,prog,"Planning the story");
+      let raw=null;try{raw=parse(txt)}catch(e){}
+      if(raw){
+        title=cleanTitle(raw.title);
+        const b=Array.isArray(raw.beats)?raw.beats:(Array.isArray(raw.outline)?raw.outline:[]);
+        beats=b.map(x=>typeof x==="string"?x:(x&&(x.text||x.beat||""))).map(x=>String(x||"").replace(/<[^>]*>/g,"").trim()).filter(Boolean);
+        if(beats.length<Math.ceil(n*.7)||beats.some(x=>BAD.test(x)))beats=[];
+        else if(beats.length>n)beats=beats.slice(0,n);
+      }
+    }catch(e){
+      if(me.gone||sig.aborted)return;
+      const ex=explain(e);if(!ex.retry)throw e;   /* no plan is fine: we write straight through */
+    }
+    if(me.gone)return;
+    /* 2. write a few pages at a time */
+    let fails=0,calls=0;
+    while(pages.length<n&&calls<Math.ceil(n/batch)+8){
+      calls++;
+      const a=pages.length+1,k=Math.min(batch,n-pages.length),b=a+k-1,last=b===n;
+      const label=`Writing pages ${a} to ${b} of ${n}`;
+      prog(label+"…");
+      const ideas=beats.length?beats.slice(a-1,b).map((x,i)=>`Page ${a+i}: ${x}`).join("\n"):"";
+      const before=pages.slice(-3).map((t,i,arr)=>`Page ${pages.length-arr.length+i+1}: ${t.t}`).join("\n");
+      const pr=`Write pages ${a} to ${b} of a ${n}-page gentle, original children's story for a child aged ${ages}.${title?` Title: "${title}".`:""} Topic: ${topic}.
+Every page is ${L.ask}. ${L.tone}
+${ideas?`The plan for these pages:\n${ideas}\n`:"Continue the story in a natural way.\n"}${before?`The story so far (last pages):\n${before}\n`:"This is the beginning of the story.\n"}Give each page a "scene" of 1 to 3 emoji that picture what happens on that page (animals, nature, objects, feelings only).
+Kind, safe and hopeful. No violence, romance, brands or adult themes. ${last?`Page ${n} is the last page: end with a calm, warm ending.`:"Do not end the story yet."}
+Return JSON only: {"pages":[{"text":"page text","scene":"🌙"}]} with exactly ${k} items in "pages".`;
+      let txt;
+      try{txt=await askRetry(ctx,[{role:"user",content:pr}],k*perPage+80,sig,prog,label)}
+      catch(e){
+        if(me.gone||sig.aborted)return;
+        problem=e;break;
+      }
+      if(me.gone)return;
+      const got=readPages(txt,ctx);
+      if(!title&&got.raw)title=cleanTitle(got.raw.title);
+      const good=got.list.filter(x=>{const w=wc(x.t);return w>=1&&w<=maxWords&&x.t.length<500&&!BAD.test(x.t)}).slice(0,k);
+      if(!good.length){
+        fails++;
+        if(fails>=3){problem=new Error("The model did not write usable pages "+a+" to "+b+".");break}
+        prog(label+": that try was not usable. Trying again…");
+        continue;
+      }
+      fails=0;
+      good.forEach(x=>pages.push(x));
+    }
+    if(me.gone)return;
+    /* 3. keep what we have, if it is most of the story */
+    if(BAD.test(title))title="";
+    if(!title)title="A New Story";
+    if(problem&&pages.length<Math.max(3,Math.ceil(n*.6)))throw problem;
+    const used=finish(pages,pl);
+    const texts=used.map(x=>x.t),art=used.map(x=>x.a||(ctx.words?ctx.words(x.t):""));
+    const book={id:"ai"+Date.now(),band:pl.band,emoji:"✨",title,pages:texts,art};
+    book.draft=true;
+    if(live===me)live=null;
+    ctx.open(book);
+    if(texts.length!==n)ctx.toast(problem?`Made ${texts.length} of ${n} pages. ${problem.friendly||problem.message}`:`Made ${texts.length} pages (you asked for ${n}).`);
   }catch(e){
-    if(gone)return;
-    ctx.toast("Could not make the story. "+e.message);ctx.go("nook");
+    if(me.gone||(e&&e.message==="stopped"))return;
+    if(live===me)live=null;
+    const ex=explain(e);
+    ctx.toast("Could not make the story. "+(e.friendly||ex.text||e.message));ctx.go("nook");
   }
 }
 
@@ -145,6 +312,6 @@ function decorate(){
   sum();
 }
 function start(){const v=$("#view");if(!v)return;new MutationObserver(decorate).observe(v,{childList:true});decorate()}
-window.GTStory={make,plan,check,feedback,finish,buildPrompt,LEVELS,opts};
+window.GTStory={make,plan,check,feedback,finish,buildPrompt,LEVELS,opts,explain,readPages,stop:stopLive};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

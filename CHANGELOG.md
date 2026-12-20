@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Story Maker: big stories are planned and written a few pages at a time, streamed, retried on a 500, and stopped when you leave, so they stop failing with 500 errors
+
 ### Added
 - Pet Hop Journey: a Frogger-style game across ponds, roads, highways, the sky and space
 
