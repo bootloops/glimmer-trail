@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Kindness 1: Buddy's Hard Day stories, Calm Corner and a say-something-kind moment after games
+
+### Added
 - Game Night 5: Chess and Crazy Eights to play with your pet buddy
 
 ### Fixed
