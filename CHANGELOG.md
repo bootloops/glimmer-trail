@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Reflection 2: an optional think-about-it question after games, and a say in how hard Buddy plays
+
+### Added
 - Kindness 1: Buddy's Hard Day stories, Calm Corner and a say-something-kind moment after games
 
 ### Added
