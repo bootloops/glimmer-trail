@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Game Night 5: Chess and Crazy Eights to play with your pet buddy
+
 ### Fixed
 - Game Night: Buddy can no longer get stuck on its own turn in Dots & Boxes or Checkers (lost steps are picked up again, and a failed choice falls back to any legal move)
 
