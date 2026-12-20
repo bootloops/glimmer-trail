@@ -114,11 +114,15 @@ function game(root,a,two){
   const track=genRows(seed,base*1.5*T+200,gap,pr.dens+(L-1)*.02);
   let av2="🐼";try{const S=a.S&&a.S();const o=S&&S.profiles&&S.profiles.find(p=>p.id!==S.current&&p.avatar);if(o)av2=o.avatar}catch(e){}
   const avatars=two?[P.av,av2]:[P.av];
-  root.innerHTML=`<div class="card center cd-card"><div class="cd-top"><b>🛒 Pet Cart Dodger</b><span id="cd-score" class="pill"></span><button type="button" class="ghost" id="cd-pause" aria-label="Pause">⏸</button></div><div id="cd-roads"></div>${two?`<p class="muted cd-hint">Top road: A and D keys. Bottom road: arrow keys. Tap the left or right half of your road.</p>`:`<div class="cd-btns"><button type="button" class="big" id="cd-l" aria-label="Move left">⬅</button><button type="button" class="big" id="cd-r" aria-label="Move right">➡</button></div><p class="muted cd-hint">Tap left or right, swipe, or use the arrow keys.</p>`}</div>`;
-  const W=Math.min(520,Math.max(260,(root.clientWidth||360)-24)),H=Math.round(W*(two?.5:.62)),dpr=window.devicePixelRatio||1;
+  root.innerHTML=`<div class="card center gtcd-card" style="display:block;position:relative;overflow:hidden;max-width:560px;margin:0 auto"><div class="gtcd-top" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;position:static"><b>🛒 Pet Cart Dodger</b><span id="gtcd-score" class="pill"></span><button type="button" class="ghost" id="gtcd-pause" aria-label="Pause">⏸</button></div><div id="gtcd-roads" style="display:block;position:relative;width:100%;text-align:center"></div>${two?`<p class="muted gtcd-hint" style="display:block;margin:8px 0 0">Top road: A and D keys. Bottom road: arrow keys. Tap the left or right half of your road.</p>`:`<div class="gtcd-btns" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;position:static"><button type="button" class="big" id="gtcd-l" aria-label="Move left" style="margin-top:0;position:static">⬅</button><button type="button" class="big" id="gtcd-r" aria-label="Move right" style="margin-top:0;position:static">➡</button></div><p class="muted gtcd-hint" style="display:block;margin:8px 0 0">Tap left or right, swipe, or use the arrow keys.</p>`}</div>`;
+  const ratio=two?.5:.62,vh=window.innerHeight||800,card=$(".gtcd-card"),avail=Math.max(200,(card&&card.clientWidth||root.clientWidth||360)-34);
+  let W=Math.min(520,Math.max(240,avail)),H=Math.round(W*ratio);
+  const maxH=two?Math.max(110,Math.floor((vh-300)/2)):Math.max(150,vh-340);
+  if(H>maxH){H=maxH;W=Math.round(H/ratio)}
+  const dpr=window.devicePixelRatio||1;
   const runs=avatars.map((av,i)=>{
-    const cv=document.createElement("canvas");cv.className="cd-cv";cv.style.width=W+"px";cv.style.height=H+"px";cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.setAttribute("role","img");cv.setAttribute("aria-label",two?(i?"Bottom road":"Top road"):"Pet Cart Dodger road");
-    $("#cd-roads").appendChild(cv);cv.getContext("2d").setTransform(dpr,0,0,dpr,0,0);
+    const cv=document.createElement("canvas");cv.className="gtcd-cv";cv.style.cssText="display:block;position:static;margin:6px auto;border-radius:16px;touch-action:none;background:#7dd3fc;max-width:100%;width:"+W+"px;height:"+H+"px";cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.setAttribute("role","img");cv.setAttribute("aria-label",two?(i?"Bottom road":"Top road"):"Pet Cart Dodger road");
+    $("#gtcd-roads").appendChild(cv);cv.getContext("2d").setTransform(dpr,0,0,dpr,0,0);
     const run=makeRun(cv,{W,H,rows:track.rows,base,T,av,rm,on:sfx});
     let sx=null,handled=false;
     cv.onpointerdown=e=>{e.preventDefault();sx=e.clientX;handled=false};
@@ -127,9 +131,9 @@ function game(root,a,two){
     cv.onpointercancel=()=>{sx=null};
     return run;
   });
-  if(!two){$("#cd-l").onpointerdown=e=>{e.preventDefault();runs[0].move(-1)};$("#cd-r").onpointerdown=e=>{e.preventDefault();runs[0].move(1)}}
+  if(!two){$("#gtcd-l").onpointerdown=e=>{e.preventDefault();runs[0].move(-1)};$("#gtcd-r").onpointerdown=e=>{e.preventDefault();runs[0].move(1)}}
   const onKey=e=>{
-    if(!$("#cd-roads")){document.removeEventListener("keydown",onKey);return}
+    if(!$("#gtcd-roads")){document.removeEventListener("keydown",onKey);return}
     const k=e.key;
     if(!two){if(k==="ArrowLeft"||k==="a"||k==="A"){e.preventDefault();runs[0].move(-1)}else if(k==="ArrowRight"||k==="d"||k==="D"){e.preventDefault();runs[0].move(1)}}
     else{if(k==="a"||k==="A"){runs[0].move(-1)}else if(k==="d"||k==="D"){runs[0].move(1)}else if(k==="ArrowLeft"){e.preventDefault();runs[1].move(-1)}else if(k==="ArrowRight"){e.preventDefault();runs[1].move(1)}}
@@ -138,15 +142,15 @@ function game(root,a,two){
   let paused=false,over=false,last=performance.now(),raf=0;
   const onVis=()=>{if(document.hidden&&!paused&&!over)setPause(true)};
   document.addEventListener("visibilitychange",onVis);
-  function setPause(p){if(over)return;paused=p;const b=$("#cd-pause");if(b){b.textContent=p?"▶":"⏸";b.setAttribute("aria-label",p?"Resume":"Pause")}if(!p){last=performance.now();raf=requestAnimationFrame(loop)}}
-  $("#cd-pause").onclick=()=>setPause(!paused);
+  function setPause(p){if(over)return;paused=p;const b=$("#gtcd-pause");if(b){b.textContent=p?"▶":"⏸";b.setAttribute("aria-label",p?"Resume":"Pause")}if(!p){last=performance.now();raf=requestAnimationFrame(loop)}}
+  $("#gtcd-pause").onclick=()=>setPause(!paused);
   function stop(){over=true;cancelAnimationFrame(raf);document.removeEventListener("keydown",onKey);document.removeEventListener("visibilitychange",onVis)}
   function loop(){
     if(over||paused)return;
-    if(!$("#cd-roads")){stop();return}
+    if(!$("#gtcd-roads")){stop();return}
     const now=performance.now(),dt=(now-last)/1000;last=now;
     runs.forEach(r=>{r.step(dt);r.draw()});
-    $("#cd-score").textContent=runs.map((r,i)=>(two?(i?"🔻":"🔺"):"")+"🪙 "+r.st.coins).join("  ");
+    $("#gtcd-score").textContent=runs.map((r,i)=>(two?(i?"🔻":"🔺"):"")+"🪙 "+r.st.coins).join("  ");
     if(runs.every(r=>r.st.done)){finish();return}
     raf=requestAnimationFrame(loop);
   }
@@ -170,14 +174,14 @@ function game(root,a,two){
 function menu(root,a){
   stopAll();
   const P=who(a),L=lv(a.SK("cartdodger").lvl);
-  root.innerHTML=`<div class="card center"><h2>🛒 Pet Cart Dodger</h2>${petHTML(P)}<p>Steer your pet's cart between three lanes. Dodge the rocks, logs and puddles. Scoop up coins and stars!</p><p class="muted">Buddy is on level ${L}</p><button type="button" class="big" id="cd-one">Play</button><button type="button" class="big teal" id="cd-two" style="margin-top:8px">🤝 Race with a friend (2 players)</button><button type="button" class="ghost" id="cd-back" style="margin-top:8px">Back to Play</button></div>`;
+  root.innerHTML=`<div class="card center"><h2>🛒 Pet Cart Dodger</h2>${petHTML(P)}<p>Steer your pet's cart between three lanes. Dodge the rocks, logs and puddles. Scoop up coins and stars!</p><p class="muted">Buddy is on level ${L}</p><button type="button" class="big" id="gtcd-one">Play</button><button type="button" class="big teal" id="gtcd-two" style="margin-top:8px">🤝 Race with a friend (2 players)</button><button type="button" class="ghost" id="gtcd-back" style="margin-top:8px">Back to Play</button></div>`;
   mood("happy");say(a,P,"Ready to ride? Pick left or right to dodge!");
-  $("#cd-one").onclick=()=>game(root,a,false);$("#cd-two").onclick=()=>game(root,a,true);$("#cd-back").onclick=()=>{stopAll();a.go("play")};
+  $("#gtcd-one").onclick=()=>game(root,a,false);$("#gtcd-two").onclick=()=>game(root,a,true);$("#gtcd-back").onclick=()=>{stopAll();a.go("play")};
 }
 function css(){
-  if($("#cd-css"))return;
-  const s=document.createElement("style");s.id="cd-css";
-  s.textContent=".cd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.cd-cv{display:block;margin:6px auto;border-radius:16px;touch-action:none;background:#7dd3fc;max-width:100%}.cd-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.cd-btns .big{padding:16px;font-size:1.5rem}.cd-hint{margin:6px 0 0}.cd-btns .big:focus-visible{outline:3px solid #fde68a}";
+  if($("#gtcd-css"))return;
+  const s=document.createElement("style");s.id="gtcd-css";
+  s.textContent=".gtcd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.gtcd-cv{display:block;position:static;margin:6px auto;border-radius:16px;touch-action:none;background:#7dd3fc;max-width:100%}.gtcd-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.gtcd-btns .big{padding:16px;font-size:1.5rem}.gtcd-hint{margin:6px 0 0}.gtcd-btns .big:focus-visible{outline:3px solid #fde68a}";
   document.head.appendChild(s);
 }
 const GAME={id:"cartdodger",emoji:"🛒",title:"Pet Cart Dodger",skill:"Steering and reflexes",run:menu};
