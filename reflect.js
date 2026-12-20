@@ -22,7 +22,16 @@ const SETS={
 const FEELS=[["easy","A bit easy","😴"],["right","Just right","😄"],["hard","A bit hard","🤔"]];
 const store=a=>{let d={};try{d=a.D()}catch(e){}if(!d.reflect||typeof d.reflect!=="object")d.reflect={};const r=d.reflect;r.n=r.n|0;if(!r.ans)r.ans={};if(!r.feel)r.feel={};if(!Array.isArray(r.recent))r.recent=[];return r};
 const save=a=>{try{a.save()}catch(e){}};
-const log=(id,d)=>{try{if(window.GTLog)window.GTLog.add("reflect",id||"game",d)}catch(e){}};
+const log=(id,d,rec)=>{
+  try{
+    /* one record per card: replace the earlier entry for this card instead of adding a second */
+    if(rec&&rec.logT&&lastA){const L=lastA.D().log;if(Array.isArray(L)){const i=L.findIndex(x=>x&&x.k==="reflect"&&x.t===rec.logT);if(i>=0)L.splice(i,1)}}
+    if(window.GTLog){
+      window.GTLog.add("reflect",id||"game",d);
+      if(rec&&lastA){const L=lastA.D().log,last=Array.isArray(L)&&L[L.length-1];if(last&&last.k==="reflect")rec.logT=last.t}
+    }
+  }catch(e){}
+};
 function adjust(kind){
   if(!lastA||!lastGame||!lastGame.id)return null;
   let s;try{s=lastA.SK(lastGame.id)}catch(e){return null}
@@ -59,7 +68,7 @@ function decorate(){
     Object.assign(rec,patch);
     if(patch.ans)r.ans[patch.ans]=(r.ans[patch.ans]|0)+1;
     if(patch.feel)r.feel[patch.feel]=(r.feel[patch.feel]|0)+1;
-    save(lastA);log(rec.id,{result,ans:rec.ans,feel:rec.feel});
+    save(lastA);log(rec.id,{result,ans:rec.ans,feel:rec.feel},rec);
   };
   const showFeel=(intro)=>{
     body.innerHTML=`<p class="muted rf-q">${esc(intro)}</p><div class="rf-row">${FEELS.map(f=>`<button type="button" class="ghost rf-chip" data-k="${f[0]}"><span aria-hidden="true">${f[2]}</span> ${f[1]}</button>`).join("")}</div>`;

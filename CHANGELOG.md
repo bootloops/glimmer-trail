@@ -2,6 +2,12 @@
 
 ## Unreleased
 ### Added
+- Parent window: this week's progress and kindness-and-thinking views in Grown-ups, with plain-words activity lines and CSV
+
+### Fixed
+- Think about it now writes one log record per card
+
+### Added
 - Reflection 2: an optional think-about-it question after games, and a say in how hard Buddy plays
 
 ### Added

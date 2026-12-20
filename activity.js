@@ -31,7 +31,7 @@ function describe(e){
     case "open":return "Opened the app";
     case "quest_start":return "Started "+((quest(e.a)||{}).title||e.a);
     case "quest_done":return "Finished "+((quest(e.a)||{}).title||e.a)+(e.stars?" (+"+e.stars+" stars)":"");
-    case "game":return "Played "+((game(e.a)||{}).title||e.a)+" · level "+(e.lvl||1)+" · "+(e.perf==null?"":e.perf+"%");
+    case "game":return "Played "+((game(e.a)||{}).title||e.a)+" · level "+(e.lvl||1)+" · "+(e.perf==null?({win:"won",lose:"Buddy won",draw:"tied",team:"teamwork"}[e.result]||""):e.perf+"%");
     case "pet_care":return "Cared for their pet";
     case "pet_play":return "Played with their pet using "+itemName(e.a)+(e.secs?" for "+e.secs+" seconds":"");
     case "buy":return "Bought "+(e.name||itemName(e.a))+" for "+(e.price||0)+" stars";
@@ -53,9 +53,22 @@ function describe(e){
     case "path_added":return "A grown-up added a learning path";
     case "trace":return "Traced "+e.a;
     case "time_match":return "Played Time Match";
+    case "kind":return kindLine(e);
+    case "reflect":return reflectLine(e);
     default:return nice(e.k)+(e.a?": "+e.a:"");
   }
 }
+const kindLine=e=>{
+  const a=String(e.a||"");
+  if(a.indexOf("story:")===0){const id=a.slice(6),L=(window.GTKind&&window.GTKind._t&&window.GTKind._t.STORIES)||[],s=L.find(x=>x.id===id);return "Helped Buddy in the story “"+(s?s.title:id)+"”"+(e.max?" ("+(e.hearts||0)+" of "+e.max+" hearts)":"")}
+  if(a==="calm")return "Took a calm breathing moment"+(e.felt?" (felt "+({better:"better",same:"the same",unsure:"not sure"}[e.felt]||e.felt)+")":"");
+  if(a==="goodgame")return "Said something kind after a game";
+  return "Kindness: "+a;
+};
+const reflectLine=e=>{
+  const S=(window.GTReflect&&window.GTReflect._t&&window.GTReflect._t.SETS)||{},set=S[e.result],o=set&&e.ans?set.o.find(x=>x[0]===e.ans):null;
+  return "Thought about "+((game(e.a)||{}).title||e.a)+(o?": “"+o[1]+"”":"")+(e.feel?" · Buddy felt "+({easy:"a bit easy",right:"just right",hard:"a bit hard"}[e.feel]||e.feel):"");
+};
 function entries(pid,range){
   const S=A().S(),d=S.data[pid]||{},now=Date.now();
   const start=new Date();start.setHours(0,0,0,0);
