@@ -88,12 +88,15 @@ function finish(list,pl){
   return out;
 }
 /* ---------- writing the story: a little at a time ---------- */
-/* One long request for a big story is what made Ollama answer "500" after a while: it runs for minutes, the model can run out of
-   memory or stop, and a left-behind request keeps the model busy. So now:
+/* One long request for a big story takes minutes on a local model (at about 6 tokens a second, a 20-page story is 4 to 6 minutes of silence),
+   and anything on the way can give up before it ends. So now:
    - the story is planned first (title and one idea per page), then written a few pages at a time (small, quick requests);
    - answers are streamed, so a long wait is not a silent wait, and each request is capped in length;
    - a 500 (or a model that stopped) is tried again after a short rest, up to three times, and the real reason from Ollama is shown;
+   - a page that is a little too long is trimmed instead of thrown away, and a try that was not usable is retried with a hint about what was wrong;
    - going Back, or starting another story, stops the request that is still running;
+   - the screen shows what step it is on and about how long is left, and if something fails it STAYS on screen with the reason and the
+     steps so far (the old pop-up message vanished in a couple of seconds), with Try again and Back buttons;
    - if the last pages cannot be written but most of the story is done, the finished pages are kept as a draft. */
 let live=null;
 function stopLive(){if(live){live.gone=true;try{live.ctl.abort()}catch(e){}live=null}}
@@ -167,7 +170,7 @@ function explain(e){
   return {text:m||"Something went wrong.",retry:false};
 }
 /* ask, and on a retryable problem rest a little and ask again (three tries in all) */
-async function askRetry(ctx,messages,limit,sig,prog,label,tick){
+async function askRetry(ctx,messages,limit,sig,prog,label,tick,note){
   let last;
   for(let i=0;i<3;i++){
     try{return await chat(ctx,messages,limit,sig,tick)}
@@ -175,6 +178,7 @@ async function askRetry(ctx,messages,limit,sig,prog,label,tick){
       if(sig&&sig.aborted)throw new Error("stopped");
       if(e&&e.message==="stopped")throw e;
       last=e;const ex=explain(e);e.friendly=ex.text;
+      if(note)note(label+": try "+(i+1)+" failed. "+ex.text+(e.status?" [HTTP "+e.status+"]":""));
       if(!ex.retry||i===2)throw e;
       prog(label+": "+ex.text+" Trying again in a moment…");
       await sleep(i===0?2500:6000,sig);
@@ -205,26 +209,47 @@ function readPages(content,ctx){
   return {raw,list};
 }
 const cleanTitle=t=>String(t||"").replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim().slice(0,50);
+/* a page that is too long: keep whole sentences from the start until it is about the right size */
+function fitPage(t,L){
+  const maxW=Math.ceil(L.max*1.4);
+  if(wc(t)<=maxW)return t;
+  const parts=String(t).match(/[^.!?]+[.!?]*/g)||[];
+  let out="";
+  for(const s of parts){
+    const next=(out+" "+s.trim()).trim();
+    if(out&&wc(next)>L.max)break;
+    out=next;
+  }
+  return wc(out)>=1&&wc(out)<=maxW?out:"";
+}
+const clock=()=>Date.now();
 async function make(topic,ctx){
   stopLive();
   const o=opts(),pl=plan(ctx.p.band,o),ages=(typeof GT!=="undefined"&&GT.BANDS&&GT.BANDS[pl.band])?GT.BANDS[pl.band].ages:"6 to 8";
   const me={gone:false,ctl:new AbortController()};live=me;
   const sig=me.ctl.signal,{n,L}=pl;
   const v=ctx.view;
-  v.innerHTML=`<div class="qbar"><button class="qbtn" id="pb" aria-label="Back">←</button><h2 style="margin:0;flex:1">Making a story…</h2></div><div class="card center"><div style="font-size:4rem">✨</div><p class="muted" id="st-prog" aria-live="polite">Glim is planning a ${n}-page story. This can take a minute.</p></div>`;
-  const pb=$("#pb",v);if(pb)pb.onclick=()=>{if(live===me)stopLive();else me.gone=true;ctx.go("nook")};
-  const prog=t=>{if(!me.gone){const e=$("#st-prog");if(e)e.textContent=t}};
+  const steps=[],t0=clock();
+  const note=t=>{steps.push(Math.round((clock()-t0)/1000)+"s  "+t);const d=$("#st-log");if(d)d.textContent=steps.join("\n")};
+  let eta="";
+  const shell=body=>`<div class="qbar"><button class="qbtn" id="pb" aria-label="Back">←</button><h2 style="margin:0;flex:1">${body.h}</h2></div><div class="card center">${body.html}<details style="text-align:left;margin-top:10px"><summary class="muted">Details</summary><pre id="st-log" style="white-space:pre-wrap;font-size:.8rem;max-height:220px;overflow:auto;margin:6px 0 0">${esc2(steps.join("\n"))}</pre></details></div>`;
+  const esc2=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const bind=()=>{const pb=$("#pb",v);if(pb)pb.onclick=()=>{if(live===me)stopLive();else me.gone=true;ctx.go("nook")}};
+  v.innerHTML=shell({h:"Making a story…",html:`<div style="font-size:4rem">✨</div><p class="muted" id="st-prog" aria-live="polite">Glim is planning a ${n}-page story. This can take a few minutes on a small computer.</p>`});bind();
+  const prog=t=>{if(!me.gone){const e=$("#st-prog");if(e)e.textContent=t+(eta?" "+eta:"")}};
   const maxWords=Math.ceil(L.max*1.4),perPage=Math.ceil(maxWords*1.7)+45;
   const batch=n>12?5:6;
-  let title="",beats=[],pages=[],problem=null;
+  let title="",beats=[],pages=[],problem=null,secs=0,done=0;
   try{
     /* 1. plan: a title and one short idea per page */
     try{
       prog(`Glim is planning a ${n}-page story…`);
       const pp=`Plan a gentle, original children's story for a child aged ${ages}. Topic: ${topic}.
 The story has ${n} pages with a beginning, a small problem, and a calm, warm ending. Kind, safe and hopeful. No violence, romance, brands or adult themes.
-Return JSON only: {"title":"short title","beats":["what happens on page 1","what happens on page 2"]} with exactly ${n} short beats (each under 14 words).`;
-      const txt=await askRetry(ctx,[{role:"user",content:pp}],n*40+160,sig,prog,"Planning the story");
+Return JSON only: {"title":"short title","beats":["what happens on page 1","what happens on page 2"]} with exactly ${n} short beats (each under 10 words).`;
+      const ts=clock();
+      const txt=await askRetry(ctx,[{role:"user",content:pp}],n*34+160,sig,prog,"Planning the story",null,note);
+      note(`Plan done in ${Math.round((clock()-ts)/1000)}s, about ${Math.round(txt.length/3.5)} tokens`);
       let raw=null;try{raw=parse(txt)}catch(e){}
       if(raw){
         title=cleanTitle(raw.title);
@@ -233,13 +258,15 @@ Return JSON only: {"title":"short title","beats":["what happens on page 1","what
         if(beats.length<Math.ceil(n*.7)||beats.some(x=>BAD.test(x)))beats=[];
         else if(beats.length>n)beats=beats.slice(0,n);
       }
+      if(!beats.length)note("The plan was not usable, so the pages will be written without it.");
     }catch(e){
       if(me.gone||sig.aborted)return;
       const ex=explain(e);if(!ex.retry)throw e;   /* no plan is fine: we write straight through */
+      note("Planning failed, writing without a plan.");
     }
     if(me.gone)return;
     /* 2. write a few pages at a time */
-    let fails=0,calls=0;
+    let fails=0,calls=0,hint="";
     while(pages.length<n&&calls<Math.ceil(n/batch)+8){
       calls++;
       const a=pages.length+1,k=Math.min(batch,n-pages.length),b=a+k-1,last=b===n;
@@ -248,28 +275,43 @@ Return JSON only: {"title":"short title","beats":["what happens on page 1","what
       const ideas=beats.length?beats.slice(a-1,b).map((x,i)=>`Page ${a+i}: ${x}`).join("\n"):"";
       const before=pages.slice(-3).map((t,i,arr)=>`Page ${pages.length-arr.length+i+1}: ${t.t}`).join("\n");
       const pr=`Write pages ${a} to ${b} of a ${n}-page gentle, original children's story for a child aged ${ages}.${title?` Title: "${title}".`:""} Topic: ${topic}.
-Every page is ${L.ask}. ${L.tone}
+Every page is ${L.ask}. ${L.tone}${hint?" "+hint:""}
 ${ideas?`The plan for these pages:\n${ideas}\n`:"Continue the story in a natural way.\n"}${before?`The story so far (last pages):\n${before}\n`:"This is the beginning of the story.\n"}Give each page a "scene" of 1 to 3 emoji that picture what happens on that page (animals, nature, objects, feelings only).
 Kind, safe and hopeful. No violence, romance, brands or adult themes. ${last?`Page ${n} is the last page: end with a calm, warm ending.`:"Do not end the story yet."}
 Return JSON only: {"pages":[{"text":"page text","scene":"🌙"}]} with exactly ${k} items in "pages".`;
-      let txt;
-      try{txt=await askRetry(ctx,[{role:"user",content:pr}],k*perPage+80,sig,prog,label)}
+      let txt;const ts=clock();
+      try{txt=await askRetry(ctx,[{role:"user",content:pr}],k*perPage+80,sig,prog,label,null,note)}
       catch(e){
         if(me.gone||sig.aborted)return;
         problem=e;break;
       }
       if(me.gone)return;
-      const got=readPages(txt,ctx);
+      const took=(clock()-ts)/1000,got=readPages(txt,ctx);
       if(!title&&got.raw)title=cleanTitle(got.raw.title);
-      const good=got.list.filter(x=>{const w=wc(x.t);return w>=1&&w<=maxWords&&x.t.length<500&&!BAD.test(x.t)}).slice(0,k);
+      let tooLong=0,bad=0,empty=0;
+      const good=[];
+      for(const x of got.list){
+        if(BAD.test(x.t)){bad++;continue}
+        const t=fitPage(x.t,L);
+        if(!t||t.length>=500){tooLong++;continue}
+        if(t!==x.t)note(`Page ${a+good.length}: trimmed from ${wc(x.t)} to ${wc(t)} words`);
+        good.push({t,a:x.a});
+        if(good.length===k)break;
+      }
+      if(!got.list.length)empty=1;
+      note(`Pages ${a}-${b}: asked ${k}, got ${got.list.length}, used ${good.length} (${Math.round(took)}s, about ${Math.round(txt.length/3.5/Math.max(1,took))} tokens/s)${empty?". Answer began: "+String(txt).replace(/\s+/g," ").slice(0,90):""}`);
       if(!good.length){
         fails++;
-        if(fails>=3){problem=new Error("The model did not write usable pages "+a+" to "+b+".");break}
+        if(fails>=3){problem=new Error("The model did not write usable pages "+a+" to "+b+(empty?" (its answer was not a list of pages)":bad?" (unsuitable words)":" (pages too long)")+".");break}
+        hint=empty?`Reply with valid JSON only, exactly like the example, with ${k} pages.`:bad?"Use only gentle, kind words.":`Keep every page short: ${L.ask}.`;
         prog(label+": that try was not usable. Trying again…");
         continue;
       }
-      fails=0;
+      fails=0;hint="";
       good.forEach(x=>pages.push(x));
+      secs+=took;done+=good.length;
+      const left=n-pages.length;
+      eta=left>0&&done>0?`About ${Math.max(1,Math.round(left*secs/done/60))} min left.`:"";
     }
     if(me.gone)return;
     /* 3. keep what we have, if it is most of the story */
@@ -286,8 +328,13 @@ Return JSON only: {"pages":[{"text":"page text","scene":"🌙"}]} with exactly $
   }catch(e){
     if(me.gone||(e&&e.message==="stopped"))return;
     if(live===me)live=null;
-    const ex=explain(e);
-    ctx.toast("Could not make the story. "+(e.friendly||ex.text||e.message));ctx.go("nook");
+    const ex=explain(e),why=e.friendly||ex.text||e.message;
+    note("Stopped: "+why);
+    v.innerHTML=shell({h:"The story stopped",html:`<div style="font-size:3.4rem">😕</div><p><b>${esc2(why)}</b></p><p class="muted">${pages.length?`${pages.length} of ${n} pages were written before it stopped.`:"No pages were written."}</p><button type="button" class="big" id="st-retry">Try again</button><button type="button" class="ghost" id="st-back" style="margin-top:8px">Back to Story Nook</button>`});
+    bind();
+    const rb=$("#st-retry",v),bb=$("#st-back",v);
+    if(rb)rb.onclick=()=>make(topic,ctx);
+    if(bb)bb.onclick=()=>ctx.go("nook");
   }
 }
 
@@ -312,6 +359,6 @@ function decorate(){
   sum();
 }
 function start(){const v=$("#view");if(!v)return;new MutationObserver(decorate).observe(v,{childList:true});decorate()}
-window.GTStory={make,plan,check,feedback,finish,buildPrompt,LEVELS,opts,explain,readPages,stop:stopLive};
+window.GTStory={make,plan,check,feedback,finish,buildPrompt,LEVELS,opts,explain,readPages,fitPage,stop:stopLive};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
