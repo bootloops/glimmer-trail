@@ -119,7 +119,8 @@ function checkers(root,a){
   function game(){
     const my=++tok;stopAll();
     const alive=()=>tok===my&&root.isConnected;
-    let b=ckInit(n,cfg.rows),turn="you",busy=false,over=false,sel=null,prefix=[],legal=[],last=[],hintMv=null,quiet=0,kings={you:0,pet:0};
+    let b=ckInit(n,cfg.rows),turn="you",busy=false,over=false,sel=null,prefix=[],legal=[],last=[],hintMv=null,quiet=0,kings={you:0,pet:0},pending=null;
+    const sched=(f,ms)=>{const p={f,at:Date.now(),ms};pending=p;later(()=>{if(pending===p)pending=null;f()},ms)};
     root.innerHTML=`<div class="gn-top">${petHTML(P)}<div class="gn-score" id="ck-score" aria-live="polite"></div></div><p class="gn-turn center" id="ck-turn" aria-live="polite"></p><div class="ck-board" id="ck-board" style="--n:${n}"></div><div class="center" style="margin-top:8px"><button type="button" class="ghost" id="ck-hint">💡 Hint</button></div>`;
     const key=(r,c)=>r+","+c;
     function destSet(){
@@ -178,7 +179,7 @@ function checkers(root,a){
       if(sel&&destSet().has(k)){
         prefix.push([r,c]);
         const done=legal.find(m=>m.from[0]===sel[0]&&m.from[1]===sel[1]&&m.path.length===prefix.length&&prefix.every((p,i)=>m.path[i][0]===p[0]&&m.path[i][1]===p[1]));
-        if(done){busy=true;const promo=afterMove("you",done);paint();later(()=>petTurn(),reduced()?300:promo?1100:800);return}
+        if(done){busy=true;const promo=afterMove("you",done);paint();sched(()=>petTurn(),reduced()?300:promo?1100:800);return}
         say(a,P,"Keep jumping! Tap the next square.");paint();return;
       }
       if(!prefix.length){sel=null;paint()}
@@ -189,13 +190,20 @@ function checkers(root,a){
       const moves=genMoves(b,n,"pet");
       if(!moves.length)return endGame("win");
       if(quiet>=60)return endGame("draw");
-      later(()=>{
+      sched(()=>{
         if(!alive()||over)return;
-        const m=ckChoose(b,n,L,"pet");
+        let m=null;
+        try{m=ckChoose(b,n,L,"pet")}catch(err){try{console.warn("Game Night: Buddy's move choice failed, picking any move",err)}catch(x){}}
+        if(!m)m=pick(genMoves(b,n,"pet"));
         mood("happy");afterMove("pet",m);paint();
-        later(()=>startYou(),reduced()?400:900);
+        sched(()=>startYou(),reduced()?400:900);
       },reduced()?400:900+rand(500));
     }
+    const wd=setInterval(()=>{
+      if(!alive()||over){clearInterval(wd);return}
+      if(pending&&Date.now()-pending.at>pending.ms+3500){const f=pending.f;pending=null;f()}
+    },1000);
+
     $("#ck-hint").onclick=()=>{
       if(!alive()||busy||over||turn!=="you")return;
       const m=ckChoose(b,n,5,"you",true);if(!m)return;
@@ -286,7 +294,9 @@ function dotsboxes(root,a){
     const my=++tok;stopAll();
     const alive=()=>tok===my&&root.isConnected;
     const g=dbNew(cfg.R,cfg.C),total=(cfg.R-1)*(cfg.C-1);
-    let turn="you",busy=false,over=false,lastE=null,hintE=null;const score={you:0,pet:0};
+    let turn="you",busy=false,over=false,lastE=null,hintE=null,pending=null;const score={you:0,pet:0};
+    /* every step that continues the game is scheduled here, so a lost timer can be picked up again by the watchdog below */
+    const sched=(f,ms)=>{const p={f,at:Date.now(),ms};pending=p;later(()=>{if(pending===p)pending=null;f()},ms)};
     const CELL=56,PAD=22,Wd=(cfg.C-1)*CELL+2*PAD,Ht=(cfg.R-1)*CELL+2*PAD;
     root.innerHTML=`<div class="gn-top">${petHTML(P)}<div class="gn-score" id="db-score" aria-live="polite"></div></div><p class="gn-turn center" id="db-turn" aria-live="polite"></p><div class="db-wrap"><svg id="db-svg" class="db-svg" viewBox="0 0 ${Wd} ${Ht}" role="group" aria-label="Dots and boxes board"></svg></div><div class="center" style="margin-top:8px"><button type="button" class="ghost" id="db-hint">💡 Hint</button></div>`;
     const X=c=>PAD+c*CELL,Y=r=>PAD+r*CELL;
@@ -322,21 +332,28 @@ function dotsboxes(root,a){
       busy=true;hintE=null;lastE=e;
       const got=dbPlay(g,e,1);score.you+=got;tone(a,got?660:480,.15,.07);paint();
       if(score.you+score.pet>=total)return end();
-      if(got){say(a,P,"dbBoxYou");mood("sad");later(()=>{busy=false;paint()},reduced()?200:500);return}
-      later(()=>{if(alive())petMove()},reduced()?300:700);
+      if(got){say(a,P,"dbBoxYou");mood("sad");sched(()=>{busy=false;paint()},reduced()?200:500);return}
+      sched(()=>{if(alive())petMove()},reduced()?300:700);
     }
     function petMove(){
       if(!alive()||over)return;
       turn="pet";busy=true;mood("think");paint();
-      later(()=>{
+      sched(()=>{
         if(!alive()||over)return;
-        const e=dbChoose(g,L);
+        let e=null;
+        try{e=dbChoose(g,L)}catch(err){try{console.warn("Game Night: Buddy's line choice failed, picking any free line",err)}catch(x){}}
+        if(!e||g[e.t][e.r][e.c]){const F=dbFree(g);e=F.length?pick(F):null}
+        if(!e)return end();
         lastE=e;const got=dbPlay(g,e,2);score.pet+=got;mood("happy");tone(a,got?440:360,.15,.07);paint();
         if(score.you+score.pet>=total)return end();
-        if(got){say(a,P,"dbBoxPet");later(()=>petMove(),reduced()?400:900);return}
-        later(()=>{turn="you";busy=false;paint()},reduced()?300:600);
+        if(got){say(a,P,"dbBoxPet");sched(()=>petMove(),reduced()?400:900);return}
+        sched(()=>{turn="you";busy=false;paint()},reduced()?300:600);
       },reduced()?400:800+rand(500));
     }
+    const wd=setInterval(()=>{
+      if(!alive()||over){clearInterval(wd);return}
+      if(pending&&Date.now()-pending.at>pending.ms+3500){const f=pending.f;pending=null;f()}
+    },1000);
     $("#db-hint").onclick=()=>{
       if(!alive()||busy||over||turn!=="you")return;
       const F=dbFree(g),cap=dbCaptures(g),safe=dbSafe(g);
