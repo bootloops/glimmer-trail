@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Game Night 3: Odd Card (like Old Maid), Go Fish and Snap to play with your pet buddy
+
+### Added
 - Game Night 2: Pong (against Buddy, or Rally together) and Air Hockey to play with your pet buddy
 
 ### Added
