@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Rhythm Dash: jump on the beat so every jump plays a note of a tune
+
+### Added
 - Little World: Little Pond, Little Garden and Little Forest
 
 ### Added
