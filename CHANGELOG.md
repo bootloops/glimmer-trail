@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Fixed
+- Story Maker: big stories are planned and written a few pages at a time, streamed and retried, trimmed when pages run long, and a failure now stays on screen with the reason and steps
+
+### Fixed
 - Story Maker: big stories are planned and written a few pages at a time, streamed, retried on a 500, and stopped when you leave, so they stop failing with 500 errors
 
 ### Added
