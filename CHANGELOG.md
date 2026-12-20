@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Pet Hop Journey: a Frogger-style game across ponds, roads, highways, the sky and space
+
 ### Fixed
 - Pet Cart Dodger: unique class names and pinned layout, so the road stays in its card and the buttons no longer overlap it
 
