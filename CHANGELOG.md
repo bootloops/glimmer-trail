@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Pet Cart Dodger: steer your pet's cart between three lanes, with a 2-player race mode
+
+### Added
 - Rhythm Dash: jump on the beat so every jump plays a note of a tune
 
 ### Added
