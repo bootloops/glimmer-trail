@@ -112,6 +112,8 @@ const PATH=id=>id==="me"?personal():PATHS.find(p=>p.id===id);
 /* ---------- opening a lesson ---------- */
 let CTX=null,launching=false,doneT=0,cdT=0;
 const CFG={secs:5,gap:900,questSecs:8,questGap:2600};
+/* after "Play this again" the quest may run as an adventure (no quest screen for a while), so the path is kept for up to this long */
+const HOLD_MS=20*60*1000;
 const autoOn=()=>{try{return A().S().settings.autoNext!==false}catch(e){return true}};
 function clearCtx(){if(CTX&&CTX.iv)clearInterval(CTX.iv);clearTimeout(doneT);clearInterval(cdT);const d=$("#ls-done");if(d)d.remove();CTX=null;const b=$("#ls-bar");if(b)b.remove();document.body.classList.remove("ls-has-bar")}
 function launch(path,s,keep){
@@ -138,7 +140,9 @@ function watch(){
   if(CTX.q){
     let n=0;try{n=s.count()}catch(e){}
     if(n>CTX.c0){questDone();return}
-    if($(".qwrap")||$("#ls-done"))CTX.gone=0;else if(++CTX.gone>=3)clearCtx();
+    if($(".qwrap")){CTX.hold=0;CTX.gone=0}
+    else if($("#ls-done")||(CTX.hold&&Date.now()<CTX.hold))CTX.gone=0;
+    else if(++CTX.gone>=3)clearCtx();
     return;
   }
   if(CTX.was)return;
@@ -267,7 +271,7 @@ function injectSwitch(){
 document.addEventListener("click",e=>{
   if(!CTX||!CTX.q||!e.target||!e.target.closest)return;
   const t=e.target.closest("#mapb,#leave,#qback,#again,#nxt");if(!t)return;
-  if(t.id==="again"){clearTimeout(doneT);clearInterval(cdT);const o=$("#ls-done");if(o)o.remove();CTX.fired=false;CTX.gone=0;try{CTX.c0=STEPS[CTX.s].count()}catch(x){}return}
+  if(t.id==="again"){clearTimeout(doneT);clearInterval(cdT);const o=$("#ls-done");if(o)o.remove();CTX.fired=false;CTX.gone=0;CTX.hold=Date.now()+HOLD_MS;try{CTX.c0=STEPS[CTX.s].count()}catch(x){}return}
   if(t.id==="nxt"){
     e.preventDefault();e.stopImmediatePropagation();
     const c=CTX,nx=nextOf(),path=PATH(c.path)||{id:c.path,title:c.title||"this path",steps:c.ids};
