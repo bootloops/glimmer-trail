@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Game Night: Connect 4 and Memory Match to play with your pet buddy (or team up in Memory Match). Buddy plays at a level that follows how you do.
+
 ### Changed
 - Lessons: the green button on a finished quest stays inside a path and says Next lesson (or See my path)
 
