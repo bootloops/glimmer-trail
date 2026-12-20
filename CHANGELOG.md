@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Little World: Little Pond, Little Garden and Little Forest
+
+### Added
 - Go Outside: one calm outdoor idea a day
 
 ### Added
