@@ -398,6 +398,6 @@ const GAMES=[
 ];
 window.GTGames=window.GTGames||[];
 GAMES.forEach(g=>{const i=window.GTGames.findIndex(x=>x.id===g.id);if(i>=0)window.GTGames[i]=g;else window.GTGames.push(g)});
-window.GTNight={cfg:CFG,games:()=>GAMES.map(g=>g.id),_t:{winAt,lineAt,newBoard,dropRow,c4Choose,bestCol,wouldWin,memSize,c4Setup,validCols}};
+window.GTNight={kit:{$,$$,esc,rand,pick,shuf,reduced,later,stopAll,tone,who,petHTML,mood,say,finishGame,PERF,resultCard,introCard,LINES},cfg:CFG,games:()=>GAMES.map(g=>g.id),_t:{winAt,lineAt,newBoard,dropRow,c4Choose,bestCol,wouldWin,memSize,c4Setup,validCols}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",css);else css();
 })();
