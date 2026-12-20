@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Pet Cart Dodger: unique class names and pinned layout, so the road stays in its card and the buttons no longer overlap it
+
 ### Added
 - Pet Cart Dodger: steer your pet's cart between three lanes, with a 2-player race mode
 
