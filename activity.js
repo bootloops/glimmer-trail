@@ -53,6 +53,7 @@ function describe(e){
     case "path_added":return "A grown-up added a learning path";
     case "trace":return "Traced "+e.a;
     case "time_match":return "Played Time Match";
+    case "outside":return "Went outside: "+(((window.GTOutside&&window.GTOutside._t&&window.GTOutside._t.PROMPTS)||[]).find(x=>x.id===e.a)||{text:e.a}).text+(e.noticed?" (noticed: "+e.noticed+")":"");
     case "kind":return kindLine(e);
     case "reflect":return reflectLine(e);
     default:return nice(e.k)+(e.a?": "+e.a:"");

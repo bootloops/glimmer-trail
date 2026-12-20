@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Go Outside: one calm outdoor idea a day
+
+### Added
 - Parent window: this week's progress and kindness-and-thinking views in Grown-ups, with plain-words activity lines and CSV
 
 ### Fixed
