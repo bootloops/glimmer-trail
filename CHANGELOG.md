@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Game Night 4: Checkers and Dots & Boxes to play with your pet buddy
+
+### Added
 - Game Night 3: Odd Card (like Old Maid), Go Fish and Snap to play with your pet buddy
 
 ### Added
