@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Lessons: the green button on a finished quest stays inside a path and says Next lesson (or See my path)
+
 ### Fixed
 - Lessons: Play this again inside a path keeps the path alive when the replay runs as an adventure
 

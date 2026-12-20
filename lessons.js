@@ -152,7 +152,7 @@ function watch(){
 function questDone(){
   const c=CTX;c.fired=true;
   const m=$("#mapb");if(m)m.textContent="Back to my path";
-  const nb=$("#nxt");if(nb)nb.hidden=true;
+  const nb=$("#nxt");if(nb){const nx=nextOf();nb.hidden=false;nb.textContent=nx?"Next lesson: "+nx.e+" "+nx.title:"See my path"}
   const wait=n=>{
     if(CTX!==c)return;
     let sp=false;try{sp=!!(window.speechSynthesis&&window.speechSynthesis.speaking)}catch(e){}
