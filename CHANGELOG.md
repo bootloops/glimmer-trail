@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Interstellar+: readable Glim cards and panel, automatic dark text on light panels, one consistent font
+
 ### Added
 - Rocket Ball: a side-on rocket-car soccer game for every age group and Interstellar+
 
