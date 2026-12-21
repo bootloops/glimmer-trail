@@ -538,10 +538,12 @@ function run(root,a){
 /* Glim's walk-through: each step points at the real thing; tapping steps ask the child to really tap */
 function studioSteps(){
   const seed=band()==="s",$q=s=>()=>$(s);
+  /* a tall thing (the note grid) is scrolled to near the top of the screen so Glim's card has room below it */
+  const topAt=(sel,gap)=>()=>{const el=$(sel);if(el){try{const r=el.getBoundingClientRect();window.scrollTo({top:Math.max(0,window.scrollY+r.top-gap),behavior:(document.body.classList.contains("reduce")?"auto":"smooth")})}catch(e){}}return el};
   const S=[
    {t:seed?"This is the Music Studio! You can make songs for your pet. I will show you how.":"Welcome to the Music Studio! Here you can make your own songs, and your pet will love them. I will show you around."},
    {t:"This is the Melody bar. The melody is the tune you could hum. It is open, so you can see its squares.",sel:$q('[data-bar="mel"] .ms-hd'),pad:6,opt:1},
-   {t:"Tap a square to add a note. Squares higher up sound higher. Try tapping a few squares!",sel:$q('[data-roll="mel"]'),act:"click",pad:4,wait:2500,opt:1},
+   {t:"Tap a square to add a note. Squares higher up sound higher. Try tapping a few squares!",sel:topAt('[data-roll="mel"]',72),manual:1,act:"click",pad:4,wait:2500,opt:1},
    {t:"Now tap Play and listen to your song!",sel:$q("#ms-play"),act:"click",pad:8,opt:1}
   ];
   if(!seed)S.push({t:"Tap this button to hear it again and again, or turn Repeat off to play it just once.",sel:$q("#ms-loop"),pad:6,opt:1});
@@ -555,7 +557,8 @@ function studioSteps(){
   S.push({t:"Give your song a name, then tap Save. Your pet can play it from the music box!",sel:$q(".ms-nm"),pad:6,opt:1});
   S.push({t:"Your saved songs live here. You can play them, change them, or remix a tune from the music box.",sel:$q('[data-bar="songs"] .ms-hd'),pad:6,opt:1});
   S.push({t:"You are ready to make music! Tap the question mark button any time to see this again."});
-  return S;
+  /* Glim scrolls the page to each thing it points at */
+  return S.map(s=>s.sel&&!s.manual?Object.assign({scroll:1},s):s);
 }
 /* ================= the doors into the studio ================= */
 function openStudio(song,from){PENDING=song||null;FROM=from||"play";try{A().go("play","g:musicstudio")}catch(e){}}

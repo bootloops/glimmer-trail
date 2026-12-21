@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Fixed
+- Music Studio walk-through: Glim scrolls the page to each thing it points at
+
+### Fixed
 - Music Studio: one header, Back returns to the pet or to Play, the name box and Save fit the card, bar numbers line up
 
 ### Added
