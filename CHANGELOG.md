@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Music Studio: a standalone song maker with Melody, Harmony, Bass and Drums bars, up to 8 bars, new sounds and helpers; opened from Play, the music box and the Pet House menu
+
+### Added
 - Nature Explorers: a nature path in Lessons, a Nature Notebook and a Nature Trail card on the map
 
 ### Fixed

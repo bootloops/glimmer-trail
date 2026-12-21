@@ -16,7 +16,7 @@ let cur=null;
 const room=()=>document.getElementById("ph-room");
 const jukeEl=()=>document.getElementById("ph-juke")||document.getElementById("ph-juke-tmp");
 function userSongs(){
-  try{return (A().D().songs||[]).filter(s=>s&&Array.isArray(s.grid)).map(s=>({id:"u"+s.id,name:s.name,icon:"🎵",inst:s.inst||"bell",tempo:s.tempo||"med",mode:s.mode||"sol",grid:s.grid}))}catch(e){return []}
+  try{return (A().D().songs||[]).filter(s=>s&&Array.isArray(s.grid)).map(s=>({id:"u"+s.id,name:s.name,icon:"🎵",inst:s.inst||"bell",tempo:s.tempo||"med",mode:s.mode||"sol",grid:s.grid,studio:s.v===2?s:null}))}catch(e){return []}
 }
 function mountTmp(){
   const r=room();if(!r||document.getElementById("ph-juke")||document.getElementById("ph-juke-tmp"))return;
@@ -60,7 +60,18 @@ function start(c,s){
   c.p.t.fun=Date.now();const x=c.cared(c.item.b);
   c.say(`Listen, ${a.prof().name}! ♪${x}`);
   if(window.GTAudio&&!window.GTAudio.isOn())a.toast("Sounds are off. Tap the speaker at the top to hear the music!");
-  loop();
+  if(s.studio&&window.GTStudio&&window.GTStudio.play)runStudio();else loop();
+}
+/* songs made in the Music Studio play whole: all the parts, the speed, the echo */
+function runStudio(){
+  const me=cur;if(!me)return;
+  me.dur=60/((me.s.studio&&me.s.studio.bpm)||100)/2*1000;applyDance();
+  me.ctl=window.GTStudio.play(window.GTStudio.toStudio(me.s.studio),{loop:true,onStep:(i,any,n)=>{
+    if(cur!==me)return;
+    const r=room();if(!r||!r.isConnected){stop(true);return}
+    if(any){hop();if(i%2===0)me.c.fx(["🎵"])}
+    if(i===n-1){me.loops++;me.c.p.t.fun=Date.now();if(me.loops%2===0){me.c.refreshMeters();me.c.a.save()}}
+  }});
 }
 function loop(){
   const me=cur;if(!me)return;
@@ -75,7 +86,7 @@ function loop(){
 }
 function stop(silent){
   const me=cur;if(!me)return;
-  cur=null;clearTimeout(me.tid);
+  cur=null;clearTimeout(me.tid);if(me.ctl){try{me.ctl.stop()}catch(e){}}
   const secs=Math.round((Date.now()-me.t0)/1000),c=me.c;
   const t=document.getElementById("ph-juke-tmp");if(t)t.remove();
   applyDance();
