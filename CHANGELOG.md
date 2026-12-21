@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Interstellar+: an advanced tier for ages 11 and up with its own look and feel, 18 lessons in six galaxies (waves, resonance, electricity, light, body signals, thinking like a scientist) and five interactive labs
+
 ### Fixed
 - Music Studio walk-through: Glim scrolls the page to each thing it points at
 
