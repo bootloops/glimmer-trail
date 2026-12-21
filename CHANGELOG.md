@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Rocket Ball: a side-on rocket-car soccer game for every age group and Interstellar+
+
+### Added
 - Interstellar+: an advanced tier for ages 11 and up with its own look and feel, 18 lessons in six galaxies (waves, resonance, electricity, light, body signals, thinking like a scientist) and five interactive labs
 
 ### Fixed
