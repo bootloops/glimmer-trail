@@ -256,9 +256,11 @@ function css(){
   if($("#ms-css"))return;
   const s=document.createElement("style");s.id="ms-css";
   s.textContent=`
-.ms{max-width:760px;margin:0 auto;position:relative}
+.ms{max-width:760px;margin:0 auto;position:relative;--cw:34px;width:100%}
+.ms *,.ms *::before,.ms *::after{box-sizing:border-box}
+.ms-s{--cw:44px}
 .ms .card{margin:10px 0}
-.ms-top{display:flex;flex-direction:column;gap:10px}
+.ms-top{display:flex;flex-direction:column;gap:10px;width:100%;overflow:hidden}
 .ms-pr{display:flex;align-items:center;gap:10px}
 .ms-pet{font-size:2.2rem;line-height:1;background:#f3e8ff;border:0;border-radius:50%;width:56px;height:56px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .ms-pet.hop{animation:msHop .24s ease-out}
@@ -268,7 +270,10 @@ function css(){
 .ms-tr .ghost{min-height:48px;padding:6px 12px}
 .ms-tr .ghost.on{background:#ede9fe;border-color:#7c3aed}
 .ms-barsel{display:inline-flex;align-items:center;gap:6px;font-weight:800}
-.ms-nm{display:flex;gap:8px}.ms-nm input{flex:1;min-width:0}
+.ms-nm{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;width:100%}
+.ms .ms-nm input{flex:1 1 160px;min-width:0;width:auto;max-width:100%;height:52px;margin:0;padding:0 14px;font-size:1.1rem;border:2px solid #a78bfa;border-radius:14px;background:#fff;color:inherit;display:block}
+.ms .ms-nm .big{flex:0 0 auto;width:auto;min-width:120px;max-width:100%;height:52px;margin:0;padding:0 18px;display:flex;align-items:center;justify-content:center}
+.ms-offer{text-align:left}
 .ms-bar{background:#fff;border:2px solid #e5e7eb;border-radius:16px;margin:10px 0;overflow:hidden}
 .ms-bar.open{border-color:#a78bfa}
 .ms-hd{display:flex;align-items:center;gap:6px}
@@ -288,14 +293,13 @@ function css(){
 .ms-roll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;border:1px solid #e5e7eb;border-radius:12px;padding:6px 0;background:#fafafa;margin-top:8px}
 .ms-rw{display:flex;align-items:center;width:max-content}
 .ms-lbl{position:sticky;left:0;z-index:2;width:50px;flex:0 0 50px;font-size:.78rem;font-weight:800;text-align:center;background:#fafafa;padding:0 2px}
-.ms-c{flex:0 0 auto;width:34px;height:34px;margin:2px 1px;border-radius:9px;border:2px solid #e5e7eb;background:#fff;padding:0;cursor:pointer}
+.ms-c{flex:0 0 auto;width:var(--cw);height:var(--cw);margin:2px 1px;border-radius:9px;border:2px solid #e5e7eb;background:#fff;padding:0;cursor:pointer}
 .ms-c.b0{margin-left:8px}
 .ms-c.hb{border-color:#d4d4d8}
 .ms-c.on{background:var(--rc,#818cf8);border-color:var(--rc,#818cf8);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
 .ms-c.now{outline:3px solid #7c3aed;outline-offset:-1px}
 .ms-c.now:not(.on){background:#ede9fe}
-.ms-s .ms-c{width:44px;height:44px}
-.ms-hdr{display:flex;width:max-content;font-size:.7rem;opacity:.7}.ms-hdr span{flex:0 0 36px;text-align:center}.ms-hdr .ms-lbl{background:transparent}
+.ms-hdr{display:flex;width:max-content;font-size:.7rem;opacity:.7}.ms-hdr span{flex:0 0 calc(var(--cw) + 2px);text-align:center;white-space:nowrap;overflow:visible}.ms-hdr .ms-lbl{background:transparent}
 .ms-sub{font-size:.85rem;opacity:.75;margin:4px 0}
 .ms-song{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #eee}
 .ms-song b{flex:1 1 120px}
@@ -307,10 +311,10 @@ body.reduce .ms-pet.hop{animation:none}
 `;
   document.head.appendChild(s);
 }
-let PENDING=null;
+let PENDING=null,FROM="play";
 function run(root,a){
   css();
-  const b=band(),seed=b==="s";
+  const b=band(),seed=b==="s",from=FROM;FROM="play";
   const U=()=>{const d=D();d.studio=d.studio||{};return d.studio};
   let S={song:null,player:null,step:-1,open:{mel:true},undo:[],redo:[],loop:true,msg:"",sure:"",lastSaved:""};
   const prof=()=>{try{return a.prof()}catch(e){return {name:"friend",avatar:"🦉"}}};
@@ -320,6 +324,12 @@ function run(root,a){
   else if(U().draft){try{S.song=normalize(U().draft)}catch(e){}}
   if(!S.song)S.song=newSong(seed?"easy":"happy",seed?1:2);
   if(seed){S.open={mel:true}}
+  const seenMap=()=>{const d=D();d.guideSeen=d.guideSeen||{};return d.guideSeen};
+  const guideOn=()=>{try{const g=(A().S().settings.glim||{}).guide||{};return g.auto!==false&&(A().S().settings.glim||{}).mode!=="off"}catch(e){return true}};
+  if(window.GTGuide&&window.GTGuide.startTour&&guideOn()){const g=seenMap();if(!g.studio&&(g.studio_o||0)<2){S.offer=true}}
+  /* the app's own game screen draws the Back button and the title; Back goes where the studio was opened from */
+  const pbo=document.getElementById("pb");
+  if(pbo){pbo.onclick=()=>{stopP();try{a.go(from==="pet"?"pet":"play")}catch(e){}};pbo.setAttribute("aria-label",from==="pet"?"Back to your pet":"Back to Play")}
   const snap=()=>{S.undo.push(JSON.stringify(S.song));if(S.undo.length>40)S.undo.shift();S.redo=[]};
   let dt=0;const draft=()=>{clearTimeout(dt);dt=setTimeout(()=>{try{U().draft=clone(S.song);save()}catch(e){}},500)};
   const stopP=()=>{if(S.player){S.player.stop();S.player=null}S.step=-1;$$(".ms-c.now",root).forEach(x=>x.classList.remove("now"));const pb=$("#ms-play",root);if(pb)pb.textContent="▶ Play"};
@@ -379,11 +389,11 @@ function run(root,a){
   }
   function html(){
     const p=prof(),s=S.song,au=window.GTAudio,off=!(au&&au.isOn&&au.isOn()),maxB=maxBars();
-    return `<div class="ms ${seed?"ms-s":""}" id="ms-root"><div class="qbar"><button class="qbtn" id="ms-back" type="button" aria-label="Back">←</button><h2 style="margin:0;flex:1">🎹 Music Studio</h2></div>
-    <div class="card ms-top">${off?`<div class="nudge ms-nudge">🔇 Sounds are off. <button type="button" class="ghost" id="ms-snd">Turn sounds on</button></div>`:""}
+    return `<div class="ms ${seed?"ms-s":""}" id="ms-root">
+    <div class="card ms-top">${S.offer?`<div class="nudge ms-offer" role="dialog" aria-label="Glim offers a tour"><b>👋 Want a quick tour of the Music Studio?</b><div class="ms-row" style="margin:6px 0 0"><button type="button" class="big" id="ms-tour-yes" style="margin:0;flex:1 1 140px">Show me! ✨</button><button type="button" class="ghost" id="ms-tour-no">Not now</button></div></div>`:""}${off?`<div class="nudge ms-nudge">🔇 Sounds are off. <button type="button" class="ghost" id="ms-snd">Turn sounds on</button></div>`:""}
     <div class="ms-pr"><button type="button" class="ms-pet" id="ms-pet" aria-label="Tap ${esc(p.name)}">${p.avatar}</button><div><b>Make a song for ${esc(p.name)}</b><br><small class="muted ms-msg" id="ms-msg" role="status" aria-live="polite">${esc(S.msg||"Open a bar and tap squares to make music.")}</small></div></div>
     <div class="ms-tr"><button type="button" class="big teal" id="ms-play">${S.player?"⏹ Stop":"▶ Play"}</button><button type="button" class="ghost ${S.loop?"on":""}" id="ms-loop" aria-pressed="${S.loop}" aria-label="Repeat">🔁 Repeat</button><button type="button" class="ghost" id="ms-undo" aria-label="Undo" ${S.undo.length?"":"disabled"}>↶</button><button type="button" class="ghost" id="ms-redo" aria-label="Redo" ${S.redo.length?"":"disabled"}>↷</button></div>
-    <div class="ms-tr"><span class="ms-barsel">Bars <button type="button" class="ghost" id="ms-less" aria-label="One bar shorter" ${s.bars<=1?"disabled":""}>−</button><b id="ms-bn">${s.bars}</b><button type="button" class="ghost" id="ms-more" aria-label="Add an empty bar" ${s.bars>=maxB?"disabled":""}>＋</button><button type="button" class="ghost" id="ms-copy" aria-label="Add a copy of the last bar" ${s.bars>=maxB?"disabled":""}>＋ Copy</button></span><button type="button" class="ghost" id="ms-new">🆕 New</button></div>
+    <div class="ms-tr"><span class="ms-barsel">Bars <button type="button" class="ghost" id="ms-less" aria-label="One bar shorter" ${s.bars<=1?"disabled":""}>−</button><b id="ms-bn">${s.bars}</b><button type="button" class="ghost" id="ms-more" aria-label="Add an empty bar" ${s.bars>=maxB?"disabled":""}>＋</button><button type="button" class="ghost" id="ms-copy" aria-label="Add a copy of the last bar" ${s.bars>=maxB?"disabled":""}>＋ Copy</button></span><button type="button" class="ghost" id="ms-new">🆕 New</button><button type="button" class="ghost" id="ms-tour" aria-label="Show me how to use the Music Studio">❓ Show me how</button></div>
     <div class="ms-nm"><input id="ms-name" type="text" maxlength="16" placeholder="Name your song" value="${esc(s.name)}" autocomplete="off"><button type="button" class="big" id="ms-save" style="margin:0;flex:0 0 auto;min-width:110px">💾 Save</button></div></div>
     ${tracks().map(barHTML).join("")}${settingsHTML()}${songsHTML()}
     <p class="muted" style="font-size:.8rem">The notes are gentle and bell-like. The Solfeggio set uses the traditional tone frequencies; we use them for how they sound, and there is no scientific proof that any one tone heals.</p></div>`;
@@ -443,7 +453,9 @@ function run(root,a){
   /* ---- wiring ---- */
   function bind(){
     const q=s=>$(s,root);
-    q("#ms-back").onclick=()=>{stopP();try{a.go("play")}catch(e){}};
+    const tb=q("#ms-tour");if(tb)tb.onclick=()=>tour();
+    const ty=q("#ms-tour-yes");if(ty)ty.onclick=()=>{S.offer=false;tour()};
+    const tn=q("#ms-tour-no");if(tn)tn.onclick=()=>{S.offer=false;draw()};
     const sn=q("#ms-snd");if(sn)sn.onclick=()=>{try{window.GTAudio.setOn(true);window.GTAudio.test()}catch(e){}draw()};
     q("#ms-pet").onclick=()=>{hop();try{window.GTAudio.cue("love","pet")}catch(e){}};
     q("#ms-play").onclick=()=>{if(S.player){stopP();msg("Stopped.")}else startPlay()};
@@ -514,10 +526,39 @@ function run(root,a){
   };
   document.addEventListener("keydown",keyH);
   const watch=setInterval(()=>{if(!root.isConnected){clearInterval(watch);stopP()}},800);
+  function tour(){
+    const G=window.GTGuide;if(!G||!G.startTour){msg("Glim's guide is not ready yet.");return}
+    S.open.mel=true;draw();window.scrollTo(0,0);
+    G.startTour(studioSteps(),{page:"game",key:"studio"});
+  }
+  if(S.offer){try{const g=seenMap();g.studio_o=(g.studio_o||0)+1;save()}catch(e){}}
+  window.__msTour=tour;
   draw();
 }
+/* Glim's walk-through: each step points at the real thing; tapping steps ask the child to really tap */
+function studioSteps(){
+  const seed=band()==="s",$q=s=>()=>$(s);
+  const S=[
+   {t:seed?"This is the Music Studio! You can make songs for your pet. I will show you how.":"Welcome to the Music Studio! Here you can make your own songs, and your pet will love them. I will show you around."},
+   {t:"This is the Melody bar. The melody is the tune you could hum. It is open, so you can see its squares.",sel:$q('[data-bar="mel"] .ms-hd'),pad:6,opt:1},
+   {t:"Tap a square to add a note. Squares higher up sound higher. Try tapping a few squares!",sel:$q('[data-roll="mel"]'),act:"click",pad:4,wait:2500,opt:1},
+   {t:"Now tap Play and listen to your song!",sel:$q("#ms-play"),act:"click",pad:8,opt:1}
+  ];
+  if(!seed)S.push({t:"Tap this button to hear it again and again, or turn Repeat off to play it just once.",sel:$q("#ms-loop"),pad:6,opt:1});
+  S.push({t:"This button switches a part off or on without opening it.",sel:$q('[data-bar="mel"] .ms-mute'),pad:6,opt:1});
+  if(!seed)S.push({t:"Every part of a song has its own bar: Melody, Harmony for soft chords, Bass for deep notes, and Drums for the beat. Tap a bar to open it.",sel:$q('[data-bar="har"] .ms-hd'),pad:6,opt:1});
+  else S.push({t:"Drums make the beat. Tap the Drums bar to open it and try a beat.",sel:$q('[data-bar="drm"] .ms-hd'),pad:6,opt:1});
+  S.push({t:"Not sure what to make? Tap Surprise me and I will make a tune for you.",sel:$q('[data-act="surprise"]'),pad:6,opt:1});
+  S.push({t:"Tap plus to make your song longer. Plus Copy adds a copy of the last bar.",sel:$q("#ms-more"),pad:8,opt:1});
+  if(!seed)S.push({t:"Open Song settings to change how fast it plays, which notes you can use, a bouncy feel, and a dreamy echo.",sel:$q('[data-bar="set"] .ms-hd'),pad:6,opt:1});
+  S.push({t:"Made a mistake? Undo takes it back, and Redo brings it back again.",sel:$q("#ms-undo"),pad:8,opt:1});
+  S.push({t:"Give your song a name, then tap Save. Your pet can play it from the music box!",sel:$q(".ms-nm"),pad:6,opt:1});
+  S.push({t:"Your saved songs live here. You can play them, change them, or remix a tune from the music box.",sel:$q('[data-bar="songs"] .ms-hd'),pad:6,opt:1});
+  S.push({t:"You are ready to make music! Tap the question mark button any time to see this again."});
+  return S;
+}
 /* ================= the doors into the studio ================= */
-function openStudio(song){PENDING=song||null;try{A().go("play","g:musicstudio")}catch(e){}}
+function openStudio(song,from){PENDING=song||null;FROM=from||"play";try{A().go("play","g:musicstudio")}catch(e){}}
 function closeMenu(){
   const x=$("#overlay .ph-x")||$("#overlay [data-close]");
   if(x){x.click();return}
@@ -533,8 +574,8 @@ function launchHTML(){
 function launchBind(root,a){
   if(!root)return;
   const q=s=>root.querySelector(s);
-  const o=q("#ml-open");if(o)o.onclick=()=>{stopPreview();closeMenu();openStudio(null)};
-  root.querySelectorAll("[data-le]").forEach(b=>b.onclick=()=>{const s=launcherSongs().find(x=>x.id===b.dataset.le);stopPreview();closeMenu();openStudio(s||null)});
+  const o=q("#ml-open");if(o)o.onclick=()=>{stopPreview();closeMenu();openStudio(null,"pet")};
+  root.querySelectorAll("[data-le]").forEach(b=>b.onclick=()=>{const s=launcherSongs().find(x=>x.id===b.dataset.le);stopPreview();closeMenu();openStudio(s||null,"pet")});
   root.querySelectorAll("[data-lp]").forEach(b=>b.onclick=()=>{
     const s=launcherSongs().find(x=>x.id===b.dataset.lp);if(!s)return;
     const au=window.GTAudio;const m=q("#ml-msg");
@@ -569,11 +610,12 @@ function juke(){
   b.innerHTML='<span aria-hidden="true">🎹</span><small>Make a song</small>';
   b.setAttribute("aria-label","Make a song in the Music Studio");
   const pin=$("[data-pin]",items);if(pin)items.insertBefore(b,pin);else items.appendChild(b);
-  b.onclick=()=>{try{if(window.GTJuke)window.GTJuke.stop()}catch(e){}openStudio(null)};
+  b.onclick=()=>{try{if(window.GTJuke)window.GTJuke.stop()}catch(e){}openStudio(null,"pet")};
 }
 function guide(){
   const G=window.GTGuide;if(!G||!G.how||G.how.music)return;
-  G.how.music={l:"🎹 Make music",re:/music|song|studio|melody|beat|drum|jukebox|juke/i,steps:[{nav:"Play",need:"play",t:"First, tap Play."},{t:"Open the Music Studio.",sel:()=>$('.tiles .tile[data-s="g:musicstudio"]'),act:"click",wait:2000,pad:8}]};
+  G.how.music={l:"🎹 Make music",re:/music|song|studio|melody|beat|drum|jukebox|juke/i};
+  Object.defineProperty(G.how.music,"steps",{enumerable:true,get:()=>($("#ms-root")?[]:[{nav:"Play",need:"play",t:"First, tap Play."},{t:"Open the Music Studio.",sel:()=>$('.tiles .tile[data-s="g:musicstudio"]'),act:"click",wait:2500,pad:8}]).concat(studioSteps())});
 }
 function start(){
   takeOverTab();
@@ -585,6 +627,6 @@ function start(){
 }
 window.GTGames=window.GTGames||[];
 {const G={id:"musicstudio",emoji:"🎹",title:"Music Studio",skill:"Making music",run};const i=window.GTGames.findIndex(x=>x.id===G.id);if(i>=0)window.GTGames[i]=G;else window.GTGames.push(G)}
-window.GTStudio={play,open:openStudio,toStudio,toSaved,newSong,normalize,SCALES,_t:{render,scheduleStep,stepEvents,surprise,fillBeat,fillHarmony,fillBass,resize,setScale,fromLegacy,chainFor,rowFreq,TRACKS,VOICE,BEATS,launchHTML,launchBind,takeOverTab,netTab,juke}};
+window.GTStudio={play,open:openStudio,studioSteps,toStudio,toSaved,newSong,normalize,SCALES,_t:{render,scheduleStep,stepEvents,surprise,fillBeat,fillHarmony,fillBass,resize,setScale,fromLegacy,chainFor,rowFreq,TRACKS,VOICE,BEATS,launchHTML,launchBind,takeOverTab,netTab,juke}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
