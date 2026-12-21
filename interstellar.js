@@ -102,6 +102,22 @@ body.tier-i .nudge{background:rgba(255,210,122,.12) !important;color:var(--i-gol
 .is-note{font-size:.95rem;opacity:.92;line-height:1.5}
 .is-sw{padding:2px 0 8px}
 @media (prefers-reduced-motion:no-preference){.is-hero{animation:isDrift 40s ease-in-out infinite alternate;background-size:115%}@keyframes isDrift{from{background-position:0% 50%}to{background-position:100% 50%}}.is-unit img{animation:isFloat 6s ease-in-out infinite}.is-unit:nth-child(2n) img{animation-delay:-2s}.is-unit:nth-child(3n) img{animation-delay:-4s}@keyframes isFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}}
+
+/* ---- fixes: Glim's cards, Glim's panel, pop-ups, lists and fonts ---- */
+body.tier-i{font-family:"Segoe UI","Inter","Helvetica Neue",system-ui,-apple-system,sans-serif !important}
+body.tier-i button,body.tier-i input,body.tier-i select,body.tier-i textarea{font-family:inherit}
+body.tier-i #gd-offer,body.tier-i #gd-card{background:rgba(14,16,48,.96) !important;border:1.5px solid #8b7bff !important;color:#eceeff !important;box-shadow:0 0 34px rgba(139,123,255,.45),0 10px 30px rgba(0,0,0,.5) !important}
+body.tier-i #gd-offer p,body.tier-i #gd-text{color:#eceeff !important}
+body.tier-i #gd-ring{border-color:#46e0d0 !important}
+body.tier-i .gd-dots i{background:rgba(255,255,255,.25)}body.tier-i .gd-dots i.on{background:#46e0d0}body.tier-i .gd-dots i.now{background:#8b7bff}
+body.tier-i #glim-panel{background:rgba(14,16,48,.96) !important;color:#eceeff !important;border:1.5px solid #8b7bff !important}
+body.tier-i .gl-m.gl-bot{background:rgba(255,255,255,.1) !important;color:#eceeff !important}
+body.tier-i .gl-m.gl-mine{background:rgba(111,92,255,.55) !important;color:#fff !important}
+body.tier-i select option{background:#101236;color:#eceeff}
+body.tier-i table,body.tier-i th,body.tier-i td{color:var(--i-text) !important;border-color:var(--i-line) !important}
+body.tier-i .switch button{background:rgba(255,255,255,.1) !important;color:var(--i-text) !important;border:1px solid var(--i-line) !important}
+body.tier-i .switch button.on{background:rgba(70,224,208,.28) !important;border-color:#46e0d0 !important}
+body.tier-i .tile small,body.tier-i .tile .muted{color:var(--i-dim) !important}
 `;
   document.head.appendChild(s);
 }
@@ -110,6 +126,7 @@ let landed=null,cleanup=null;
 function applyTier(){
   const on=isI();
   document.body.classList.toggle("tier-i",on);
+  if(!on)unguard();else sched(document.body);
   const pills=$("#top .pills");
   if(on&&pills&&!$(".is-badge",pills)){const b=document.createElement("span");b.className="pill is-badge";b.textContent="🪐 Interstellar+";pills.insertBefore(b,pills.firstChild)}
   if(!on&&pills){const b=$(".is-badge",pills);if(b)b.remove()}
@@ -306,8 +323,34 @@ function tick(){
   }
   if(!$("#is-root")&&cleanup)stop();
 }
+/* Safety net: anything that ends up with light text on a light background (Glim's cards, pop-ups, older screens) gets dark text, so nothing is pale on white */
+const lumOf=m=>(0.2126*m[0]+0.7152*m[1]+0.0722*m[2])/255;
+function effBg(el){
+  for(let e=el,n=0;e&&n<12;e=e.parentElement,n++){
+    const m=getComputedStyle(e).backgroundColor.match(/[\d.]+/g);
+    if(m&&(m.length<4||+m[3]>.55))return lumOf(m);
+  }
+  return 0;
+}
+function guard(root){
+  if(!isI()||!root||root.nodeType!==1)return;
+  const list=[root].concat($$("*",root)).slice(0,600);
+  for(const el of list){
+    if(/^(SVG|CANVAS|IMG|SCRIPT|STYLE|PATH|G|CIRCLE|RECT)$/i.test(el.tagName)||el.closest("svg,#gd-ring"))continue;
+    if(el.tagName!=="INPUT"&&el.tagName!=="SELECT"&&![...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))continue;
+    const cs=getComputedStyle(el);
+    if(/gradient/.test(cs.backgroundImage))continue;
+    const cm=cs.color.match(/[\d.]+/g);if(!cm||(cm.length>3&&+cm[3]<.3))continue;
+    if(lumOf(cm)<.55)continue;
+    if(effBg(el)>.62){el.style.setProperty("color","#1c2340","important");el.dataset.isg="1"}
+  }
+}
+function unguard(){$$("[data-isg]").forEach(e=>{e.style.removeProperty("color");delete e.dataset.isg})}
+let gq=new Set(),gt=0;
+function sched(n){if(!n||n.nodeType!==1||gq.size>60)return;gq.add(n);if(gt)return;gt=setTimeout(()=>{gt=0;const q=[...gq];gq.clear();q.forEach(x=>{if(x.isConnected)guard(x)})},120)}
 function start(){
   css();
+  new MutationObserver(ms=>{if(!isI())return;ms.forEach(m=>m.addedNodes.forEach(sched))}).observe(document.body,{childList:true,subtree:true});
   const v=$("#view"),t=$("#top"),n=$("#nav");
   if(v)new MutationObserver(tick).observe(v,{childList:true,subtree:true});
   if(t)new MutationObserver(applyTier).observe(t,{childList:true});
