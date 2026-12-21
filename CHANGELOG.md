@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Music Studio: one header, Back returns to the pet or to Play, the name box and Save fit the card, bar numbers line up
+
+### Added
+- Music Studio: Glim's walk-through (first-visit offer, a Show me how button, and Make music in Glim's list)
+
 ### Added
 - Music Studio: a standalone song maker with Melody, Harmony, Bass and Drums bars, up to 8 bars, new sounds and helpers; opened from Play, the music box and the Pet House menu
 
