@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Interstellar+: the Play page is a compact, sorted grid with search, group buttons and a Jump back in row
+
 ### Fixed
 - Interstellar+: the Star Map is re-fitted as the page finishes loading, so the pills are never pushed below the bottom bar
 
