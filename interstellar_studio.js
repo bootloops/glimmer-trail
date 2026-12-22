@@ -50,7 +50,7 @@ const get=id=>store().find(s=>s.id===id);
 const toast=m=>{try{A().toast(m)}catch(e){}};
 let ST={v:"list",id:null,page:0,genre:"scifi",spark:{},title:"",confirm:null};
 const stageOf=i=>STAGES[i]||EXTRA;
-const grown=()=>{try{const S=A().S();return (Array.isArray(S.stories)?S.stories:[]).filter(b=>b&&Array.isArray(b.pages)&&b.pages.length&&b.band==="e")}catch(e){return[]}};
+const grown=()=>{try{const S=A().S();return (Array.isArray(S.stories)?S.stories:[]).filter(b=>b&&Array.isArray(b.pages)&&b.pages.length&&b.band==="e"&&String(b.id).indexOf("nk")!==0)}catch(e){return[]}};
 const gen=k=>GENRES.find(g=>g.k===k)||GENRES[4];
 function reroll(row){const g=SP[ST.genre];if(g)ST.spark[row]=pick(g[row])}
 function sparkAll(){ST.spark={};ROWS.forEach(r=>reroll(r[0]))}
@@ -59,19 +59,21 @@ function go(v,o){Object.assign(ST,{v},o||{});studio()}
 function studio(p){
   abortLive();
   if(p&&p.v){ST.v=p.v;if(p.id)ST.id=p.id}
-  ({list,setup,write,review,read,gread}[ST.v]||list)();
+  ({list,setup,write,review,read,gread,book:bookForm}[ST.v]||list)();
 }
 /* ---------- the list ---------- */
 function list(){
   const mine=store().slice().sort((a,b)=>(b.upd||0)-(a.upd||0)),gk=grown();
   const r=H.shell("stories",`<div class="is-lh"><button type="button" class="ghost is-back" id="sb-b" aria-label="Back to the Reading Room">←</button><div class="t"><small>Reading Room</small><b>Story Studio</b></div><span class="ic2" aria-hidden="true">✍️</span></div>
   <p class="is-note" style="margin:2px 2px 10px">Write your own stories. Pick a kind of story, roll some sparks if you want ideas, then write it page by page. Your stories stay on this device.</p>
-  <button type="button" class="big" id="sb-new" style="margin:0 0 12px">✍️ Start a new story</button>
+  <button type="button" class="big" id="sb-new" style="margin:0 0 8px">✍️ Start a new story</button>
+  <button type="button" class="ghost" id="sb-book" style="width:100%;margin:0 0 12px;min-height:50px">🤖 Write a whole book with AI</button>
   ${mine.length?`<h3 style="margin:8px 0 6px">Your stories</h3><div class="ir-list">${mine.map(s=>`<div class="sb-card" data-id="${s.id}"><div class="sb-top"><span class="ic" aria-hidden="true">${gen(s.genre).e}</span><span class="t"><b>${esc(s.title||"Untitled")}</b><small>${total(s)} words · ${s.pages.length} pages · ${s.kept?"kept":"in progress"}</small></span></div>
    ${ST.confirm===s.id?`<div class="sb-row"><span>Delete this story for good?</span><button type="button" class="ghost danger" data-do="yes">Yes, delete</button><button type="button" class="ghost" data-do="no">Keep it</button></div>`:`<div class="sb-row"><button type="button" class="ghost" data-do="read">Read</button><button type="button" class="ghost" data-do="edit">Edit</button><button type="button" class="ghost" data-do="del" aria-label="Delete">🗑️</button></div>`}</div>`).join("")}</div>`:`<p class="muted" style="padding:6px 2px">No stories yet. Your first one is a few pages away.</p>`}
   ${gk.length?`<h3 style="margin:14px 0 6px">Made with a grown-up</h3><div class="ir-list">${gk.map((b,i)=>`<button type="button" class="ir-card" data-g="${i}"><span class="ic" aria-hidden="true">${esc(b.emoji||"✨")}</span><span class="t"><b>${esc(b.title)}</b><small>${b.pages.length} pages · made with Glim</small></span><span aria-hidden="true">›</span></button>`).join("")}</div>`:""}`);
   $("#sb-b",r).onclick=()=>H.go("stories");
   $("#sb-new",r).onclick=()=>{ST.genre="scifi";ST.title="";ST.idea="";sparkAll();go("setup")};
+  $("#sb-book",r).onclick=()=>go("book");
   $$(".sb-card",r).forEach(c=>{const id=c.dataset.id;$$("[data-do]",c).forEach(b=>b.onclick=()=>{const d=b.dataset.do;
     if(d==="read")go("read",{id,page:0});else if(d==="edit")go("write",{id,page:0});
     else if(d==="del"){ST.confirm=id;list()}else if(d==="no"){ST.confirm=null;list()}
@@ -102,7 +104,7 @@ function setup(){
 let timer=null;
 function write(){
   const s=get(ST.id);if(!s)return list();
-  const i=Math.max(0,Math.min(ST.page,s.pages.length-1)),st=stageOf(i),n=s.notes||{};
+  const i=Math.max(0,Math.min(ST.page,s.pages.length-1)),st=s.book?stageFor(i,s.pages.length):stageOf(i),n=s.notes||{};
   const hasN=ROWS.some(([k])=>n[k])||n.idea;
   const r=H.shell("stories",`${back(s.title||"Untitled")}
   <div class="is-dots" aria-hidden="true">${s.pages.map((_,k)=>`<i class="${k<i?"on":k===i?"cur":""}"></i>`).join("")}</div>
@@ -139,7 +141,8 @@ function review(){
    ${s.pages.map((p,k)=>p.trim()?`<p class="sb-p">${esc(p.trim())}</p>`:`<p class="sb-p muted"><i>Page ${k+1} is empty. <button type="button" class="ghost sb-jump" data-p="${k}">Write it</button></i></p>`).join("")}</section>
   <section class="card"><h3 style="margin:0 0 6px">Check your story</h3>${CHECK.map((c,k)=>`<label class="sb-ck"><input type="checkbox" data-k="${k}" ${done.includes(k)?"checked":""}> <span>${esc(c)}</span></label>`).join("")}</section>
   <div class="is-nav"><button type="button" class="ghost" id="sb-edit">✏️ Keep writing</button><button type="button" class="big" id="sb-keep">${s.kept?"Saved ✓":"Keep this story"}</button></div>
-  <div class="is-nav"><button type="button" class="ghost" id="sb-copy">📋 Copy text</button><button type="button" class="ghost" id="sb-dl">⬇️ Download</button></div>`);
+  <div class="is-nav"><button type="button" class="ghost" id="sb-copy">📋 Copy text</button><button type="button" class="ghost" id="sb-dl">⬇️ Download</button></div>
+  <div class="is-nav"><button type="button" class="ghost" id="sb-nook">📚 ${s.nook?"Update in":"Add to"} the Story Nook</button></div>`);
   $("#sb-b",r).onclick=()=>go("list");
   $("#sb-spk",r).onclick=()=>H.speakText(fullText(s));
   $("#sb-t2",r).oninput=e=>{s.title=e.target.value;s.upd=Date.now();save()};
@@ -151,6 +154,7 @@ function review(){
     if(first&&w>=80){s.paid=true;H.award(2);try{A().confetti()}catch(e){}toast("Story kept: +2 stars ✨");H.log("cosmos_story_written",s.title||"Untitled",{words:w})}else toast("Story kept");
     save();review();
   };
+  $("#sb-nook",r).onclick=()=>{if(toNook(s))review()};
   $("#sb-copy",r).onclick=()=>{
     const t=fullText(s);
     const ok=()=>toast("Copied to your clipboard"),fb=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok()}catch(e){toast("Could not copy on this device")}ta.remove()};
@@ -312,7 +316,7 @@ function bindWrite(r,s,i,ta,flush){
   const out=$("#ai-out",r),cn=$("#ai-conn2",r);if(cn)cn.onclick=()=>{flush();connect(()=>write())};
   const run=(kind)=>async()=>{
     if(!aiOn())return connect(()=>{flush();write()});
-    const page=ta.value.trim(),st=stageOf(i),before=s.pages.slice(0,i).filter(Boolean).join("\n\n").slice(-900);
+    const page=ta.value.trim(),st=s.book?stageFor(i,s.pages.length):stageOf(i),before=s.pages.slice(0,i).filter(Boolean).join("\n\n").slice(-900);
     if(kind!=="next"&&kind!=="cont"&&!page){toast("Write a little first, then ask the helper");return}
     out.hidden=false;out.innerHTML='<p class="muted">Thinking… the first answer can take a minute.</p><button type="button" class="ghost" id="ai-stop">Stop</button>';$("#ai-stop",out).onclick=abortLive;
     let q,lim;
@@ -332,6 +336,88 @@ function bindWrite(r,s,i,ta,flush){
     }catch(e){out.innerHTML=`<p role="alert">${esc(e.reason==="stopped"?"Stopped.":errText(e))}</p><div class="sb-tools"><button type="button" class="ghost" id="ai-no">Close</button></div>`;$("#ai-no",out).onclick=()=>{out.hidden=true}}
   };
   [["ai-next","next"],["ai-cont","cont"],["ai-pol","pol"],["ai-fb","fb"]].forEach(([id,k])=>{const b=$("#"+id,r);if(b)b.onclick=()=>{abortLive();run(k)()}});
+}
+
+/* ---------- write a whole book from a prompt ---------- */
+const TONES=["Hopeful","Mysterious","Funny","Thoughtful","Exciting"];
+const LENS={short:{t:"Short (fits the Story Nook)",ask:"30 to 50 words (2 to 4 sentences)",lim:120,secs:25},medium:{t:"Medium",ask:"70 to 110 words",lim:230,secs:45},long:{t:"Long",ask:"120 to 170 words",lim:350,secs:70}};
+const EXAMPLES=["A navigator finds a map that redraws itself every night","Two cousins repair an old radio and hear a voice from far away","A science fair project gives an answer nobody expected"];
+function bookForm(){
+  const b=ST.bk=Object.assign({p:"",genre:"auto",tone:"Hopeful",n:8,len:"medium"},ST.bk||{});
+  const on=aiOn();
+  const r=H.shell("stories",`${back("A whole book")}
+  <section class="card"><p class="is-note" style="margin:0 0 8px">Tell the helper what your book is about and it writes every page. It is a first draft: you can read, rewrite and keep it, and add it to the Story Nook.</p>
+  <label for="bk-p" style="display:block;font-weight:800;margin-bottom:4px">What is your book about?</label>
+  <textarea id="bk-p" class="sw-ta" maxlength="600" style="min-height:110px" placeholder="For example: A twelve-year-old pilot finds that the stars on her chart are slowly moving">${esc(b.p)}</textarea>
+  <div class="sb-tools" style="margin-top:6px">${EXAMPLES.map((x,i)=>`<button type="button" class="ghost sb-ex" data-i="${i}" style="flex:1 1 100%;text-align:left;min-height:44px">💡 ${esc(x)}</button>`).join("")}</div></section>
+  <section class="card"><div class="sb-opts"><label>Kind of story<select id="bk-g"><option value="auto">Let the helper choose</option>${GENRES.filter(g=>g.k!=="free").map(g=>`<option value="${g.k}" ${b.genre===g.k?"selected":""}>${g.t}</option>`).join("")}</select></label>
+  <label>Tone<select id="bk-t">${TONES.map(t=>`<option ${b.tone===t?"selected":""}>${t}</option>`).join("")}</select></label>
+  <label>Pages<select id="bk-n">${[6,8,10,12,16,20].map(n=>`<option ${b.n===n?"selected":""}>${n}</option>`).join("")}</select></label>
+  <label>Length of each page<select id="bk-l">${Object.keys(LENS).map(k=>`<option value="${k}" ${b.len===k?"selected":""}>${LENS[k].t}</option>`).join("")}</select></label></div>
+  <p class="muted" id="bk-est" style="margin:.6em 0 0"></p></section>
+  ${on?"":`<p class="is-note" style="margin:0 2px 8px">The writing helper is not connected yet. Tap Write the book to connect it.</p>`}
+  <div class="is-nav"><button type="button" class="big" id="bk-go">✨ Write the book</button></div>`);
+  const upd=()=>{b.p=$("#bk-p",r).value;b.genre=$("#bk-g",r).value;b.tone=$("#bk-t",r).value;b.n=+$("#bk-n",r).value;b.len=$("#bk-l",r).value;
+    const m=Math.max(1,Math.round(b.n*LENS[b.len].secs/60));$("#bk-est",r).textContent="On a small model this takes about "+m+" minute"+(m>1?"s":"")+" ("+b.n+" pages). You can stop at any time and keep what is written."};
+  ["bk-p","bk-g","bk-t","bk-n","bk-l"].forEach(id=>{$("#"+id,r).oninput=upd;$("#"+id,r).onchange=upd});upd();
+  $$(".sb-ex",r).forEach(x=>x.onclick=()=>{$("#bk-p",r).value=EXAMPLES[+x.dataset.i];upd()});
+  $("#sb-b",r).onclick=()=>{upd();go("list")};
+  $("#bk-go",r).onclick=()=>{upd();if(b.p.trim().length<8){toast("Tell the helper a little more about your book");$("#bk-p",r).focus();return}
+    if(!aiOn())return connect(()=>bookForm());makeBook({p:b.p.trim(),genre:b.genre,tone:b.tone,n:b.n,len:b.len})};
+}
+async function makeBook(o){
+  const gk=o.genre==="auto"?"free":o.genre,L=LENS[o.len]||LENS.medium,n=o.n;
+  const s={id:uid(),title:"",genre:gk,notes:{idea:o.p},pages:Array.from({length:n},()=>""),kept:false,check:[],ai:true,book:true,at:Date.now(),upd:Date.now()};
+  store().push(s);save();ST.id=s.id;
+  const r=H.shell("stories",`${back("Writing your book")}<section class="card"><h3 id="dr-h" style="margin:0 0 6px">Planning the story…</h3><div class="is-dots" id="dr-d">${s.pages.map((_,k)=>`<i class="${k?"":"cur"}"></i>`).join("")}</div><div id="dr-t" class="sb-aiout" style="min-height:120px;white-space:pre-wrap"></div><p class="muted" id="dr-m" role="status" style="min-height:1.4em"></p><div class="is-nav"><button type="button" class="ghost" id="dr-stop">Stop and keep what is written</button></div></section>`);
+  let stopped=false,failed=null;$("#sb-b",r).onclick=()=>{stopped=true;abortLive();save();go("list")};$("#dr-stop",r).onclick=()=>{stopped=true;abortLive()};
+  const dots=k=>$$("#dr-d i",r).forEach((d,j)=>{d.className=j<k?"on":j===k?"cur":""});
+  /* 1. a plan: a title and one line for every page */
+  let plan=[];
+  const kindTxt=o.genre==="auto"?"any kind of story that suits the idea":gen(o.genre).t;
+  try{
+    const txt=await chat([{role:"system",content:SYS},{role:"user",content:'Plan a story for a young writer aged 11 to 14 from this idea: "'+o.p+'". Kind of story: '+kindTxt+". Tone: "+o.tone+'. Write the plan in exactly this format: the first line is "Title: " and a good title, then exactly '+n+" numbered lines, one for each page, each a short sentence saying what happens on that page. The plan needs a beginning, a problem, a turning point and an ending."}],70+n*45,x=>{$("#dr-t",r).textContent=clean(x)});
+    const lines=txt.split(/\n+/).map(l=>l.trim()).filter(Boolean);
+    const tl=lines.find(l=>/^title\s*:/i.test(l));if(tl)s.title=clean(tl.replace(/^title\s*:/i,"")).replace(/^["“]|["”]$/g,"").slice(0,60);
+    plan=lines.filter(l=>/^\d+[.)]/.test(l)).map(l=>clean(l.replace(/^\d+[.)]\s*/,""))).filter(l=>l&&!BAD.test(l));
+  }catch(e){if(e.reason==="stopped")stopped=true;else failed=e}
+  if(!stopped&&!failed){
+    if(plan.length<n){const st=i=>stageFor(i,n);while(plan.length<n)plan.push(st(plan.length).n+": "+st(plan.length).h)}
+    plan=plan.slice(0,n);s.notes.plan=plan;s.upd=Date.now();save();
+    /* 2. every page, one at a time, with the plan and the page before it */
+    for(let i=0;i<n&&!stopped;i++){
+      $("#dr-h",r).textContent="Writing page "+(i+1)+" of "+n+"…";dots(i);$("#dr-t",r).textContent="";
+      const prev=s.pages.slice(Math.max(0,i-2),i).filter(Boolean).join("\n\n").slice(-700),last=i===n-1;
+      const prompt='Story idea: "'+o.p+'". Title: '+(s.title||"untitled")+". Tone: "+o.tone+". Kind: "+kindTxt+".\nThe plan, page by page:\n"+plan.map((l,k)=>(k+1)+". "+l).join("\n")+"\n\n"+(prev?"The story so far (the last pages):\n"+prev+"\n\n":"")+"Now write page "+(i+1)+" of "+n+", which is: "+plan[i]+"\nWrite "+L.ask+" in clear, vivid past-tense prose. Do not repeat earlier events. "+(last?"This is the final page, so bring the story to a satisfying end.":"Do not end the story on this page.")+" Output only the text of this page.";
+      let txt="";
+      for(let t=0;t<2;t++){
+        try{txt=clean(await chat([{role:"system",content:SYS},{role:"user",content:prompt}],L.lim,x=>{$("#dr-t",r).textContent=clean(x)}));if(BAD.test(txt)){txt="";continue}break}
+        catch(e){if(e.reason==="stopped")stopped=true;else failed=e;break}
+      }
+      if(stopped||failed)break;
+      if(!txt){failed=new Error("The helper wrote something that did not suit this app, so it was skipped.");break}
+      s.pages[i]=txt;s.upd=Date.now();save();
+    }
+  }
+  const got=s.pages.filter(Boolean).length;
+  if(!got){const ix=store().indexOf(s);if(ix>=0)store().splice(ix,1);save()}
+  if(failed||!got){
+    const x=$("#dr-m",r);if(x)x.textContent=failed?errText(failed):"Stopped before anything was written.";
+    const nv=$(".is-nav",r);if(nv)nv.innerHTML=`${got?'<button type="button" class="big" id="dr-open">Keep what is written and edit</button>':'<button type="button" class="big" id="dr-back">Back</button>'}<button type="button" class="ghost" id="dr-conn">Connection settings</button>`;
+    const op=$("#dr-open",r);if(op)op.onclick=()=>go("write",{id:s.id,page:0});const bk=$("#dr-back",r);if(bk)bk.onclick=()=>go("book");const cn=$("#dr-conn",r);if(cn)cn.onclick=()=>connect();
+    return;
+  }
+  if(!s.title)s.title="Untitled book";save();
+  toast(stopped?"Stopped. Here is what was written.":"Your book is ready. Read it and make it yours!");go(stopped?"write":"review",{id:s.id,page:0});
+}
+function toNook(s){
+  const pages=s.pages.map(p=>p.trim()).filter(Boolean);if(!pages.length){toast("Write something first");return false}
+  let S;try{S=A().S()}catch(e){return false}
+  const before=Array.isArray(S.stories)?S.stories.slice():[],saved={id:"nk"+s.id,band:"e",emoji:gen(s.genre).e,title:s.title||"Untitled",pages,art:[],made:true};
+  S.stories=[saved].concat(before.filter(x=>x.id!==saved.id)).slice(0,30);
+  try{A().save()}catch(e){S.stories=before;toast("Storage is full. Ask a grown-up to export and reset.");return false}
+  s.nook=true;s.nookAt=Date.now();save();
+  toast("Added to the Story Nook. It shows there the next time the app opens.");return true;
 }
 /* ---------- looks ---------- */
 if(!$("#sb-css")){const s=document.createElement("style");s.id="sb-css";s.textContent=`
@@ -353,6 +439,8 @@ if(!$("#sb-css")){const s=document.createElement("style");s.id="sb-css";s.textCo
 .sb-aiout{margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(10,12,40,.7);border:1px solid rgba(165,155,255,.3);line-height:1.5}.sb-aiout[hidden]{display:none}
 .sb-idea{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;min-height:48px;border-radius:12px;border:1px solid rgba(165,155,255,.4);background:rgba(22,24,58,.7);color:inherit;font:inherit;line-height:1.35;cursor:pointer}.sb-idea.on{border-color:#ffd27a}
 .sb-ans{line-height:1.55;margin:.2em 0 .6em}
+.sb-tools .sb-ex{white-space:normal !important;text-align:left;line-height:1.3;padding:8px 12px}
+.sb-opts{display:grid;grid-template-columns:1fr;gap:10px}.sb-opts label{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:.9rem}.sb-opts select{min-height:46px;font-size:1rem;font-weight:400;width:100%}
 @media (max-width:520px){.sb-genres{grid-template-columns:repeat(2,minmax(0,1fr))}.sb-spark .l{flex-basis:64px}}
 `;document.head.appendChild(s)}
 })();
