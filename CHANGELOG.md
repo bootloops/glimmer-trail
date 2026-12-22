@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Interstellar+ Story Studio: write a whole book with AI from a prompt (plan, then every page), and add stories to the Story Nook
+
+### Added
 - Interstellar+ Story Studio: optional local writing helper (story ideas, draft it for me, what next, continue, polish, feedback)
 
 ### Fixed
