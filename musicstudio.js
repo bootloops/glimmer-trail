@@ -605,6 +605,17 @@ function netTab(){
   const par=host.parentElement;if(!par)return;
   par.innerHTML=launchHTML();launchBind(par,A());
 }
+/* the Music tab in the Pet House menu and the Shop is gone: the music box and the Music Studio (in Play) are where music lives now */
+function dropMusicTab(){
+  const ov=document.getElementById("overlay");if(!ov)return;
+  const tabs=$$("[data-tab]",ov).filter(b=>b.dataset.tab==="music"||(/^\W*(🎵\s*)?music\s*$/i.test((b.textContent||"").trim())&&b.closest(".ph-tabs2,.ph-modal,.modal")));
+  tabs.forEach(m=>{
+    const wasOn=m.classList.contains("on");
+    const other=$$("[data-tab]",ov).find(b=>b!==m&&b.dataset.tab!=="music"&&!tabs.includes(b));
+    m.remove();
+    if(wasOn&&other)other.click();
+  });
+}
 /* the music box gets a "Make a song" button */
 function juke(){
   const items=$("#ph-dock.juke .ph-items")||$("#ph-dock .ph-items");
@@ -616,7 +627,9 @@ function juke(){
   b.onclick=()=>{try{if(window.GTJuke)window.GTJuke.stop()}catch(e){}openStudio(null,"pet")};
 }
 function guide(){
-  const G=window.GTGuide;if(!G||!G.how||G.how.music)return;
+  const G=window.GTGuide;
+  try{if(G&&G.tours&&G.tours.pet){const st=G.tours.pet.find(s=>/Closet and Music/.test(s.t||""));if(st)st.t=st.t.replace("Closet and Music","Closet and Garden")}}catch(e){}
+  if(!G||!G.how||G.how.music)return;
   G.how.music={l:"🎹 Make music",re:/music|song|studio|melody|beat|drum|jukebox|juke/i};
   Object.defineProperty(G.how.music,"steps",{enumerable:true,get:()=>($("#ms-root")?[]:[{nav:"Play",need:"play",t:"First, tap Play."},{t:"Open the Music Studio.",sel:()=>$('.tiles .tile[data-s="g:musicstudio"]'),act:"click",wait:2500,pad:8}]).concat(studioSteps())});
 }
@@ -624,7 +637,7 @@ function start(){
   takeOverTab();
   const v=$("#view"),ov=$("#overlay");
   if(v)new MutationObserver(()=>{juke()}).observe(v,{childList:true,subtree:true});
-  if(ov)new MutationObserver(()=>{takeOverTab();netTab()}).observe(ov,{childList:true,subtree:true});
+  if(ov)new MutationObserver(()=>{takeOverTab();netTab();dropMusicTab()}).observe(ov,{childList:true,subtree:true});
   juke();guide();
   let n=0;const iv=setInterval(()=>{guide();takeOverTab();if(window.GTGuide||++n>40)clearInterval(iv)},250);
 }
