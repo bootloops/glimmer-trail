@@ -158,6 +158,7 @@ body.is-fit #view{padding-bottom:0 !important}
 .is-qs2 span{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;background:rgba(10,12,40,.82);border:2px solid var(--c);box-shadow:0 0 10px var(--c);opacity:.78}
 .is-qs2.lit span{opacity:1;background:rgba(255,255,255,.14);box-shadow:0 0 18px var(--c)}
 .is-qs2 small{font-size:.66rem;line-height:1.1;text-align:center}
+.avbtn.is-av{border-color:#8b7bff !important;box-shadow:0 0 14px rgba(139,123,255,.45)}.avbtn.is-av small{color:#5b46e6 !important;font-weight:800}
 
 /* ---- layout fixes: Today's Missions sheet, narrow pills, trail sheet headings ---- */
 .is-sheet{z-index:2147483000}
@@ -526,9 +527,18 @@ function grownups(){
     try{A().chrome()}catch(e){}applyTier();
   });
 }
+/* ================= account names: Interstellar+ explorers are not just "Explorer" ================= */
+function labels(){
+  let S;try{S=A().S()}catch(e){return}
+  const I={};(S&&S.profiles||[]).forEach(p=>{if(p&&p.tier==="i")I[p.id]=p});
+  if(!Object.keys(I).length)return;
+  $$(".avbtn[data-id]").forEach(b=>{const p=I[b.dataset.id];if(!p)return;const s=$("small",b);if(s&&s.textContent!=="Interstellar+")s.textContent="Interstellar+";b.classList.add("is-av")});
+  $$("select option").forEach(o=>{const p=I[o.value];if(p&&/\(Explorer\)/.test(o.textContent))o.textContent=o.textContent.replace("(Explorer)","(Interstellar+)")});
+  $$("table tr").forEach(tr=>{const tds=tr.children;if(tds.length<2||tds[0].tagName!=="TD")return;const t=tds[0].textContent.trim();const p=Object.values(I).find(x=>t===(x.avatar+" "+x.name).trim());if(p&&tds[1].textContent.trim()==="Explorer")tds[1].textContent="Interstellar+"});
+}
 /* ================= start ================= */
 function tick(){
-  hook();creation();grownups();
+  hook();creation();grownups();labels();
   if(isI()&&document.body.classList.contains("view-map")){
     const p=prof();
     if(!window.__isTrail){landed=p.id;try{A().go("lessons",{i:"cosmos"})}catch(e){}}
