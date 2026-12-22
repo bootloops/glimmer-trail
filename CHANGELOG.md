@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Fixed
+- Pet House: the empty Music tab is removed from the Menu and Shop (music lives in the music box and the Music Studio)
+
+### Fixed
 - Interstellar+: readable Glim cards and panel, automatic dark text on light panels, one consistent font
 
 ### Added
