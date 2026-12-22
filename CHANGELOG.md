@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Fixed
+- Interstellar+: the Star Map is re-fitted as the page finishes loading, so the pills are never pushed below the bottom bar
+
+### Fixed
 - Interstellar+: Today's Missions sheet layout, bottom pills on narrow phones, Trail stars headings
 
 ### Added

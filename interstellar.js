@@ -293,14 +293,26 @@ function cosmos(){
   $("#is-nook",r).onclick=()=>go("stories");
   $("#is-miss",r).onclick=()=>openMissions(nx);
   $("#is-trail",r).onclick=()=>openTrail();
-  fitMap();
+  fitMap();settleFit();
 }
 function fitMap(){
   const map=$("#is-map"),nav=$("#nav");if(!map)return;
   document.body.classList.add("is-fit");
-  const top=map.getBoundingClientRect().top,H=Math.max(340,Math.round(window.innerHeight-top-(nav?nav.offsetHeight:0)-8));
+  const top=map.getBoundingClientRect().top,lim=nav&&nav.getBoundingClientRect().height>0?nav.getBoundingClientRect().top:window.innerHeight-8,H=Math.max(340,Math.round(lim-top-8));
   map.style.height=H+"px";map.style.setProperty("--pi",Math.max(40,Math.min(76,Math.round(H*.115)))+"px");
 }
+let FRO=null;
+/* on a fresh page load the top bar, bottom bar and fonts arrive after the map is first drawn, so fit again as they settle */
+function settleFit(){
+  const re=()=>{if($("#is-map"))fitMap()};
+  requestAnimationFrame(re);[60,200,500,1200,2500].forEach(ms=>setTimeout(re,ms));
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(re);
+  if(window.ResizeObserver){
+    if(!FRO)FRO=new ResizeObserver(re);
+    ["#top","#nav",".is-ch",".is-nextbar"].forEach(s=>{const e=$(s);if(e)FRO.observe(e)});
+  }
+}
+window.addEventListener("load",()=>{if($("#is-map"))fitMap()});
 window.addEventListener("resize",()=>{if($("#is-map"))fitMap()});
 window.addEventListener("orientationchange",()=>setTimeout(()=>{if($("#is-map"))fitMap()},250));
 function sheet(html){
