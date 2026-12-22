@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Map failed to load after switching accounts (name clash on GTVoice); Glim's voice helper is now GTGlimVoice and T() cannot throw
+
 ### Added
 - Glim speaks in a calmer, plainer voice to Interstellar+ explorers (a voice layer, a lower speaking voice, an optional i variant for T lines)
 

@@ -24,7 +24,7 @@ function D(){const id=S.current;if(!S.data[id])S.data[id]={};const d=S.data[id];
   const def={stars:0,visits:[],done:{},wonders:[],feelings:[],teachings:[],brave:0,breaths:0,doodles:[],treasures:[],festival:false,skill:{},toolbox:[],gratitude:[],kind:{count:0,mission:null},bodyfeel:[],daily:null,regions:[]};
   for(const k in def)if(d[k]===undefined)d[k]=def[k];return d}
 const band=()=>prof()?prof().band:"p";
-const T=o=>(window.GTVoice&&window.GTVoice.tier()==="i"&&o.i)||o[band()]||o.p;
+const T=o=>{try{const g=window.GTGlimVoice;if(g&&typeof g.tier==="function"&&g.tier()==="i"&&o.i)return o.i}catch(e){}return o[band()]||o.p};
 const readOn=()=>S.settings.read===null?band()==="s":S.settings.read;
 const packs=()=>S.packs;
 
