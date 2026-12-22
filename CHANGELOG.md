@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- The sorted Play page is now for every age group (Seedlings get a simpler version)
+
 ### Fixed
 - Interstellar+ explorers are labelled Interstellar+ (not Explorer) on the who-is-exploring page, the progress table and the Grown-ups drop-down
 
