@@ -226,7 +226,7 @@ function nav(){
   const root=$("#is-root"),sec=root&&root.dataset.sec;
   if(sec){
     $$(".nbtn",n).forEach(b=>b.classList.remove("on"));
-    const on=$(`.nbtn[data-is="${sec==="lab"||sec==="labview"?"lab":"cosmos"}"]`,n);if(on)on.classList.add("on");
+    const on=sec==="lessons"?$('.nbtn[data-v="lessons"]',n):sec==="stories"?$('.nbtn[data-is="cosmos"]',n):$(`.nbtn[data-is="${sec==="lab"||sec==="labview"?"lab":"cosmos"}"]`,n);if(on)on.classList.add("on");
   }
 }
 /* ================= small helpers ================= */
@@ -274,11 +274,11 @@ function cosmos(){
   shell("cosmos",`<div class="is-cos" id="is-cos"><div class="is-ch"><h2>Star map</h2><div class="chips"><span>📘 ${done}/${all.length}</span><span>🔬 ${labs}/${nl}</span><span>⭐ ${stars}</span></div></div>
   ${nx?`<button type="button" class="is-nextbar" id="is-go"><span aria-hidden="true">🚀</span><span class="t"><small>${done?"Continue":"Start"}</small> <b>${esc(nx.title)}</b></span><span aria-hidden="true">›</span></button>`:""}
   <div class="is-map is-fit" id="is-map"><svg class="is-orbit" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" class="o1"/><path d="${path}" class="o2"/></svg>${planets}
-  <div class="is-pills"><button type="button" class="is-pill" id="is-miss"><span aria-hidden="true">🛰️</span> Today's Missions <b>${md}/3</b></button><button type="button" class="is-pill" id="is-trail"><span aria-hidden="true">✨</span> Trail stars <b>${tl}/${QS.length}</b></button><button type="button" class="is-pill is-sm" id="is-nook" aria-label="Story Nook">📚</button></div></div></div>`);
+  <div class="is-pills"><button type="button" class="is-pill" id="is-miss"><span aria-hidden="true">🛰️</span> Today's Missions <b>${md}/3</b></button><button type="button" class="is-pill" id="is-trail"><span aria-hidden="true">✨</span> Trail stars <b>${tl}/${QS.length}</b></button><button type="button" class="is-pill is-sm" id="is-nook" aria-label="Reading Room">📖</button></div></div></div>`);
   const r=$("#is-root");
   $$(".is-pn",r).forEach(b=>b.onclick=()=>go("unit",{u:b.dataset.u}));
   const g=$("#is-go",r);if(g)g.onclick=()=>go("lesson",{l:nx.id,fresh:1});
-  $("#is-nook",r).onclick=()=>A().go("nook");
+  $("#is-nook",r).onclick=()=>go("stories");
   $("#is-miss",r).onclick=()=>openMissions(nx);
   $("#is-trail",r).onclick=()=>openTrail();
   fitMap();
@@ -458,8 +458,10 @@ function hook(){
   if(G&&!G.__is){
     const orig=G.view;
     G.view=function(p){
+      const X=window.GTCosmosX||{};
+      if(isI()&&!(p&&(p.i||p.classic))&&X.library){X.library(p||{});return}
       if(p&&p.i&&isI()){
-        ({cosmos:()=>cosmos(),unit:()=>unit(p.u),lesson:()=>lesson(p.l,p),lab:()=>labHub(),labview:()=>labView(p.lab,p.from),challenge:()=>challenge(!!p.fresh)}[p.i]||cosmos)();return;
+        ({cosmos:()=>cosmos(),unit:()=>unit(p.u),lesson:()=>lesson(p.l,p),lab:()=>labHub(),labview:()=>labView(p.lab,p.from),challenge:()=>challenge(!!p.fresh)}[p.i]||(X[p.i]?()=>X[p.i](p):cosmos))();return;
       }
       return orig?orig.apply(this,arguments):undefined;
     };
@@ -545,6 +547,6 @@ function start(){
   applyTier();tick();
   let k=0;const iv=setInterval(()=>{tick();if(hook()||++k>60)clearInterval(iv)},300);
 }
-window.GTCosmos={isI,cosmos,unit,lesson,labHub,labView,apply:applyTier,_lessons:lessons};
+window.GTCosmos={isI,cosmos,unit,lesson,labHub,labView,apply:applyTier,_lessons:lessons,H:{shell,go,award,st,esc,speakText,spkBtn,shuf,optsHTML,qSpeech,autoRead,log,mission,planet,unitDone,lessons,DATA}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

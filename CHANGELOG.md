@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Added
+- Interstellar+: a lesson library for the Lessons tab, a Reading Room of seven science stories, and a night-station look for the Pet House
+
+### Added
 - Interstellar+: one-screen Star Map, Today's Missions and Cosmic Challenge, deep-dive lessons and harder questions, read aloud on all lesson content
 
 ### Fixed
