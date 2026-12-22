@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Interstellar+: removed the duplicate star count from the Cosmos header
+
 ### Added
 - Interstellar+: a Story Studio (kinds of story, story sparks, guided writing, review, keep, copy and download) in the Reading Room, replacing the link to the children's Story Nook
 
