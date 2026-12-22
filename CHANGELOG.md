@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Interstellar+: a Star Map (planets for the six galaxies and constellations for the trail quests) replaces the Trail Map for this tier
+
 ### Fixed
 - Pet House: the empty Music tab is removed from the Menu and Shop (music lives in the music box and the Music Studio)
 
