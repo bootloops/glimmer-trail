@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Changed
+- Play games now fill the screen in proportion (the bars step out of the way and the game is scaled to fit)
+
+### Changed
 - The sorted Play page is now for every age group (Seedlings get a simpler version)
 
 ### Fixed
