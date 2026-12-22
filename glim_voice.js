@@ -3,7 +3,7 @@
    fewer exclamation marks, no baby-talk or squeals, plainer praise ("Well done" rather than "Yay, great job!"), and at most one emoji.
    It works on what Glim says on screen (speech bubbles, the little message that pops up at the bottom, the guide's bubble and the quest result headings)
    and on what the device says aloud, and it changes the speaking voice a little (slightly lower and steadier). Every other age group is left exactly as it is.
-   To change the voice, edit RULES below (each rule is: pattern, replacement), or add one while the app is running: GTVoice.add(/pattern/i,"replacement"). */
+   To change the voice, edit RULES below (each rule is: pattern, replacement), or add one while the app is running: GTGlimVoice.add(/pattern/i,"replacement"). */
 (function(){
 "use strict";
 const C=window.GTCosmos;
@@ -84,6 +84,6 @@ function start(){
   new MutationObserver(muts=>{if(!isI())return;for(const m of muts){if(m.type==="characterData")fix(m.target);else m.addedNodes.forEach(n=>fix(n));if(m.type==="childList"&&m.target)fix(m.target)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
   scan();setInterval(()=>{hookSpeech();scan()},1500);
 }
-window.GTVoice={rewrite,add(re,rep){extra.push([re,rep])},tier:()=>isI()?"i":"",_rules:RULES};
+window.GTGlimVoice={rewrite,add(re,rep){extra.push([re,rep])},tier:()=>isI()?"i":"",_rules:RULES};
 if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
 })();
