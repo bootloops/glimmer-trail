@@ -118,6 +118,33 @@ body.tier-i table,body.tier-i th,body.tier-i td{color:var(--i-text) !important;b
 body.tier-i .switch button{background:rgba(255,255,255,.1) !important;color:var(--i-text) !important;border:1px solid var(--i-line) !important}
 body.tier-i .switch button.on{background:rgba(70,224,208,.28) !important;border-color:#46e0d0 !important}
 body.tier-i .tile small,body.tier-i .tile .muted{color:var(--i-dim) !important}
+
+/* ---- the Star Map ---- */
+body.tier-i.view-map:not(.is-trail) #view{visibility:hidden}
+.is-hero.is-sm{min-height:120px}.is-hero.is-sm .is-hero-t{padding:16px 18px}.is-hero.is-sm h2{font-size:1.7rem}
+.is-map{position:relative;width:100%;border-radius:22px;overflow:hidden;border:1px solid rgba(165,155,255,.35);background:#04051a url(${IMG}is_map_bg.webp) center top/100% 100% no-repeat;box-shadow:0 10px 40px rgba(40,30,120,.45),inset 0 0 60px rgba(0,0,0,.35)}
+.is-orbit{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.is-orbit path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.is-orbit .o1{stroke:rgba(139,123,255,.35);stroke-width:7px;filter:blur(3px)}
+.is-orbit .o2{stroke:#b9b0ff;stroke-width:2.5px;stroke-dasharray:2 9}
+.is-orbit .cl{stroke:rgba(255,255,255,.28);stroke-width:1.5px;stroke-dasharray:1 5}
+.is-pn{position:absolute;transform:translate(-50%,-50%);width:148px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;background:none !important;border:0 !important;padding:0;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.is-pn img{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 0 14px rgba(139,123,255,.6));transition:transform .2s}
+.is-pn:hover img,.is-pn:focus-visible img{transform:scale(1.08)}
+.is-pn:focus-visible{outline:3px solid #46e0d0;outline-offset:4px;border-radius:18px}
+.is-pn b{font-size:.98rem;text-shadow:0 1px 6px #000,0 0 10px #000}.is-pn small{opacity:.95;text-shadow:0 1px 5px #000}
+.is-pn .is-bar{width:70%}
+.is-pn.done:after{content:"✓";position:absolute;top:6px;right:22px;width:24px;height:24px;border-radius:50%;background:#2fd1c2;color:#06122a;font-weight:900;display:flex;align-items:center;justify-content:center}
+.is-pn.next img{filter:drop-shadow(0 0 22px #ffd27a)}
+.is-pn.next:before{content:"You are here";position:absolute;top:-10px;padding:2px 10px;border-radius:99px;background:#ffd27a;color:#2a1a00;font-size:.72rem;font-weight:800}
+.is-rg{position:absolute;left:0;right:0;text-align:center;font-weight:800;letter-spacing:.03em;text-shadow:0 1px 6px #000}
+.is-rg small{opacity:.85;font-weight:600;margin-left:6px}
+.is-qs{position:absolute;transform:translate(-50%,-50%);width:62px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none !important;border:0 !important;padding:0;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.is-qs span{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;background:rgba(10,12,40,.82);border:2px solid var(--c);box-shadow:0 0 14px var(--c);opacity:.78}
+.is-qs.lit span{opacity:1;background:rgba(255,255,255,.14);box-shadow:0 0 22px var(--c),0 0 6px #fff inset}
+.is-qs small{font-size:.7rem;line-height:1.15;text-shadow:0 1px 5px #000,0 0 8px #000}
+.is-qs:focus-visible{outline:3px solid #46e0d0;border-radius:14px}
+@media (prefers-reduced-motion:no-preference){.is-pn.next img{animation:isPulse 2.4s ease-in-out infinite}@keyframes isPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}.is-qs.lit span{animation:isTw 3s ease-in-out infinite}@keyframes isTw{0%,100%{box-shadow:0 0 22px var(--c),0 0 6px #fff inset}50%{box-shadow:0 0 30px var(--c),0 0 10px #fff inset}}}
 `;
   document.head.appendChild(s);
 }
@@ -158,7 +185,7 @@ function shell(sec,inner){
   return $("#is-root");
 }
 const go=(i,o)=>A().go("lessons",Object.assign({i},o||{}));
-const planet=u=>`<img src="${IMG}is_p${u.p}.webp" alt="" width="84" height="84" loading="lazy">`;
+const planet=u=>`<img src="${IMG}is_planet${u.p}.webp" alt="" width="84" height="84" loading="lazy">`;
 function award(n){
   if(!n)return;
   try{const d=A().D();d.stars=(d.stars||0)+n;A().save();A().chrome()}catch(e){}
@@ -182,16 +209,34 @@ function tagline(done,total,name){
 function cosmos(){
   const p=prof(),D=DATA(),all=lessons(),done=all.filter(l=>st().done[l.id]).length,nx=next(),labs=Object.keys(st().labs).length,nl=Object.keys(LABS()).length;
   const stars=(()=>{try{const d=A().D();return (d.stars||0)-(d.spent||0)}catch(e){return 0}})();
-  shell("cosmos",`<section class="is-hero"><div class="is-hero-t"><small>Glimmer Trail</small><h2>Interstellar+</h2><p>${esc(tagline(done,all.length,p.name))}</p></div></section>
+  /* the Star Map: the six galaxies are planets on a winding orbit, and the trail quests are three constellations below them */
+  const GTD=window.GT||{},regs=GTD.REGIONS||[],QS=GTD.QUESTS||[],dn=(()=>{try{return A().D().done||{}}catch(e){return{}}})();
+  const ROW=176,TOP=100,XS=[26,70,32,72,28,68],n=D.units.length;
+  const pos=D.units.map((u,i)=>({u,x:XS[i%XS.length],y:TOP+i*ROW}));
+  const qTop=TOP+(n-1)*ROW+150,RH=222,H=qTop+regs.length*RH+24;
+  const path=pos.map((q,i)=>i?`C ${pos[i-1].x} ${(pos[i-1].y+q.y)/2}, ${q.x} ${(pos[i-1].y+q.y)/2}, ${q.x} ${q.y}`:`M ${q.x} ${q.y}`).join(" ");
+  const nu=nx?nx.unit.id:"";
+  const planets=pos.map(({u,x,y})=>{const k=unitDone(u),t=u.lessons.length;return `<button type="button" class="is-pn ${k===t?"done":""} ${u.id===nu?"next":""}" data-u="${u.id}" style="left:${x}%;top:${y}px" aria-label="${esc(u.title)}, ${k} of ${t} lessons done">${planet(u)}<b>${esc(u.title)}</b><small>${k} of ${t} lessons</small><span class="is-bar"><i style="width:${Math.round(k/t*100)}%"></i></span></button>`}).join("");
+  const cons=regs.map((r,ri)=>{
+    const ids=r.quests||[],lit=ids.filter(id=>dn[id]&&dn[id].count).length,top=qTop+ri*RH;
+    const stars_=ids.map((id,i)=>{const q=QS.find(x=>x.id===id);if(!q)return "";const m=Math.max(1,ids.length-1),x=11+i/m*78,y=top+76+Math.round(38*Math.sin(i*1.25+ri)),c=dn[id]&&dn[id].count;
+      return `<button type="button" class="is-qs ${c?"lit":""}" data-q="${esc(id)}" style="left:${x}%;top:${y}px;--c:${q.color||"#8b7bff"}" aria-label="${esc(q.title)}${c?", done":""}"><span>${q.emoji}</span><small>${esc(q.title)}</small></button>`}).join("");
+    const pts=ids.map((id,i)=>{const m=Math.max(1,ids.length-1);return [11+i/m*78,top+76+Math.round(38*Math.sin(i*1.25+ri))]});
+    const line=pts.length>1?`<path d="M ${pts.map(q=>q.join(" ")).join(" L ")}" class="cl"/>`:"";
+    return {head:`<div class="is-rg" style="top:${top+4}px">✦ ${esc(r.title||"Constellation")} <small>${lit} of ${ids.length} lit</small></div>`,stars:stars_,line};
+  });
+  shell("cosmos",`<section class="is-hero is-sm"><div class="is-hero-t"><small>Glimmer Trail</small><h2>Interstellar+</h2><p>${esc(tagline(done,all.length,p.name))}</p></div></section>
   <div class="is-stats"><div class="is-stat"><b>${done}/${all.length}</b><small>lessons</small></div><div class="is-stat"><b>${labs}/${nl}</b><small>labs tried</small></div><div class="is-stat"><b>${stars}</b><small>stars</small></div></div>
   ${nx?`<section class="card is-mission"><div class="t"><small>🚀 Next mission</small><br><b>${esc(nx.title)}</b><br><small>${esc(nx.unit.title)}</small></div><button type="button" class="big" id="is-go" style="margin:0;min-width:130px">${done?"Continue":"Start"}</button></section>`:""}
-  <h3>Galaxies</h3><div class="is-units">${D.units.map(u=>{const n=unitDone(u),t=u.lessons.length;return `<button type="button" class="is-unit ${n===t?"done":""}" data-u="${u.id}" aria-label="${esc(u.title)}, ${n} of ${t} lessons done">${planet(u)}<b>${esc(u.title)}</b><small>${n} of ${t} lessons</small><span class="is-bar"><i style="width:${Math.round(n/t*100)}%"></i></span></button>`}).join("")}</div>
+  <h3>Star map</h3>
+  <div class="is-map" id="is-map" style="height:${H}px"><svg class="is-orbit" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" class="o1"/><path d="${path}" class="o2"/>${cons.map(c=>c.line).join("")}</svg>${planets}${cons.map(c=>c.head+c.stars).join("")}</div>
   ${wonder()?`<section class="card"><small>✨ Today's wonder</small><p style="margin:.3em 0 0">${esc(wonder())}</p></section>`:""}
-  <div class="is-nav"><button type="button" class="ghost" id="is-lab">🔬 Open the Lab</button><button type="button" class="ghost" id="is-trail">🗺️ Trail Map</button><button type="button" class="ghost" id="is-nook">📚 Story Nook</button></div>`);
+  <div class="is-nav"><button type="button" class="ghost" id="is-lab">🔬 Open the Lab</button><button type="button" class="ghost" id="is-nook">📚 Story Nook</button></div>`);
   const r=$("#is-root");
-  $$(".is-unit",r).forEach(b=>b.onclick=()=>go("unit",{u:b.dataset.u}));
+  $$(".is-pn",r).forEach(b=>b.onclick=()=>go("unit",{u:b.dataset.u}));
+  $$(".is-qs",r).forEach(b=>b.onclick=()=>{const id=b.dataset.q;try{if(window.GTPet&&window.GTPet.goQuest)window.GTPet.goQuest(window.GT_API,id,()=>A().go("quest",id));else A().go("quest",id)}catch(e){A().go("quest",id)}});
   const g=$("#is-go",r);if(g)g.onclick=()=>go("lesson",{l:nx.id,fresh:1});
-  $("#is-lab",r).onclick=()=>go("lab");$("#is-trail",r).onclick=()=>A().go("map");$("#is-nook",r).onclick=()=>A().go("nook");
+  $("#is-lab",r).onclick=()=>go("lab");$("#is-nook",r).onclick=()=>A().go("nook");
 }
 /* ================= a galaxy (unit) ================= */
 function unit(id){
@@ -319,7 +364,7 @@ function tick(){
   hook();creation();grownups();
   if(isI()&&document.body.classList.contains("view-map")){
     const p=prof();
-    if(landed!==p.id){landed=p.id;try{A().go("lessons",{i:"cosmos"})}catch(e){}}
+    if(!window.__isTrail){landed=p.id;try{A().go("lessons",{i:"cosmos"})}catch(e){}}
   }
   if(!$("#is-root")&&cleanup)stop();
 }
