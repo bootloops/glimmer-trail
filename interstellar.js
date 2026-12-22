@@ -158,6 +158,18 @@ body.is-fit #view{padding-bottom:0 !important}
 .is-qs2 span{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;background:rgba(10,12,40,.82);border:2px solid var(--c);box-shadow:0 0 10px var(--c);opacity:.78}
 .is-qs2.lit span{opacity:1;background:rgba(255,255,255,.14);box-shadow:0 0 18px var(--c)}
 .is-qs2 small{font-size:.66rem;line-height:1.1;text-align:center}
+
+/* ---- layout fixes: Today's Missions sheet, narrow pills, trail sheet headings ---- */
+.is-sheet{z-index:2147483000}
+.is-mrow .t{flex:1 1 0;min-width:0}
+.is-mrow .t b,.is-mrow .t small{display:block;overflow-wrap:anywhere}
+.is-mrow .ic{flex:0 0 36px}
+.is-mrow .is-go,.is-mrow .big{width:auto !important;flex:0 0 auto !important;min-width:64px;min-height:44px;margin:0 !important;padding:0 18px}
+.is-mrow .dn{flex:0 0 auto}
+.is-panel h4{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.is-panel h4 small{white-space:nowrap}
+.is-pill{min-width:0}
+@media (max-width:400px){.is-pills{gap:5px}.is-pill{font-size:.76rem;padding:4px 6px;gap:3px}.is-pill .hs{display:none}.is-pill.is-sm{flex:0 0 42px;font-size:1.1rem}}
+@media (max-width:340px){.is-pill .pi{display:none}}
 @media (max-width:520px){
  body.tier-i #top .pills{gap:5px;flex-wrap:nowrap}
  body.tier-i #top .pill,body.tier-i #top .who{font-size:.85rem;padding:3px 9px;min-height:38px}
@@ -274,7 +286,7 @@ function cosmos(){
   shell("cosmos",`<div class="is-cos" id="is-cos"><div class="is-ch"><h2>Star map</h2><div class="chips"><span>📘 ${done}/${all.length}</span><span>🔬 ${labs}/${nl}</span><span>⭐ ${stars}</span></div></div>
   ${nx?`<button type="button" class="is-nextbar" id="is-go"><span aria-hidden="true">🚀</span><span class="t"><small>${done?"Continue":"Start"}</small> <b>${esc(nx.title)}</b></span><span aria-hidden="true">›</span></button>`:""}
   <div class="is-map is-fit" id="is-map"><svg class="is-orbit" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" class="o1"/><path d="${path}" class="o2"/></svg>${planets}
-  <div class="is-pills"><button type="button" class="is-pill" id="is-miss"><span aria-hidden="true">🛰️</span> Today's Missions <b>${md}/3</b></button><button type="button" class="is-pill" id="is-trail"><span aria-hidden="true">✨</span> Trail stars <b>${tl}/${QS.length}</b></button><button type="button" class="is-pill is-sm" id="is-nook" aria-label="Reading Room">📖</button></div></div></div>`);
+  <div class="is-pills"><button type="button" class="is-pill" id="is-miss"><span class="pi" aria-hidden="true">🛰️</span> <span class="pl"><span class="hs">Today's </span>Missions</span> <b>${md}/3</b></button><button type="button" class="is-pill" id="is-trail"><span class="pi" aria-hidden="true">✨</span> <span class="pl">Trail stars</span> <b>${tl}/${QS.length}</b></button><button type="button" class="is-pill is-sm" id="is-nook" aria-label="Reading Room">📖</button></div></div></div>`);
   const r=$("#is-root");
   $$(".is-pn",r).forEach(b=>b.onclick=()=>go("unit",{u:b.dataset.u}));
   const g=$("#is-go",r);if(g)g.onclick=()=>go("lesson",{l:nx.id,fresh:1});

@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Interstellar+: Today's Missions sheet layout, bottom pills on narrow phones, Trail stars headings
+
 ### Added
 - Interstellar+: a lesson library for the Lessons tab, a Reading Room of seven science stories, and a night-station look for the Pet House
 
