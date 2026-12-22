@@ -85,10 +85,10 @@ function rooms(){
   const d=sd(),n=STORIES.filter(s=>d[s.id]).length;
   const r=H.shell("stories",`<div class="is-ch"><h2>Reading Room</h2><div class="chips"><span>📖 ${n}/${STORIES.length}</span></div></div>
   <p class="is-note" style="margin:2px 2px 8px">Short true stories of science and the people behind it, and one from the future. Finish a story and answer two questions to earn stars.</p>
-  <div class="ir-list">${STORIES.map(s=>`<button type="button" class="ir-card ${d[s.id]?"done":""}" data-s="${s.id}"><span class="ic" aria-hidden="true">${s.icon}</span><span class="t"><b>${esc(s.title)}</b><small>${esc(s.tag)} · ${s.mins} min read${d[s.id]?` · ${d[s.id].score}/${d[s.id].of} ✓`:""}</small></span><span aria-hidden="true">›</span></button>`).join("")}</div>
-  <div class="is-nav"><button type="button" class="ghost" id="ir-nook">✏️ Story Maker and kept stories</button></div>`);
+  <button type="button" class="ir-card ir-studio" id="ir-studio"><span class="ic" aria-hidden="true">✍️</span><span class="t"><b>Story Studio</b><small>Write your own stories${(H.st().myStories||[]).length?" · "+(H.st().myStories||[]).length+" saved":""}</small></span><span aria-hidden="true">›</span></button>
+  <div class="ir-list">${STORIES.map(s=>`<button type="button" class="ir-card ${d[s.id]?"done":""}" data-s="${s.id}"><span class="ic" aria-hidden="true">${s.icon}</span><span class="t"><b>${esc(s.title)}</b><small>${esc(s.tag)} · ${s.mins} min read${d[s.id]?` · ${d[s.id].score}/${d[s.id].of} ✓`:""}</small></span><span aria-hidden="true">›</span></button>`).join("")}</div>`);
   $$("[data-s]",r).forEach(b=>b.onclick=()=>H.go("story",{s:b.dataset.s,fresh:1}));
-  $("#ir-nook",r).onclick=()=>A().go("nook");
+  $("#ir-studio",r).onclick=()=>H.go("studio");
 }
 function story(p){
   const s=STORIES.find(x=>x.id===((p&&p.s)||(RS&&RS.id)));if(!s)return rooms();
@@ -137,7 +137,7 @@ function css(){
 .ir-list{display:flex;flex-direction:column;gap:8px}
 .ir-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:16px;border:1px solid rgba(165,155,255,.3);background:rgba(22,24,58,.62);color:inherit;font:inherit;cursor:pointer;min-height:68px}
 .ir-card:hover,.ir-card:focus-visible{border-color:#8b7bff;box-shadow:0 0 18px rgba(139,123,255,.4)}
-.ir-card .ic{font-size:1.9rem;width:44px;text-align:center}.ir-card .t{flex:1;min-width:0;display:flex;flex-direction:column}.ir-card .t small{opacity:.8}.ir-card.done{border-color:#46e0d0}
+.ir-card .ic{font-size:1.9rem;width:44px;text-align:center}.ir-card .t{flex:1;min-width:0;display:flex;flex-direction:column}.ir-card .t small{opacity:.8}.ir-card.done{border-color:#46e0d0}.ir-studio{margin-bottom:10px;border-color:#ffd27a}
 .ir-page p{font-size:1.04rem;line-height:1.6}.ir-w{display:block;margin:.3em 0;font-size:.95rem}
 .ic2{font-size:2rem}
 @media (max-width:520px){.ir-page p{font-size:1rem;line-height:1.55}}

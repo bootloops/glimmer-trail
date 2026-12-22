@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Interstellar+: a Story Studio (kinds of story, story sparks, guided writing, review, keep, copy and download) in the Reading Room, replacing the link to the children's Story Nook
+
 ### Changed
 - Play games now fill the screen in proportion (the bars step out of the way and the game is scaled to fit)
 
