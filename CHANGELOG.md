@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Fixed
+- Music Studio loaded tiny: the game stage no longer shrinks long pages; they keep full size and scroll
+
+### Fixed
 - Map failed to load after switching accounts (name clash on GTVoice); Glim's voice helper is now GTGlimVoice and T() cannot throw
 
 ### Added
