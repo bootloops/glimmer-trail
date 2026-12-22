@@ -2,6 +2,12 @@
 
 ## Unreleased
 ### Added
+- Interstellar+: one-screen Star Map, Today's Missions and Cosmic Challenge, deep-dive lessons and harder questions, read aloud on all lesson content
+
+### Fixed
+- Interstellar+: quiz answers now shuffle, and the mobile layout is less cramped
+
+### Added
 - Interstellar+: a Star Map (planets for the six galaxies and constellations for the trail quests) replaces the Trail Map for this tier
 
 ### Fixed
