@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Rocket Ball: thumbstick, Jump and Boost buttons, full screen, on-scene Kick off / pause / result windows, a 3-2-1 countdown, shadows and a ball trail
+
 ### Added
 - Interstellar+ Story Studio: write a whole book with AI from a prompt (plan, then every page), and add stories to the Story Nook
 
