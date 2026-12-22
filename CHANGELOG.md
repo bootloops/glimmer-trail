@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Interstellar+ Story Studio: optional local writing helper (story ideas, draft it for me, what next, continue, polish, feedback)
+
 ### Fixed
 - Interstellar+: removed the duplicate star count from the Cosmos header
 
