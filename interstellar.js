@@ -119,6 +119,60 @@ body.tier-i .switch button{background:rgba(255,255,255,.1) !important;color:var(
 body.tier-i .switch button.on{background:rgba(70,224,208,.28) !important;border-color:#46e0d0 !important}
 body.tier-i .tile small,body.tier-i .tile .muted{color:var(--i-dim) !important}
 
+/* ---- fit to view, lesson header, read aloud, missions, small screens ---- */
+body.is-fit{overflow:hidden}
+body.is-fit #view{padding-bottom:0 !important}
+.is-cos{display:flex;flex-direction:column;gap:6px}
+.is-ch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0}
+.is-ch h2{margin:0;font-size:1.2rem}
+.is-ch .chips{display:flex;gap:5px;font-size:.8rem}
+.is-ch .chips span{padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(165,155,255,.25);white-space:nowrap}
+.is-nextbar{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:6px 12px;min-height:44px;border-radius:14px;background:rgba(22,24,58,.7);border:1px solid rgba(165,155,255,.3);color:inherit;font:inherit;cursor:pointer}
+.is-nextbar .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.is-nextbar small{opacity:.8}
+.is-map.is-fit{background-size:cover;background-position:center;min-height:340px}
+.is-map.is-fit .is-pn{width:46%;gap:2px}
+.is-map.is-fit .is-pn img{width:var(--pi,64px);height:var(--pi,64px)}
+.is-map.is-fit .is-pn b{font-size:.82rem;line-height:1.15}
+.is-map.is-fit .is-pn .is-bar{height:5px}
+.is-map.is-fit .is-pn.done:after{width:20px;height:20px;font-size:.8rem;top:0;right:calc(50% - var(--pi,64px)/2 - 6px)}
+.is-map.is-fit .is-pn.next:before{top:-14px;font-size:.66rem;padding:1px 8px}
+.is-pills{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px}
+.is-pill{flex:1 1 0;min-height:46px;border-radius:99px;background:rgba(10,12,40,.9) !important;border:1px solid rgba(165,155,255,.45) !important;color:#fff !important;font:inherit;font-size:.82rem;display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 8px;cursor:pointer;box-shadow:0 0 14px rgba(111,92,255,.35);white-space:nowrap}
+.is-pill b{color:#ffd27a}.is-pill.is-sm{flex:0 0 46px;font-size:1.2rem;padding:0}
+.is-lh{display:flex;align-items:center;gap:10px;margin:2px 0 6px}
+.is-lh .is-back{margin:0;min-width:44px;min-height:44px;padding:0 12px;font-size:1.2rem}
+.is-lh .t{flex:1;min-width:0;display:flex;flex-direction:column}.is-lh .t small{opacity:.8}.is-lh .t b{font-size:1.05rem;line-height:1.2}
+.is-lh img{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(139,123,255,.6))}
+.is-spk{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(165,155,255,.4) !important;background:rgba(255,255,255,.08) !important;color:inherit;font-size:1.05rem;cursor:pointer;padding:0;z-index:2}
+.is-spk.is-inline{position:static;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;vertical-align:middle;margin-left:6px}
+.is-slide h3,.is-q h3{padding-right:46px}
+.is-sheet{position:fixed;inset:0;z-index:60;background:rgba(2,3,16,.68);display:flex;align-items:flex-end;justify-content:center}
+.is-panel{position:relative;width:min(560px,100%);max-height:84vh;overflow:auto;background:rgba(14,16,48,.97);border:1.5px solid #8b7bff;border-radius:22px 22px 0 0;padding:16px 16px 24px;box-shadow:0 -10px 40px rgba(0,0,0,.55);color:#eceeff}
+.is-x{position:absolute;top:10px;right:10px;width:40px;height:40px;padding:0;border-radius:50%}
+.is-panel h3{padding-right:46px;color:#ffd27a}
+.is-mrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(165,155,255,.2)}
+.is-mrow .ic{font-size:1.5rem;width:34px;text-align:center}.is-mrow .t{flex:1;min-width:0;display:flex;flex-direction:column}.is-mrow .t small{opacity:.8}
+.is-mrow .is-go{margin:0;min-width:64px;min-height:44px;padding:0 14px}.is-mrow .dn{color:#46e0d0;font-weight:800}.is-mrow.ok .t{opacity:.75}
+.is-qgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.is-qs2{display:flex;flex-direction:column;align-items:center;gap:2px;background:none !important;border:0 !important;padding:2px;color:inherit;font:inherit;cursor:pointer}
+.is-qs2 span{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;background:rgba(10,12,40,.82);border:2px solid var(--c);box-shadow:0 0 10px var(--c);opacity:.78}
+.is-qs2.lit span{opacity:1;background:rgba(255,255,255,.14);box-shadow:0 0 18px var(--c)}
+.is-qs2 small{font-size:.66rem;line-height:1.1;text-align:center}
+@media (max-width:520px){
+ body.tier-i #top .pills{gap:5px;flex-wrap:nowrap}
+ body.tier-i #top .pill,body.tier-i #top .who{font-size:.85rem;padding:3px 9px;min-height:38px}
+ body.tier-i #top .is-badge{font-size:0;padding:3px 10px}body.tier-i #top .is-badge:before{content:"🪐";font-size:1.2rem}
+ body.tier-i .nbtn{font-size:.72rem;padding:4px 2px}
+ .is .card{padding:12px 14px}
+ .is-slide{min-height:0}.is-slide p{font-size:1rem;line-height:1.5;margin:.35em 0}.is-slide h3{font-size:1.1rem}
+ .is-key{padding:8px 10px;font-size:.95rem}
+ .is-opt{padding:11px 12px;min-height:46px;font-size:.98rem;margin:6px 0}
+ .is-nav{gap:6px}.is-nav .big{min-height:48px;font-size:1rem}.is-nav .ghost{min-height:44px}
+ .is-les{padding:10px 12px;min-height:56px;margin:6px 0}
+ .is-dots{margin:4px 0}
+ .is-ch h2{font-size:1.1rem}.is-ch .chips{font-size:.74rem;gap:4px}.is-ch .chips span{padding:2px 6px}
+}
+
 /* ---- the Star Map ---- */
 body.tier-i.view-map:not(.is-trail) #view{visibility:hidden}
 .is-hero.is-sm{min-height:120px}.is-hero.is-sm .is-hero-t{padding:16px 18px}.is-hero.is-sm h2{font-size:1.7rem}
@@ -178,7 +232,7 @@ function nav(){
 /* ================= small helpers ================= */
 const stop=()=>{if(cleanup){try{cleanup()}catch(e){}cleanup=null}};
 function shell(sec,inner){
-  stop();
+  stop();document.body.classList.remove("is-fit");
   const v=$("#view");if(!v)return null;
   v.innerHTML=`<div class="is" id="is-root" data-sec="${sec}">${inner}</div>`;
   window.scrollTo(0,0);nav();
@@ -209,46 +263,124 @@ function tagline(done,total,name){
 function cosmos(){
   const p=prof(),D=DATA(),all=lessons(),done=all.filter(l=>st().done[l.id]).length,nx=next(),labs=Object.keys(st().labs).length,nl=Object.keys(LABS()).length;
   const stars=(()=>{try{const d=A().D();return (d.stars||0)-(d.spent||0)}catch(e){return 0}})();
-  /* the Star Map: the six galaxies are planets on a winding orbit, and the trail quests are three constellations below them */
-  const GTD=window.GT||{},regs=GTD.REGIONS||[],QS=GTD.QUESTS||[],dn=(()=>{try{return A().D().done||{}}catch(e){return{}}})();
-  const ROW=176,TOP=100,XS=[26,70,32,72,28,68],n=D.units.length;
-  const pos=D.units.map((u,i)=>({u,x:XS[i%XS.length],y:TOP+i*ROW}));
-  const qTop=TOP+(n-1)*ROW+150,RH=222,H=qTop+regs.length*RH+24;
+  const m=ms(),md=(m.lesson?1:0)+(m.lab?1:0)+(m.quiz?1:0);
+  const GTD=window.GT||{},QS=GTD.QUESTS||[],dn=(()=>{try{return A().D().done||{}}catch(e){return{}}})();
+  const tl=QS.filter(q=>dn[q.id]&&dn[q.id].count).length;
+  const XS=[26,74,26,74,26,74],YS=[11,23,36,48,61,73];
+  const pos=D.units.map((u,i)=>({u,x:XS[i%6],y:YS[i%6]}));
   const path=pos.map((q,i)=>i?`C ${pos[i-1].x} ${(pos[i-1].y+q.y)/2}, ${q.x} ${(pos[i-1].y+q.y)/2}, ${q.x} ${q.y}`:`M ${q.x} ${q.y}`).join(" ");
   const nu=nx?nx.unit.id:"";
-  const planets=pos.map(({u,x,y})=>{const k=unitDone(u),t=u.lessons.length;return `<button type="button" class="is-pn ${k===t?"done":""} ${u.id===nu?"next":""}" data-u="${u.id}" style="left:${x}%;top:${y}px" aria-label="${esc(u.title)}, ${k} of ${t} lessons done">${planet(u)}<b>${esc(u.title)}</b><small>${k} of ${t} lessons</small><span class="is-bar"><i style="width:${Math.round(k/t*100)}%"></i></span></button>`}).join("");
-  const cons=regs.map((r,ri)=>{
-    const ids=r.quests||[],lit=ids.filter(id=>dn[id]&&dn[id].count).length,top=qTop+ri*RH;
-    const stars_=ids.map((id,i)=>{const q=QS.find(x=>x.id===id);if(!q)return "";const m=Math.max(1,ids.length-1),x=11+i/m*78,y=top+76+Math.round(38*Math.sin(i*1.25+ri)),c=dn[id]&&dn[id].count;
-      return `<button type="button" class="is-qs ${c?"lit":""}" data-q="${esc(id)}" style="left:${x}%;top:${y}px;--c:${q.color||"#8b7bff"}" aria-label="${esc(q.title)}${c?", done":""}"><span>${q.emoji}</span><small>${esc(q.title)}</small></button>`}).join("");
-    const pts=ids.map((id,i)=>{const m=Math.max(1,ids.length-1);return [11+i/m*78,top+76+Math.round(38*Math.sin(i*1.25+ri))]});
-    const line=pts.length>1?`<path d="M ${pts.map(q=>q.join(" ")).join(" L ")}" class="cl"/>`:"";
-    return {head:`<div class="is-rg" style="top:${top+4}px">✦ ${esc(r.title||"Constellation")} <small>${lit} of ${ids.length} lit</small></div>`,stars:stars_,line};
-  });
-  shell("cosmos",`<section class="is-hero is-sm"><div class="is-hero-t"><small>Glimmer Trail</small><h2>Interstellar+</h2><p>${esc(tagline(done,all.length,p.name))}</p></div></section>
-  <div class="is-stats"><div class="is-stat"><b>${done}/${all.length}</b><small>lessons</small></div><div class="is-stat"><b>${labs}/${nl}</b><small>labs tried</small></div><div class="is-stat"><b>${stars}</b><small>stars</small></div></div>
-  ${nx?`<section class="card is-mission"><div class="t"><small>🚀 Next mission</small><br><b>${esc(nx.title)}</b><br><small>${esc(nx.unit.title)}</small></div><button type="button" class="big" id="is-go" style="margin:0;min-width:130px">${done?"Continue":"Start"}</button></section>`:""}
-  <h3>Star map</h3>
-  <div class="is-map" id="is-map" style="height:${H}px"><svg class="is-orbit" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" class="o1"/><path d="${path}" class="o2"/>${cons.map(c=>c.line).join("")}</svg>${planets}${cons.map(c=>c.head+c.stars).join("")}</div>
-  ${wonder()?`<section class="card"><small>✨ Today's wonder</small><p style="margin:.3em 0 0">${esc(wonder())}</p></section>`:""}
-  <div class="is-nav"><button type="button" class="ghost" id="is-lab">🔬 Open the Lab</button><button type="button" class="ghost" id="is-nook">📚 Story Nook</button></div>`);
+  const planets=pos.map(({u,x,y})=>{const k=unitDone(u),t=u.lessons.length;return `<button type="button" class="is-pn ${k===t?"done":""} ${u.id===nu?"next":""}" data-u="${u.id}" style="left:${x}%;top:${y}%" aria-label="${esc(u.title)}, ${k} of ${t} lessons done">${planet(u)}<b>${esc(u.title)}</b><span class="is-bar"><i style="width:${Math.round(k/t*100)}%"></i></span></button>`}).join("");
+  shell("cosmos",`<div class="is-cos" id="is-cos"><div class="is-ch"><h2>Star map</h2><div class="chips"><span>📘 ${done}/${all.length}</span><span>🔬 ${labs}/${nl}</span><span>⭐ ${stars}</span></div></div>
+  ${nx?`<button type="button" class="is-nextbar" id="is-go"><span aria-hidden="true">🚀</span><span class="t"><small>${done?"Continue":"Start"}</small> <b>${esc(nx.title)}</b></span><span aria-hidden="true">›</span></button>`:""}
+  <div class="is-map is-fit" id="is-map"><svg class="is-orbit" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" class="o1"/><path d="${path}" class="o2"/></svg>${planets}
+  <div class="is-pills"><button type="button" class="is-pill" id="is-miss"><span aria-hidden="true">🛰️</span> Today's Missions <b>${md}/3</b></button><button type="button" class="is-pill" id="is-trail"><span aria-hidden="true">✨</span> Trail stars <b>${tl}/${QS.length}</b></button><button type="button" class="is-pill is-sm" id="is-nook" aria-label="Story Nook">📚</button></div></div></div>`);
   const r=$("#is-root");
   $$(".is-pn",r).forEach(b=>b.onclick=()=>go("unit",{u:b.dataset.u}));
-  $$(".is-qs",r).forEach(b=>b.onclick=()=>{const id=b.dataset.q;try{if(window.GTPet&&window.GTPet.goQuest)window.GTPet.goQuest(window.GT_API,id,()=>A().go("quest",id));else A().go("quest",id)}catch(e){A().go("quest",id)}});
   const g=$("#is-go",r);if(g)g.onclick=()=>go("lesson",{l:nx.id,fresh:1});
-  $("#is-lab",r).onclick=()=>go("lab");$("#is-nook",r).onclick=()=>A().go("nook");
+  $("#is-nook",r).onclick=()=>A().go("nook");
+  $("#is-miss",r).onclick=()=>openMissions(nx);
+  $("#is-trail",r).onclick=()=>openTrail();
+  fitMap();
+}
+function fitMap(){
+  const map=$("#is-map"),nav=$("#nav");if(!map)return;
+  document.body.classList.add("is-fit");
+  const top=map.getBoundingClientRect().top,H=Math.max(340,Math.round(window.innerHeight-top-(nav?nav.offsetHeight:0)-8));
+  map.style.height=H+"px";map.style.setProperty("--pi",Math.max(40,Math.min(76,Math.round(H*.115)))+"px");
+}
+window.addEventListener("resize",()=>{if($("#is-map"))fitMap()});
+window.addEventListener("orientationchange",()=>setTimeout(()=>{if($("#is-map"))fitMap()},250));
+function sheet(html){
+  const old=$("#is-sheet");if(old)old.remove();
+  const s=document.createElement("div");s.id="is-sheet";s.className="is-sheet";s.setAttribute("role","dialog");s.setAttribute("aria-modal","true");
+  s.innerHTML=`<div class="is-panel"><button type="button" class="ghost is-x" id="is-x" aria-label="Close">✕</button>${html}</div>`;
+  (($("#is-root"))||document.body).appendChild(s);
+  const close=()=>{s.remove();document.removeEventListener("keydown",esc_)};
+  const esc_=e=>{if(e.key==="Escape")close()};
+  document.addEventListener("keydown",esc_);
+  $("#is-x",s).onclick=close;s.addEventListener("click",e=>{if(e.target===s)close()});
+  $("#is-x",s).focus();
+  return {el:s,close};
+}
+function openMissions(nx){
+  const m=ms(),lab=labOfDay(),L=lab&&LABS()[lab],all=lessons();
+  const les=nx||all[Math.floor(Math.random()*all.length)];
+  const row=(ok,icon,t,sub,id)=>`<div class="is-mrow ${ok?"ok":""}"><span class="ic" aria-hidden="true">${ok?"✅":icon}</span><span class="t"><b>${t}</b><small>${sub}</small></span>${ok?'<span class="dn">Done</span>':`<button type="button" class="big is-go" id="${id}">Go</button>`}</div>`;
+  const S=sheet(`<h3 style="margin:0 0 4px">🛰️ Today's Missions</h3><small class="muted">Three small missions a day. Finish all three for +3 stars.</small>
+  ${row(m.lesson,"📘","Finish a lesson",nx?esc(les.title):"Review any lesson","m-l")}
+  ${row(m.lab,"🔬","Try a lab",L?esc(L.title):"Any lab","m-b")}
+  ${row(m.quiz,"🧠","Cosmic Challenge","5 mixed questions from every galaxy","m-q")}
+  <p class="is-note" style="margin-top:10px">${m.bonus?"🌟 Bonus earned today. See you tomorrow!":"Bonus: +3 ⭐ when all three are done."}</p>
+  ${wonder()?`<section class="is-why"><small>✨ Today's wonder</small><br>${esc(wonder())}</section>`:""}`);
+  const b=id=>$("#"+id,S.el);
+  if(b("m-l"))b("m-l").onclick=()=>{S.close();go("lesson",{l:les.id,fresh:1})};
+  if(b("m-b"))b("m-b").onclick=()=>{S.close();go("labview",{lab,from:"lab"})};
+  if(b("m-q"))b("m-q").onclick=()=>{S.close();challenge(true)};
+}
+function openTrail(){
+  const GTD=window.GT||{},regs=GTD.REGIONS||[],QS=GTD.QUESTS||[],dn=(()=>{try{return A().D().done||{}}catch(e){return{}}})();
+  const html=regs.map(r=>{const ids=r.quests||[],lit=ids.filter(id=>dn[id]&&dn[id].count).length;
+    return `<h4 style="margin:12px 0 6px">✦ ${esc(r.title||"Constellation")} <small class="muted">${lit} of ${ids.length} lit</small></h4><div class="is-qgrid">${ids.map(id=>{const q=QS.find(x=>x.id===id);if(!q)return "";const c=dn[id]&&dn[id].count;return `<button type="button" class="is-qs2 ${c?"lit":""}" data-q="${esc(id)}" style="--c:${q.color||"#8b7bff"}" aria-label="${esc(q.title)}${c?", done":""}"><span>${q.emoji}</span><small>${esc(q.title)}</small></button>`}).join("")}</div>`}).join("");
+  const S=sheet(`<h3 style="margin:0 0 2px">✨ Trail stars</h3><small class="muted">The trail quests from the Glimmer Trail map. Tap a star to play.</small>${html}`);
+  $$(".is-qs2",S.el).forEach(b=>b.onclick=()=>{const id=b.dataset.q;S.close();try{if(window.GTPet&&window.GTPet.goQuest)window.GTPet.goQuest(window.GT_API,id,()=>A().go("quest",id));else A().go("quest",id)}catch(e){A().go("quest",id)}});
 }
 /* ================= a galaxy (unit) ================= */
 function unit(id){
   const u=DATA().units.find(x=>x.id===id);if(!u)return cosmos();
   const c=st().done;
-  shell("cosmos",`<button type="button" class="ghost is-back" id="is-b">← Cosmos</button><div class="is-uh">${planet(u)}<div><h2>${esc(u.title)}</h2><small>${esc(u.blurb)}</small></div></div>
-  ${u.lessons.map((l,i)=>`<button type="button" class="is-les ${c[l.id]?"done":""}" data-l="${l.id}"><span class="n">${c[l.id]?"✓":i+1}</span><span class="t"><b>${esc(l.title)}</b><small>${esc(l.sub||"")}${c[l.id]?` · quiz ${c[l.id].score}/${c[l.id].of}`:""}</small></span><span aria-hidden="true">›</span></button>`).join("")}
-  ${u.lab&&LABS()[u.lab]?`<h3>Hands-on</h3><button type="button" class="is-les" data-lab="${u.lab}"><span class="n">${LABS()[u.lab].icon}</span><span class="t"><b>${esc(LABS()[u.lab].title)}</b><small>${esc(LABS()[u.lab].blurb)}</small></span><span aria-hidden="true">›</span></button>`:""}`);
+  shell("cosmos",`<div class="is-lh"><button type="button" class="ghost is-back" id="is-b" aria-label="Back to the star map">←</button><div class="t"><small>Galaxy</small><b>${esc(u.title)}</b></div>${planet(u)}</div>
+  <p class="is-note" style="margin:2px 0 8px">${esc(u.blurb)} <button type="button" class="is-spk is-inline" id="is-spk" aria-label="Read aloud">🔊</button></p>
+  ${u.lessons.map((l,i)=>`<button type="button" class="is-les ${c[l.id]?"done":""}" data-l="${l.id}"><span class="n">${c[l.id]?"✓":l.deep?"★":i+1}</span><span class="t"><b>${esc(l.title)}</b><small>${esc(l.sub||"")}${c[l.id]?` · quiz ${c[l.id].score}/${c[l.id].of}`:""}</small></span><span aria-hidden="true">›</span></button>`).join("")}
+  ${u.lab&&LABS()[u.lab]?`<h3 style="margin:10px 0 4px">Hands-on</h3><button type="button" class="is-les" data-lab="${u.lab}"><span class="n">${LABS()[u.lab].icon}</span><span class="t"><b>${esc(LABS()[u.lab].title)}</b><small>${esc(LABS()[u.lab].blurb)}</small></span><span aria-hidden="true">›</span></button>`:""}`);
   const r=$("#is-root");
   $("#is-b",r).onclick=()=>go("cosmos");
+  $("#is-spk",r).onclick=()=>speakText(u.title+". "+u.blurb);
   $$("[data-l]",r).forEach(b=>b.onclick=()=>go("lesson",{l:b.dataset.l,fresh:1}));
   $$("[data-lab]",r).forEach(b=>b.onclick=()=>go("labview",{lab:b.dataset.lab,from:"unit:"+u.id}));
+}
+/* ================= read aloud, shuffling and the daily missions ================= */
+const EMO=/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu;
+const speakText=t=>{try{A().speak(String(t).replace(EMO,"").replace(/\s+/g," ").trim())}catch(e){}};
+const autoRead=()=>{try{return !!(A().readOn&&A().readOn())}catch(e){return false}};
+const spkBtn=(id)=>`<button type="button" class="is-spk" id="${id||"is-spk"}" aria-label="Read this aloud" title="Read aloud">🔊</button>`;
+const shuf=n=>{const a=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const optsHTML=(q,ord,picked)=>ord.map((oi,k)=>`<button type="button" class="is-opt ${picked!=null?(oi===q.a?"good":k===picked?"bad":""):""}" data-k="${k}" ${picked!=null?"disabled":""}>${esc(q.o[oi])}</button>`).join("");
+const qSpeech=(q,ord)=>q.q+" "+ord.map((oi,k)=>"Option "+(k+1)+". "+q.o[oi]+".").join(" ");
+const mday=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+function ms(){const c=st();if(!c.mis||c.mis.day!==mday())c.mis={day:mday(),lesson:0,lab:0,quiz:0,bonus:0};return c.mis}
+function mission(kind){
+  const m=ms();if(m[kind])return;m[kind]=1;
+  if(m.lesson&&m.lab&&m.quiz&&!m.bonus){m.bonus=1;award(3);try{A().confetti();A().toast("All three missions done: +3 stars 🚀")}catch(e){}log("cosmos_missions","all three")}
+  try{A().save()}catch(e){}
+}
+const labOfDay=()=>{const k=Object.keys(LABS());if(!k.length)return "";const d=new Date();return k[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%k.length]};
+let CH=null;
+function allQs(){const out=[];lessons().forEach(l=>l.quiz.forEach(q=>out.push({q,l})));return out}
+function pickChallenge(){
+  const c=st().done,pool=allQs(),done=pool.filter(x=>c[x.l.id]),src=done.length>=5?done:pool;
+  const ids=shuf(src.length),seen={},out=[];
+  for(const i of ids){const x=src[i];if(out.length<5&&!seen[x.l.id]){seen[x.l.id]=1;out.push(x)}}
+  for(const i of ids){if(out.length>=5)break;const x=src[i];if(!out.includes(x))out.push(x)}
+  return out.slice(0,5).map(x=>({q:x.q,l:x.l,ord:shuf(x.q.o.length)}));
+}
+function challenge(fresh){
+  if(!CH||fresh)CH={qs:pickChallenge(),i:0,score:0,picked:null,done:false};
+  const X=CH,total=X.qs.length;
+  if(X.done){
+    const earned=X.score===total?2:X.score>=Math.ceil(total*.6)?1:0;
+    const r=shell("cosmos",`<div class="is-lh"><button type="button" class="ghost is-back" id="is-b" aria-label="Back to the star map">←</button><div class="t"><small>Cosmic Challenge</small><b>Result</b></div></div><section class="card" id="is-body"><div class="is-slide center"><h3>${X.score===total?"🌟 Perfect!":X.score>=Math.ceil(total*.6)?"✅ Nicely done":"📘 Good effort"}</h3><p>You got ${X.score} of ${total} right.</p>${X.earned?`<p>⭐ +${X.earned} stars</p>`:""}<p class="muted">Mixed questions from every galaxy. Come back tomorrow for a fresh set.</p></div><div class="is-nav"><button type="button" class="ghost" id="is-again">↻ Another set</button><button type="button" class="big" id="is-home">Back to the star map</button></div></section>`);
+    $("#is-b",r).onclick=()=>go("cosmos");$("#is-home",r).onclick=()=>go("cosmos");$("#is-again",r).onclick=()=>challenge(true);
+    return;
+  }
+  const it=X.qs[X.i],q=it.q,ord=it.ord;
+  const dots=Array.from({length:total},(_,k)=>`<i class="${k<X.i?"on":k===X.i?"cur":""}"></i>`).join("");
+  const r=shell("cosmos",`<div class="is-lh"><button type="button" class="ghost is-back" id="is-b" aria-label="Back to the star map">←</button><div class="t"><small>Cosmic Challenge · ${X.i+1} of ${total}</small><b>${esc(it.l.unit.title)}</b></div></div><div class="is-dots" aria-hidden="true">${dots}</div><section class="card" id="is-body" style="position:relative">${spkBtn()}<div class="is-q"><h3>${esc(q.q)}</h3><div id="is-opts">${optsHTML(q,ord,X.picked)}</div>${X.picked!=null?`<div class="is-why" role="status"><b>${ord[X.picked]===q.a?"Yes! ":"Not quite. "}</b>${esc(q.why)}</div><div class="is-nav"><button type="button" class="big" id="is-qn">${X.i===total-1?"See my result":"Next question"}</button></div>`:""}</div></section>`);
+  $("#is-b",r).onclick=()=>go("cosmos");
+  $("#is-spk",r).onclick=()=>speakText(X.picked!=null?q.why:qSpeech(q,ord));
+  $$(".is-opt",r).forEach(b=>b.onclick=()=>{X.picked=+b.dataset.k;if(ord[X.picked]===q.a)X.score++;challenge()});
+  const qn=$("#is-qn",r);if(qn)qn.onclick=()=>{X.picked=null;if(X.i===total-1){X.done=true;X.earned=X.score===total?2:X.score>=Math.ceil(total*.6)?1:0;award(X.earned);mission("quiz");log("cosmos_challenge","5 mixed",{score:X.score,of:total});A().save()}else X.i++;challenge()};
+  if(autoRead()&&X.picked==null)speakText(qSpeech(q,ord));
 }
 /* ================= a lesson ================= */
 let LS=null;
@@ -259,26 +391,33 @@ function lesson(id,o){
 }
 function drawLesson(L){
   const u=L.unit,total=L.slides.length+L.quiz.length;
-  const r=shell("cosmos",`<button type="button" class="ghost is-back" id="is-b">← ${esc(u.title)}</button><div class="is-uh" style="margin:0">${planet(u)}<div><small>${esc(u.title)}</small><h2 style="font-size:1.35rem">${esc(L.title)}</h2></div></div><div class="is-dots" aria-hidden="true">${Array.from({length:total},(_,k)=>{const pos=LS.phase==="slides"?LS.i:L.slides.length+LS.q;return `<i class="${k<pos?"on":k===pos?"cur":""}"></i>`}).join("")}</div><section class="card" id="is-body"></section>`);
+  const r=shell("cosmos",`<div class="is-lh"><button type="button" class="ghost is-back" id="is-b" aria-label="Back to ${esc(u.title)}">←</button><div class="t"><small>${esc(u.title)}</small><b>${esc(L.title)}</b></div>${planet(u)}</div><div class="is-dots" aria-hidden="true">${Array.from({length:total},(_,k)=>{const pos=LS.phase==="slides"?LS.i:LS.phase==="quiz"?L.slides.length+LS.q:total;return `<i class="${k<pos?"on":k===pos?"cur":""}"></i>`}).join("")}</div><section class="card" id="is-body" style="position:relative"></section>`);
   $("#is-b",r).onclick=()=>go("unit",{u:u.id});
   const body=$("#is-body",r);
   if(LS.phase==="slides"){
     const s=L.slides[LS.i],last=LS.i===L.slides.length-1;
-    body.innerHTML=`<div class="is-slide"><h3>${esc(s.h||"")}</h3>${s.t.map(x=>`<p>${esc(x)}</p>`).join("")}${s.k?`<div class="is-key"><b>Key idea:</b> ${esc(s.k)}</div>`:""}</div>
+    body.innerHTML=`${spkBtn()}<div class="is-slide"><h3>${esc(s.h||"")}</h3>${s.t.map(x=>`<p>${esc(x)}</p>`).join("")}${s.k?`<div class="is-key"><b>Key idea:</b> ${esc(s.k)}</div>`:""}</div>
     ${s.lab&&LABS()[s.lab]?`<div class="is-nav"><button type="button" class="ghost" id="is-openlab">${LABS()[s.lab].icon} Try it in the ${esc(LABS()[s.lab].title)}</button></div>`:""}
     <div class="is-nav">${LS.i?'<button type="button" class="ghost" id="is-prev">← Back</button>':""}<button type="button" class="big" id="is-next">${last?"Check what I learned":"Next"}</button></div>`;
+    const txt=(s.h||"")+". "+s.t.join(" ")+(s.k?" Key idea: "+s.k:"");
+    $("#is-spk",body).onclick=()=>speakText(txt);
     const pv=$("#is-prev",body);if(pv)pv.onclick=()=>{LS.i--;drawLesson(L)};
-    $("#is-next",body).onclick=()=>{if(last){LS.phase="quiz";LS.q=0;LS.score=0;LS.picked=null}else LS.i++;drawLesson(L)};
+    $("#is-next",body).onclick=()=>{if(last){LS.phase="quiz";LS.q=0;LS.score=0;LS.picked=null;LS.ords={}}else LS.i++;drawLesson(L)};
     const ol=$("#is-openlab",body);if(ol)ol.onclick=()=>go("labview",{lab:s.lab,from:"lesson:"+L.id});
+    if(autoRead())speakText(txt);
   }else if(LS.phase==="quiz"){
-    const q=L.quiz[LS.q];
-    body.innerHTML=`<div class="is-q"><small>Question ${LS.q+1} of ${L.quiz.length}</small><h3>${esc(q.q)}</h3>${q.o.map((t,k)=>`<button type="button" class="is-opt ${LS.picked!=null?(k===q.a?"good":k===LS.picked?"bad":""):""}" data-k="${k}" ${LS.picked!=null?"disabled":""}>${esc(t)}</button>`).join("")}${LS.picked!=null?`<div class="is-why" role="status"><b>${LS.picked===q.a?"Yes! ":"Not quite. "}</b>${esc(q.why)}</div><div class="is-nav"><button type="button" class="big" id="is-qn">${LS.q===L.quiz.length-1?"See my result":"Next question"}</button></div>`:""}</div>`;
-    $$(".is-opt",body).forEach(b=>b.onclick=()=>{LS.picked=+b.dataset.k;if(LS.picked===q.a)LS.score++;drawLesson(L)});
+    const q=L.quiz[LS.q];LS.ords=LS.ords||{};
+    const ord=LS.ords[LS.q]||(LS.ords[LS.q]=shuf(q.o.length));
+    body.innerHTML=`${spkBtn()}<div class="is-q"><small>Question ${LS.q+1} of ${L.quiz.length}</small><h3>${esc(q.q)}</h3>${optsHTML(q,ord,LS.picked)}${LS.picked!=null?`<div class="is-why" role="status"><b>${ord[LS.picked]===q.a?"Yes! ":"Not quite. "}</b>${esc(q.why)}</div><div class="is-nav"><button type="button" class="big" id="is-qn">${LS.q===L.quiz.length-1?"See my result":"Next question"}</button></div>`:""}</div>`;
+    $("#is-spk",body).onclick=()=>speakText(LS.picked!=null?q.why:qSpeech(q,ord));
+    $$(".is-opt",body).forEach(b=>b.onclick=()=>{LS.picked=+b.dataset.k;if(ord[LS.picked]===q.a)LS.score++;drawLesson(L)});
     const qn=$("#is-qn",body);if(qn)qn.onclick=()=>{LS.picked=null;if(LS.q===L.quiz.length-1)finish(L);else{LS.q++;drawLesson(L)}};
+    if(autoRead()&&LS.picked==null)speakText(qSpeech(q,ord));
   }else{
     const n=L.quiz.length,perfect=LS.score===n,next=lessons().find(x=>!st().done[x.id]&&x.id!==L.id);
-    body.innerHTML=`<div class="is-slide center"><h3>${perfect?"🌟 Perfect!":LS.score>=Math.ceil(n/2)?"✅ Lesson complete":"📘 Lesson complete"}</h3><p>You got ${LS.score} of ${n} questions right.</p>${LS.earned?`<p>⭐ +${LS.earned} stars</p>`:""}<p class="muted">${esc(L.wrap||"")}</p></div><div class="is-nav"><button type="button" class="ghost" id="is-again">↻ Try the questions again</button>${next?`<button type="button" class="big" id="is-nl">Next: ${esc(next.title)}</button>`:`<button type="button" class="big" id="is-home">Back to Cosmos</button>`}</div>`;
-    $("#is-again",body).onclick=()=>{LS={id:L.id,i:0,phase:"quiz",q:0,score:0,picked:null};drawLesson(L)};
+    body.innerHTML=`${spkBtn()}<div class="is-slide center"><h3>${perfect?"🌟 Perfect!":LS.score>=Math.ceil(n/2)?"✅ Lesson complete":"📘 Lesson complete"}</h3><p>You got ${LS.score} of ${n} questions right.</p>${LS.earned?`<p>⭐ +${LS.earned} stars</p>`:""}<p class="muted">${esc(L.wrap||"")}</p></div><div class="is-nav"><button type="button" class="ghost" id="is-again">↻ Try the questions again</button>${next?`<button type="button" class="big" id="is-nl">Next: ${esc(next.title)}</button>`:`<button type="button" class="big" id="is-home">Back to the star map</button>`}</div>`;
+    $("#is-spk",body).onclick=()=>speakText("You got "+LS.score+" of "+n+" right. "+(L.wrap||""));
+    $("#is-again",body).onclick=()=>{LS={id:L.id,i:0,phase:"quiz",q:0,score:0,picked:null,ords:{}};drawLesson(L)};
     const nl=$("#is-nl",body);if(nl)nl.onclick=()=>go("lesson",{l:next.id,fresh:1});
     const hm=$("#is-home",body);if(hm)hm.onclick=()=>go("cosmos");
   }
@@ -290,7 +429,7 @@ function finish(L){
   if(!prev)earned=2+(LS.score===n?1:0);
   else if(prev.score<n&&LS.score===n)earned=1;
   c.done[L.id]={score:Math.max(prev?prev.score:0,LS.score),of:n,at:Date.now()};
-  LS.phase="done";LS.earned=earned;award(earned);A().save();
+  LS.phase="done";LS.earned=earned;award(earned);mission("lesson");A().save();
   log("cosmos_lesson",L.title,{score:LS.score,of:n});
   if(!was&&unitDone(L.unit)===L.unit.lessons.length){try{A().confetti();A().toast("Galaxy explored: "+L.unit.title+" 🪐")}catch(e){}}
   drawLesson(L);
@@ -305,9 +444,11 @@ function labHub(){
 function labView(id,from){
   const L=LABS()[id];if(!L)return labHub();
   const back=!from||from==="lab"?{t:"← Lab",f:()=>go("lab")}:from.indexOf("unit:")===0?{t:"← Back",f:()=>go("unit",{u:from.slice(5)})}:from.indexOf("lesson:")===0?{t:"← Back to the lesson",f:()=>go("lesson",{l:from.slice(7)})}:{t:"← Lab",f:()=>go("lab")};
-  shell(from&&from!=="lab"?"cosmos":"lab",`<button type="button" class="ghost is-back" id="is-b">${esc(back.t)}</button><h2 style="margin:4px 0">${L.icon} ${esc(L.title)}</h2><p class="muted" style="margin:.2em 0 .6em">${esc(L.blurb)}</p><div class="is-lab" id="is-labbox"></div>`);
+  shell(from&&from!=="lab"?"cosmos":"lab",`<button type="button" class="ghost is-back" id="is-b">${esc(back.t)}</button><h2 style="margin:4px 0">${L.icon} ${esc(L.title)}</h2><p class="muted" style="margin:.2em 0 .6em">${esc(L.blurb)} <button type="button" class="is-spk is-inline" id="is-lspk" aria-label="Read aloud">🔊</button></p><div class="is-lab" id="is-labbox"></div>`);
   $("#is-b").onclick=()=>{stop();back.f()};
+  const ls=$("#is-lspk");if(ls)ls.onclick=()=>speakText(L.title+". "+L.blurb);
   const c=st();if(!c.labs[id]){c.labs[id]=Date.now();A().save();log("cosmos_lab",L.title)}
+  mission("lab");
   const api={A:A(),esc,reduced,log,sound:()=>{const au=window.GTAudio;return !!(au&&au.isOn&&au.isOn())}};
   try{cleanup=L.mount($("#is-labbox"),api)||null}catch(e){$("#is-labbox").innerHTML='<p class="muted">This lab could not start on this device.</p>'}
 }
@@ -318,7 +459,7 @@ function hook(){
     const orig=G.view;
     G.view=function(p){
       if(p&&p.i&&isI()){
-        ({cosmos:()=>cosmos(),unit:()=>unit(p.u),lesson:()=>lesson(p.l,p),lab:()=>labHub(),labview:()=>labView(p.lab,p.from)}[p.i]||cosmos)();return;
+        ({cosmos:()=>cosmos(),unit:()=>unit(p.u),lesson:()=>lesson(p.l,p),lab:()=>labHub(),labview:()=>labView(p.lab,p.from),challenge:()=>challenge(!!p.fresh)}[p.i]||cosmos)();return;
       }
       return orig?orig.apply(this,arguments):undefined;
     };
@@ -367,6 +508,7 @@ function tick(){
     if(!window.__isTrail){landed=p.id;try{A().go("lessons",{i:"cosmos"})}catch(e){}}
   }
   if(!$("#is-root")&&cleanup)stop();
+  if(!$("#is-map"))document.body.classList.remove("is-fit");
 }
 /* Safety net: anything that ends up with light text on a light background (Glim's cards, pop-ups, older screens) gets dark text, so nothing is pale on white */
 const lumOf=m=>(0.2126*m[0]+0.7152*m[1]+0.0722*m[2])/255;
