@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Interstellar+ explorers are labelled Interstellar+ (not Explorer) on the who-is-exploring page, the progress table and the Grown-ups drop-down
+
 ### Changed
 - Interstellar+: the Play page is a compact, sorted grid with search, group buttons and a Jump back in row
 
