@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Glim speaks in a calmer, plainer voice to Interstellar+ explorers (a voice layer, a lower speaking voice, an optional i variant for T lines)
+
 ### Changed
 - Rocket Ball: thumbstick, Jump and Boost buttons, full screen, on-scene Kick off / pause / result windows, a 3-2-1 countdown, shadows and a ball trail
 
