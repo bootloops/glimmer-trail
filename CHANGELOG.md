@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Added
+- Rhythm Dash: choose how long the level is (once through, about 45 s, about 90 s); the song repeats in numbered laps
+
 ### Changed
 - Rhythm Dash: Music Studio songs come first and play with every part (melody and bass obstacles, harmony and drums as the backing band); a longer song is a longer level
 

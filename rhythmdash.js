@@ -36,27 +36,29 @@ const LANES=[{n:"lo",need:.34,seed:.28,col:"#38bdf8"},{n:"mid",need:.5,seed:.36,
 const laneOf=i=>i<=1?0:i<=3?1:2;
 const INSTE={bell:"🔔",harp:"🎼",pad:"🌙",marimba:"🪵",musicbox:"🎁",flute:"🌬️",keys:"🎹",bass:"🐻"};
 const DCOL=["#fb7185","#fbbf24","#a5b4fc","#5eead4"],DEMO=["💥","👏","✨","🥁"],DEQ=[0,2,5,4];
-function legacyToTune(s,band){
+function legacyToTune(s,band,target){
   const fr=s.mode==="gen"?SONGGEN:SONGSOL,base={slow:70,med:100,fast:140}[s.tempo]||100;
   const minStep=band==="s"?.5:.34;let bpm=base;
   if(60/bpm/2<minStep)bpm=Math.max(40,Math.floor(60/(2*minStep)));
-  const ev=[];
-  for(let loop=0;loop<4;loop++)for(let c=0;c<8;c++){
+  const ev=[],loops=Math.max(4,Math.min(60,target?Math.ceil(target/(8*60/bpm/2)):4));
+  for(let loop=0;loop<loops;loop++)for(let c=0;c<8;c++){
     const rows=[];for(let r=0;r<6;r++)if(s.grid&&s.grid[r]&&s.grid[r][c])rows.push(r);
     if(rows.length)ev.push({step:4+loop*8+c,f:rows.map(r=>fr[r]),idx:5-Math.min(...rows)});
   }
-  return {id:"song:"+s.id,e:"🎵",title:s.name,bpm,inst:s.inst||"bell",theme:"song",events:ev,slowed:bpm<base,song:true};
+  return {id:"song:"+s.id,e:"🎵",title:s.name,bpm,inst:s.inst||"bell",theme:"song",events:ev,slowed:bpm<base,song:true,period:8,laps:loops,offset:4,lastStep:4+loops*8};
 }
 /* a song from the Music Studio: every part becomes part of the level. Melody and bass notes are the obstacles (thinned so they can always be jumped);
    harmony, drums and any note that had to be thinned play on their own as the backing band. The level is as long as the song. */
-function songToTune(s,band){
+function songToTune(s,band,target){
   const GS=window.GTStudio,T=GS&&GS._t;
   let song=null;try{song=GS&&GS.toStudio?GS.toStudio(s):null}catch(e){song=null}
-  if(!song||!T||!T.rowFreq||!T.scheduleStep||!T.chainFor||!T.VOICE)return legacyToTune(s,band);
+  if(!song||!T||!T.rowFreq||!T.scheduleStep||!T.chainFor||!T.VOICE)return legacyToTune(s,band,target);
   const seed=band==="s";
   song=JSON.parse(JSON.stringify(song));song.swing=0;
   const bpm0=song.bpm;let bpm=bpm0;if(seed&&bpm>90)bpm=90;song.bpm=bpm;
-  const stepD=60/bpm/2,n=song.bars*8,reps=song.bars>=4?1:Math.ceil(4/song.bars),OFF=4;
+  const stepD=60/bpm/2,n=song.bars*8,OFF=4;
+  /* the level is the song played through again and again until it is about the chosen length (and at least four bars) */
+  const reps=Math.max(1,Math.min(Math.floor(960/n),Math.max(song.bars>=4?1:Math.ceil(4/song.bars),target?Math.ceil(target/(n*stepD)):1)));
   const gapMin=seed?.8:Math.max(stepD*2,.45);
   const raw=[];
   for(let rp=0;rp<reps;rp++)for(let c=0;c<n;c++){
@@ -82,11 +84,14 @@ function songToTune(s,band){
   events.forEach(e=>{if((e.k==="har"||e.k==="drm")&&!seen[e.step]){seen[e.step]=1;backSteps.push({step:e.step,i:e.c})}});
   const themes=["meadow","rain","candy","space","song"];
   return {id:"song:"+s.id,e:"🎵",title:s.name,bpm,inst:song.tr.mel.inst,theme:themes[hash(String(s.id||s.name))%themes.length],events,studio:song,backSong,backSteps,hasDrums:raw.some(e=>e.k==="drm"),
-    slowed:bpm<bpm0,song:true,lastStep:OFF+reps*n};
+    slowed:bpm<bpm0,song:true,lastStep:OFF+reps*n,period:n,laps:reps,offset:OFF};
 }
-function builtToTune(t,band,L){
+function builtToTune(t,band,L,target){
   let bpm=Math.round(t.bpm*FACTOR[L-1]*(band==="s"?.88:1));
-  return {id:t.id,e:t.e,title:t.title,bpm,inst:t.inst,theme:t.theme||"song",events:t.notes.map(([s,p])=>({step:s,f:[SOLP[p]],idx:p})),slowed:false};
+  const base=t.notes.map(([s,p])=>({step:s,f:[SOLP[p]],idx:p})),last=base[base.length-1].step,period=last+4,stepD=60/bpm/2;
+  const laps=Math.max(1,Math.min(8,target?Math.ceil(target/(period*stepD)):1));
+  const events=[];for(let k=0;k<laps;k++)base.forEach(e=>events.push({step:e.step+k*period,f:e.f,idx:e.idx}));
+  return {id:t.id,e:t.e,title:t.title,bpm,inst:t.inst,theme:t.theme||"song",events,slowed:false,period,laps,offset:0,lastStep:laps*period};
 }
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const prng=seed=>{let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s>>>=0;s^=s<<5;s>>>=0;return s/4294967296}};
@@ -108,7 +113,7 @@ function dash(root,a,tune,opts){
   const offset=(()=>{try{const r=a.D().rhythm;return r&&typeof r.offset==="number"?r.offset:0}catch(e){return 0}})();
   const cues=(()=>{try{const r=a.D().rhythm;return r&&r.cues!=null?!!r.cues:true}catch(e){return true}})();
   const perfY=seed?.8:.88;
-  let assist=!!opts.assist,start=clock()+beat*3,paused=false,pausedAt=0,over=false,raf=0,hits=0,perfects=0,combo=0,best=0,misses=0,beatIdx=0,syncs=0,pops=[],parts=[],rings=[],ripples=[],shake=0,flash=0,bump=-9,lastBeatNo=-9,fr=0;
+  let lastLap=1,assist=!!opts.assist,start=clock()+beat*3,paused=false,pausedAt=0,over=false,raf=0,hits=0,perfects=0,combo=0,best=0,misses=0,beatIdx=0,syncs=0,pops=[],parts=[],rings=[],ripples=[],shake=0,flash=0,bump=-9,lastBeatNo=-9,fr=0;
   root.innerHTML=`<div class="card center rd-card"><div class="rd-top"><b>${tune.e} ${esc(tune.title)}</b><button type="button" class="ghost" id="rd-pause" aria-label="Pause">⏸</button></div><canvas id="rd-cv" class="rd-cv" aria-label="Rhythm Dash play area: obstacles arrive on the beat, jump over them" role="img"></canvas><div class="rd-hud" aria-live="polite"><span id="rd-n">🎵 0 / ${total}</span><span id="rd-c">✨ 0</span><span id="rd-s">🎯 0</span></div><button type="button" class="big rd-jump" id="rd-jump">⬆ Jump</button><p class="muted rd-hint" id="rd-hint">${assist?"Buddy helps: watch the pet jump on the beat!":"Tap to jump when the glowing arrow reaches you. Higher notes make taller obstacles."}</p></div>`;
   const cv=$("#rd-cv"),cx=cv.getContext("2d");
   const W=Math.min(640,Math.max(280,(root.clientWidth||360)-24)),H=Math.round(W*((window.innerHeight>window.innerWidth*1.1)?.68:.5));
@@ -264,6 +269,8 @@ function dash(root,a,tune,opts){
       if(b.k==="har")ripples.push({t0:t,amp:H*.03,k:.02});
       if(b.k==="drm"&&!rm){if(rings.length<6)rings.push({t0:t});if(b.row===0)shake=Math.max(shake,.18)}
     });
+    const laps=tune.laps||1,lapLen=(tune.period||1e9)*stepD,lap=laps>1?Math.max(1,Math.min(laps,1+Math.floor((t-(tune.offset||0)*stepD)/lapLen))):1;
+    if(lap!==lastLap){lastLap=lap;pops.push({x:W/2,y:H*.3,t,perfect:true,txt:lap===laps?"Final lap!":"Lap "+lap});if(!rm){flash=Math.max(flash,.25);rings.push({t0:t,sync:true})}}
     const bn=Math.floor(t/beat);
     if(bn!==lastBeatNo){lastBeatNo=bn;if(t>=-beat*3){for(let b=0;b<5;b++)eq[b]=Math.min(1.1,eq[b]+.5-b*.07);if(!rm)rings.push({t0:t})}}
     for(let i=0;i<NB;i++)eq[i]=Math.max(0,eq[i]-dt*1.9);
@@ -320,12 +327,13 @@ function dash(root,a,tune,opts){
     cx.shadowBlur=0;cx.lineWidth=2.4;cx.strokeStyle="#fff";cx.stroke();
     cx.font=Math.round(CUBE*.68)+"px serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillStyle="#000";cx.fillText(P.av,0,CUBE*.04);
     cx.restore();
-    pops.forEach(p=>{const k=(t-p.t)/.6;cx.globalAlpha=1-k;cx.fillStyle=p.perfect?"#fde68a":"#bbf7d0";cx.font="bold "+Math.round(H*.05)+"px system-ui";cx.textAlign="center";cx.fillText(p.perfect?"Perfect!":"Good!",PETX+30,p.y-k*16);cx.globalAlpha=1});
+    pops.forEach(p=>{const k=(t-p.t)/.6;cx.globalAlpha=1-k;cx.fillStyle=p.perfect?"#fde68a":"#bbf7d0";cx.font="bold "+Math.round(H*.05)+"px system-ui";cx.textAlign="center";cx.fillText(p.txt||(p.perfect?"Perfect!":"Good!"),p.txt?p.x:PETX+30,p.y-k*16);cx.globalAlpha=1});
     if(flash>0){cx.fillStyle="rgba(255,255,255,"+flash*.25+")";cx.fillRect(0,0,W,H)}
     cx.restore();
     const pr=Math.max(0,Math.min(1,t/lastT));
     cx.fillStyle="rgba(255,255,255,.18)";cx.fillRect(W*.1,6,W*.8,5);cx.fillStyle=th.acc;cx.fillRect(W*.1,6,W*.8*pr,5);
     evs.forEach(e=>{const nx=W*.1+W*.8*(e.bt/lastT);cx.fillStyle=e.done?(e.hit?"#fde68a":"#f87171"):"rgba(255,255,255,.5)";cx.fillRect(nx-1,4,2,9)});
+    if(laps>1){cx.fillStyle="rgba(255,255,255,.8)";cx.font="bold "+Math.round(H*.05)+"px system-ui";cx.textAlign="right";cx.fillText("Lap "+lap+" / "+laps,W-8,H*.12)}
     if(t<0){cx.fillStyle="#fff";cx.font="bold "+Math.round(H*.16)+"px system-ui";cx.textAlign="center";cx.fillText(String(Math.ceil(-t/beat)),W/2,H*.42)}
     if(t>=lastT){finish();return}
     raf=requestAnimationFrame(frame);
@@ -348,29 +356,30 @@ function menu(root,a){
   const P=who(a),band=a.band(),L=lv(a.SK("rhythmdash").lvl),seed=band==="s";
   let songs=[];try{songs=(a.D().songs||[]).filter(s=>s&&s.grid)}catch(e){}
   let r={};try{const d=a.D();d.rhythm=d.rhythm||{};r=d.rhythm}catch(e){}
-  const assist=r.assist==null?seed:!!r.assist,cues=r.cues==null?true:!!r.cues;
+  const assist=r.assist==null?seed:!!r.assist,cues=r.cues==null?true:!!r.cues,lenV=[1,2,3].includes(r.len)?r.len:2,tgt={1:0,2:45,3:90}[lenV];
   const au=window.GTAudio,on=!!(au&&au.isOn&&au.isOn());
   const best=id=>{const st=r.stars&&r.stars[id]||0;return r.best&&r.best[id]!=null?` <small>· ${"★".repeat(st)}${"☆".repeat(3-st)} best ${r.best[id]}%</small>`:""};
   const TRE={mel:"🎵",har:"🌙",bas:"🐻",drm:"🥁"};
   const songBtn=s=>{
     let info="";
-    try{const tn=songToTune(s,band),G=window.GTStudio,ns=G&&G.toStudio?G.toStudio(s):null;
+    try{const tn=songToTune(s,band,tgt),G=window.GTStudio,ns=G&&G.toStudio?G.toStudio(s):null;
       const secs=Math.round(((tn.lastStep||36)+2)*60/tn.bpm/2),icons=ns?["mel","har","bas","drm"].filter(k=>ns.tr[k]&&!ns.tr[k].mute&&ns.tr[k].g.some(r=>r.some(v=>v))).map(k=>k==="mel"?(INSTE[ns.tr.mel.inst]||"🎵"):TRE[k]).join(" "):"";
       info=` <small>· ${ns?ns.bars+(ns.bars===1?" bar":" bars"):"1 bar"} · about ${secs}s${icons?" · "+icons:""}</small>`}catch(e){}
     return `<button type="button" class="big rd-tune" data-s="${esc(s.id)}"><span aria-hidden="true">🎵</span> ${esc(s.name)}${info}${best("song:"+s.id)}</button>`;
   };
-  root.innerHTML=`<div class="card center rd-menu"><h2>🎵 Rhythm Dash</h2>${petHTML(P)}<p>Dash along the neon track! Every note is an obstacle: jump on the beat to clear it and play the tune.</p>${on?"":`<div class="nudge">🔇 Sounds are off, so you will only see the beat. <button type="button" class="ghost" id="rd-snd">Turn sounds on</button></div>`}<h4 style="margin:12px 0 6px">My songs from the Music Studio</h4>${songs.length?`<div class="rd-tunes">${songs.map(songBtn).join("")}</div><p class="muted" style="margin:6px 0 0;font-size:.85rem">Every part of your song is in the level: melody and bass notes are the obstacles, and the harmony and drums play along. A longer song is a longer level.</p>`:`<p class="muted">Make a song in the Music Studio and it will show up here as a level.</p>`}<button type="button" class="ghost" id="rd-mk" style="margin-top:8px">🎹 ${songs.length?"Make another song":"Open the Music Studio"}</button><h4 style="margin:14px 0 6px">Tunes</h4><div class="rd-tunes">${TUNES.map(t=>`<button type="button" class="big rd-tune" data-t="${t.id}"><span aria-hidden="true">${t.e}</span> ${esc(t.title)}${best(t.id)}</button>`).join("")}</div><div class="switch" style="margin-top:12px"><span>Buddy helps with the jumping</span><button type="button" id="rd-assist" class="${assist?"on":""}" aria-pressed="${assist}">${assist?"On":"Off"}</button></div><div class="switch" style="margin-top:8px"><span>Show where to jump</span><button type="button" id="rd-cues" class="${cues?"on":""}" aria-pressed="${cues}">${cues?"On":"Off"}</button></div><button type="button" class="ghost" id="rd-cal" style="margin-top:8px">🎧 Check my sound delay</button><button type="button" class="ghost" id="rd-back" style="margin-top:8px">Back to Play</button></div>`;
+  root.innerHTML=`<div class="card center rd-menu"><h2>🎵 Rhythm Dash</h2>${petHTML(P)}<p>Dash along the neon track! Every note is an obstacle: jump on the beat to clear it and play the tune.</p>${on?"":`<div class="nudge">🔇 Sounds are off, so you will only see the beat. <button type="button" class="ghost" id="rd-snd">Turn sounds on</button></div>`}<h4 style="margin:12px 0 6px">My songs from the Music Studio</h4>${songs.length?`<div class="rd-tunes">${songs.map(songBtn).join("")}</div><p class="muted" style="margin:6px 0 0;font-size:.85rem">Every part of your song is in the level: melody and bass notes are the obstacles, and the harmony and drums play along. A longer song is a longer level.</p>`:`<p class="muted">Make a song in the Music Studio and it will show up here as a level.</p>`}<button type="button" class="ghost" id="rd-mk" style="margin-top:8px">🎹 ${songs.length?"Make another song":"Open the Music Studio"}</button><h4 style="margin:14px 0 6px">Tunes</h4><div class="rd-tunes">${TUNES.map(t=>`<button type="button" class="big rd-tune" data-t="${t.id}"><span aria-hidden="true">${t.e}</span> ${esc(t.title)}${best(t.id)}</button>`).join("")}</div><div style="margin-top:12px"><b>How long is the level?</b><div class="rd-len" role="group" aria-label="Level length">${[[1,"Once through"],[2,"Medium (about 45 s)"],[3,"Long (about 90 s)"]].map(([v,l])=>`<button type="button" class="chip rd-lenb ${lenV===v?"on":""}" data-len="${v}" aria-pressed="${lenV===v}">${l}</button>`).join("")}</div></div><div class="switch" style="margin-top:12px"><span>Buddy helps with the jumping</span><button type="button" id="rd-assist" class="${assist?"on":""}" aria-pressed="${assist}">${assist?"On":"Off"}</button></div><div class="switch" style="margin-top:8px"><span>Show where to jump</span><button type="button" id="rd-cues" class="${cues?"on":""}" aria-pressed="${cues}">${cues?"On":"Off"}</button></div><button type="button" class="ghost" id="rd-cal" style="margin-top:8px">🎧 Check my sound delay</button><button type="button" class="ghost" id="rd-back" style="margin-top:8px">Back to Play</button></div>`;
   mood("happy");say(a,P,"Pick a tune and let's dash!");
   let as=assist;
   $("#rd-assist").onclick=e=>{as=!as;try{a.D().rhythm.assist=as;a.save()}catch(x){}e.currentTarget.textContent=as?"On":"Off";e.currentTarget.classList.toggle("on",as);e.currentTarget.setAttribute("aria-pressed",String(as))};
   $("#rd-cues").onclick=e=>{const v=!(r.cues==null?true:r.cues);try{a.D().rhythm.cues=v;r.cues=v;a.save()}catch(x){}e.currentTarget.textContent=v?"On":"Off";e.currentTarget.classList.toggle("on",v);e.currentTarget.setAttribute("aria-pressed",String(v))};
   $$(".rd-tune").forEach(b=>b.onclick=()=>{
     let tune;
-    if(b.dataset.t)tune=builtToTune(TUNES.find(t=>t.id===b.dataset.t),band,L);
-    else{const s=songs.find(x=>x.id===b.dataset.s);if(!s)return;tune=songToTune(s,band);if(!tune.events.length){say(a,P,"That song has no melody or bass notes yet. Add some in the Music Studio!");return}}
+    if(b.dataset.t)tune=builtToTune(TUNES.find(t=>t.id===b.dataset.t),band,L,tgt);
+    else{const s=songs.find(x=>x.id===b.dataset.s);if(!s)return;tune=songToTune(s,band,tgt);if(!tune.events.length){say(a,P,"That song has no melody or bass notes yet. Add some in the Music Studio!");return}}
     dash(root,a,tune,{assist:as});
   });
   const sb=$("#rd-snd");if(sb)sb.onclick=()=>{try{au.setOn(true);au.test()}catch(e){}menu(root,a)};
+  $$(".rd-lenb").forEach(b=>b.onclick=()=>{try{a.D().rhythm.len=+b.dataset.len;a.save()}catch(x){}menu(root,a)});
   $("#rd-cal").onclick=()=>calibrate(root,a);
   $("#rd-mk").onclick=()=>{stopAll();try{if(window.GTStudio&&window.GTStudio.open)window.GTStudio.open(null,"play");else a.go("play")}catch(e){a.go("play")}};
   $("#rd-back").onclick=()=>{stopAll();a.go("play")};
@@ -402,7 +411,7 @@ function calibrate(root,a){
 function css(){
   if($("#rd-css"))return;
   const s=document.createElement("style");s.id="rd-css";
-  s.textContent=".rd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.rd-cv{display:block;margin:0 auto;border-radius:16px;touch-action:none;background:#1e1b4b;max-width:100%;box-shadow:0 6px 22px rgba(60,40,160,.35)}.rd-hud{display:flex;justify-content:space-between;font-weight:800;margin:6px 4px}.rd-jump{width:100%;margin-top:6px;padding:16px;font-size:1.4rem;touch-action:manipulation}.rd-hint{margin:6px 0 0}.rd-tunes{display:flex;flex-direction:column;gap:8px}.rd-tune{text-align:left}.rd-tune small{font-weight:600;opacity:.8}.rd-tune:focus-visible,.rd-jump:focus-visible{outline:3px solid #fde68a}";
+  s.textContent=".rd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.rd-cv{display:block;margin:0 auto;border-radius:16px;touch-action:none;background:#1e1b4b;max-width:100%;box-shadow:0 6px 22px rgba(60,40,160,.35)}.rd-hud{display:flex;justify-content:space-between;font-weight:800;margin:6px 4px}.rd-jump{width:100%;margin-top:6px;padding:16px;font-size:1.4rem;touch-action:manipulation}.rd-hint{margin:6px 0 0}.rd-len{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rd-lenb{min-height:44px}.rd-tunes{display:flex;flex-direction:column;gap:8px}.rd-tune{text-align:left}.rd-tune small{font-weight:600;opacity:.8}.rd-tune:focus-visible,.rd-jump:focus-visible{outline:3px solid #fde68a}";
   document.head.appendChild(s);
 }
 const GAME={id:"rhythmdash",emoji:"🎵",title:"Rhythm Dash",skill:"Rhythm and timing",run:menu};
