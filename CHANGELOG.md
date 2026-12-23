@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Rhythm Dash: Geometry Dash style runner (flipping cube pet, an obstacle for every note by pitch, take-off cues, synced landings, equaliser and wave visualiser, parallax levels, star ratings)
+
 ### Fixed
 - Letter Blast: the game stage no longer scales it (word was placed in the top-left corner); NOSCALE list added
 
