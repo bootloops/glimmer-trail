@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Fixed
+- Letter Blast: the game stage no longer scales it (word was placed in the top-left corner); NOSCALE list added
+
+### Fixed
 - Music Studio loaded tiny: the game stage no longer shrinks long pages; they keep full size and scroll
 
 ### Fixed
