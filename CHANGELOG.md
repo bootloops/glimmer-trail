@@ -2,6 +2,9 @@
 
 ## Unreleased
 ### Fixed
+- Music Studio: a new name now saves a new song instead of replacing the last one; Save as new; My songs moved to the top; dark Interstellar+ look with readable text
+
+### Fixed
 - Desktop: games grew wider than the content column; the game stage now sizes to the column and enlarges at most 2x
 
 ### Changed

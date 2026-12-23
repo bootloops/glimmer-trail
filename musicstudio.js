@@ -308,6 +308,35 @@ function css(){
 .ms-nudge{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.ms-pet.hop{animation:none}.ms-car{transition:none}}
 body.reduce .ms-pet.hop{animation:none}
+/* Interstellar+: a dark studio that matches the rest of the theme, with readable text */
+body.tier-i .ms{color:#eceeff}
+body.tier-i .ms .muted,body.tier-i .ms small{color:#b9c0f0;opacity:1}
+body.tier-i .ms .card{background:rgba(16,20,58,.94);border:1px solid rgba(139,123,255,.4);color:#eceeff}
+body.tier-i .ms-pet{background:rgba(255,255,255,.12)}
+body.tier-i .ms .ms-nm input{background:#0b0f33;color:#eceeff;border-color:#8b7bff}
+body.tier-i .ms .ms-nm input::placeholder{color:#8f98d8}
+body.tier-i .ms-bar{background:rgba(16,20,58,.94);border-color:rgba(139,123,255,.4)}
+body.tier-i .ms-bar.open{border-color:#8b7bff;box-shadow:0 0 0 1px rgba(139,123,255,.35),0 6px 22px rgba(60,40,200,.25)}
+body.tier-i .ms-body{border-top-color:rgba(139,123,255,.3)}
+body.tier-i .ms-tt small,body.tier-i .ms-sub,body.tier-i .ms-hdr{opacity:1;color:#b9c0f0}
+body.tier-i .ms-mute{border-color:rgba(139,123,255,.5);color:#eceeff}
+body.tier-i .ms-mute.on{background:rgba(248,113,113,.25);border-color:#f87171}
+body.tier-i .ms-mini i{background:#8b7bff}
+body.tier-i .ms-roll{background:rgba(6,8,30,.9);border-color:rgba(139,123,255,.4)}
+body.tier-i .ms-lbl{background:#0b0f33;color:#d8dcff}
+body.tier-i .ms-c{background:rgba(255,255,255,.07);border-color:rgba(165,155,255,.4)}
+body.tier-i .ms-c.hb{border-color:rgba(165,155,255,.7)}
+body.tier-i .ms-c.on{background:var(--rc,#818cf8);border-color:#fff;box-shadow:0 0 8px var(--rc,#818cf8)}
+body.tier-i .ms-c.now{outline-color:#37e0ff}
+body.tier-i .ms-c.now:not(.on){background:rgba(55,224,255,.22)}
+body.tier-i .ms .chip{background:rgba(255,255,255,.08);color:#eceeff;border:2px solid rgba(139,123,255,.45)}
+body.tier-i .ms .chip.on{background:#4b3fd8;border-color:#a79bff;color:#fff}
+body.tier-i .ms .ghost{background:rgba(255,255,255,.08);color:#eceeff;border:2px solid rgba(139,123,255,.5)}
+body.tier-i .ms .ghost.on{background:#4b3fd8;border-color:#a79bff}
+body.tier-i .ms .ghost:disabled{opacity:.4}
+body.tier-i .ms-song{border-bottom-color:rgba(139,123,255,.3)}
+body.tier-i .ms .nudge{background:rgba(255,255,255,.08);color:#eceeff;border:1px solid rgba(139,123,255,.4)}
+body.tier-i .ms-sl{accent-color:#8b7bff}
 `;
   document.head.appendChild(s);
 }
@@ -393,9 +422,9 @@ function run(root,a){
     <div class="card ms-top">${S.offer?`<div class="nudge ms-offer" role="dialog" aria-label="Glim offers a tour"><b>👋 Want a quick tour of the Music Studio?</b><div class="ms-row" style="margin:6px 0 0"><button type="button" class="big" id="ms-tour-yes" style="margin:0;flex:1 1 140px">Show me! ✨</button><button type="button" class="ghost" id="ms-tour-no">Not now</button></div></div>`:""}${off?`<div class="nudge ms-nudge">🔇 Sounds are off. <button type="button" class="ghost" id="ms-snd">Turn sounds on</button></div>`:""}
     <div class="ms-pr"><button type="button" class="ms-pet" id="ms-pet" aria-label="Tap ${esc(p.name)}">${p.avatar}</button><div><b>Make a song for ${esc(p.name)}</b><br><small class="muted ms-msg" id="ms-msg" role="status" aria-live="polite">${esc(S.msg||"Open a bar and tap squares to make music.")}</small></div></div>
     <div class="ms-tr"><button type="button" class="big teal" id="ms-play">${S.player?"⏹ Stop":"▶ Play"}</button><button type="button" class="ghost ${S.loop?"on":""}" id="ms-loop" aria-pressed="${S.loop}" aria-label="Repeat">🔁 Repeat</button><button type="button" class="ghost" id="ms-undo" aria-label="Undo" ${S.undo.length?"":"disabled"}>↶</button><button type="button" class="ghost" id="ms-redo" aria-label="Redo" ${S.redo.length?"":"disabled"}>↷</button></div>
-    <div class="ms-tr"><span class="ms-barsel">Bars <button type="button" class="ghost" id="ms-less" aria-label="One bar shorter" ${s.bars<=1?"disabled":""}>−</button><b id="ms-bn">${s.bars}</b><button type="button" class="ghost" id="ms-more" aria-label="Add an empty bar" ${s.bars>=maxB?"disabled":""}>＋</button><button type="button" class="ghost" id="ms-copy" aria-label="Add a copy of the last bar" ${s.bars>=maxB?"disabled":""}>＋ Copy</button></span><button type="button" class="ghost" id="ms-new">🆕 New</button><button type="button" class="ghost" id="ms-tour" aria-label="Show me how to use the Music Studio">❓ Show me how</button></div>
-    <div class="ms-nm"><input id="ms-name" type="text" maxlength="16" placeholder="Name your song" value="${esc(s.name)}" autocomplete="off"><button type="button" class="big" id="ms-save" style="margin:0;flex:0 0 auto;min-width:110px">💾 Save</button></div></div>
-    ${tracks().map(barHTML).join("")}${settingsHTML()}${songsHTML()}
+    <div class="ms-tr"><span class="ms-barsel">Bars <button type="button" class="ghost" id="ms-less" aria-label="One bar shorter" ${s.bars<=1?"disabled":""}>−</button><b id="ms-bn">${s.bars}</b><button type="button" class="ghost" id="ms-more" aria-label="Add an empty bar" ${s.bars>=maxB?"disabled":""}>＋</button><button type="button" class="ghost" id="ms-copy" aria-label="Add a copy of the last bar" ${s.bars>=maxB?"disabled":""}>＋ Copy</button></span><button type="button" class="ghost" id="ms-new">🆕 New</button><button type="button" class="ghost" id="ms-mysongs">📂 My songs (${songs().length})</button><button type="button" class="ghost" id="ms-tour" aria-label="Show me how to use the Music Studio">❓ Show me how</button></div>
+    <div class="ms-nm"><input id="ms-name" type="text" maxlength="16" placeholder="Name your song" value="${esc(s.name)}" autocomplete="off"><button type="button" class="big" id="ms-save" style="margin:0;flex:0 0 auto;min-width:110px">💾 Save</button>${s.id?'<button type="button" class="ghost" id="ms-savenew" style="min-height:52px">➕ Save as new</button>':""}</div></div>
+    ${songsHTML()}${tracks().map(barHTML).join("")}${settingsHTML()}
     <p class="muted" style="font-size:.8rem">The notes are gentle and bell-like. The Solfeggio set uses the traditional tone frequencies; we use them for how they sound, and there is no scientific proof that any one tone heals.</p></div>`;
   }
   function draw(){const y=window.scrollY;root.innerHTML=html();bind();window.scrollTo(0,y)}
@@ -433,21 +462,29 @@ function run(root,a){
       onEnd:()=>{S.player=null;S.step=-1;$$(".ms-c.now",root).forEach(x=>x.classList.remove("now"));const pb=$("#ms-play",root);if(pb)pb.textContent="▶ Play"}});
     const pb=$("#ms-play",root);if(pb)pb.textContent="⏹ Stop";
   }
-  function saveSong(){
+  function saveSong(asNew){
     const name=(($("#ms-name",root)||{}).value||S.song.name||"").trim().slice(0,16);
     if(!tracks().some(t=>countNotes(S.song.tr[t.k]))){msg("Make a song first!");return}
     if(!name){msg("Give your song a name.");const n=$("#ms-name",root);if(n)n.focus();return}
     S.song.name=name;
-    const list=songs(),saved=toSaved(S.song),i=S.song.id?list.findIndex(x=>x.id===S.song.id):-1;
+    const list=songs();let i=S.song.id?list.findIndex(x=>x.id===S.song.id):-1;
+    /* a new name (or Save as new) makes a new song and keeps the old one; only the same name updates the song you opened */
+    if(i>=0&&(asNew===true||String(list[i].name||"").trim().toLowerCase()!==name.toLowerCase())){i=-1;S.song.id=null}
+    let nm=name;
+    if(i<0){const taken=n=>list.some(x=>String(x.name||"").trim().toLowerCase()===n.toLowerCase());let k=2;while(taken(nm)&&k<30){const suf=" "+k;nm=name.slice(0,16-suf.length)+suf;k++}}
+    S.song.name=nm;const saved=toSaved(S.song);
+    {const ni=$("#ms-name",root);if(ni)ni.value=nm}
     if(i>=0){saved.id=S.song.id;list[i]=saved}
     else{
       if(list.length>=MAXSONGS){msg("You have "+MAXSONGS+" songs. Delete one to save another.");return}
-      S.song.id="s"+Date.now();saved.id=S.song.id;list.push(saved);
+      S.song.id="s"+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);saved.id=S.song.id;list.push(saved);
     }
     try{delete U().draft}catch(e){}
     save();try{if(window.GTLog)window.GTLog.add("song_save",name,{v:2})}catch(e){}
     try{a.toast("Saved \""+name+"\" 🎵")}catch(e){}
-    msg("Saved! Your pet can play it from the music box.");S.lastSaved=name;
+    S.lastSaved=nm;
+    msg((i>=0?"Updated \"":"Saved a new song: \"")+nm+"\". Tap New to start another; your songs stack up in My songs.");
+    draw();
   }
   function openSong(o){stopP();S.song=toStudio(o);S.undo=[];S.redo=[];S.open={mel:true};try{delete U().draft}catch(e){}draw();msg("Opened \""+(S.song.name||"a tune")+"\".")}
   /* ---- wiring ---- */
@@ -470,7 +507,9 @@ function run(root,a){
       stopP();S.sure="";S.song=newSong(S.song.scale,seed?1:2);S.undo=[];S.redo=[];S.open={mel:true};try{delete U().draft;save()}catch(e){}draw();msg("A fresh page. Open a bar and tap squares!");
     };
     q("#ms-name").oninput=e=>{S.song.name=e.target.value.slice(0,16);draft()};
-    q("#ms-save").onclick=saveSong;
+    q("#ms-save").onclick=()=>saveSong(false);
+    const sn2=q("#ms-savenew");if(sn2)sn2.onclick=()=>saveSong(true);
+    const ms2=q("#ms-mysongs");if(ms2)ms2.onclick=()=>{S.open.songs=true;draw();const el2=$('[data-bar="songs"]',root);if(el2)el2.scrollIntoView({block:"start",behavior:"smooth"})};
     const bpm=q("#ms-bpm");if(bpm)bpm.oninput=e=>{S.song.bpm=+e.target.value;const v=q("#ms-bpmv");if(v)v.textContent=S.song.bpm;draft()};
     if(bpm)bpm.onchange=()=>{snap()};
   }
