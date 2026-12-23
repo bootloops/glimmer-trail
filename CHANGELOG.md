@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Rhythm Dash: Music Studio songs come first and play with every part (melody and bass obstacles, harmony and drums as the backing band); a longer song is a longer level
+
 ### Fixed
 - Music Studio: a new name now saves a new song instead of replacing the last one; Save as new; My songs moved to the top; dark Interstellar+ look with readable text
 
