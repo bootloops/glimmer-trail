@@ -8,6 +8,7 @@
 "use strict";
 const $=(s,r=document)=>r.querySelector(s);
 const can=(()=>{try{return !!(window.CSS&&CSS.supports&&CSS.supports("zoom","1.5"))}catch(e){return false}})();
+const NOSCALE=["letter blast"];
 let last="",raf=0,ro=null,roBox=null;
 function css(){
   if($("#gs-css"))return;
@@ -30,6 +31,9 @@ function layout(){
   raf=0;
   const box=$("#gbox"),view=$("#view");
   if(!box||!view){exit();return}
+  /* games that work out where things go by measuring the screen (they misplace things when the stage zooms them) are left at normal size: add a lowercase part of the game's title to this list */
+  const ttl=(($(".qbar h2",view)||{}).textContent||"").toLowerCase();
+  if(NOSCALE.some(n=>ttl.indexOf(n)>=0))box.dataset.gsMode="scroll";
   /* a long, scrolling page (the Music Studio, or anything too tall to shrink to one screen) keeps normal size and scrolls, with the bars in place */
   if(box.dataset.gsMode==="scroll"||box.querySelector("#ms-root")){box.dataset.gsMode="scroll";document.body.classList.remove("gm-on");box.style.zoom="";box.style.width="";return}
   document.body.classList.add("gm-on");
