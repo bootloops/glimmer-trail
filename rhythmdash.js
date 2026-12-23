@@ -5,7 +5,9 @@
    Where the jump should start is shown on the track (the glowing take-off chevron). Land on the beat for a synced landing.
    Background: a music visualiser made from the notes you actually play (an equaliser skyline and wave ribbons), and parallax layers that scroll with you.
    Calm and private: no deaths and no timers. A missed obstacle is a bump that breaks the streak and silences that note. Everything is drawn on the device (no image files, no network).
-   Respects Reduce motion (no shake, flashes, trails or particles) and the Soft sounds setting. Songs made in the Music tab still become levels. */
+   Respects Reduce motion (no shake, flashes, trails or particles) and the Soft sounds setting.
+   Songs from the Music Studio become levels with every part in them: the melody and bass notes you must jump (each shown with its instrument), the harmony chords and the drum hits
+   that play on their own and appear on the track as floating chord glows and drum pads. The level is as long as the song (a song under four bars is repeated up to four bars). */
 (function(){
 "use strict";
 const kit=window.GTNight&&window.GTNight.kit;
@@ -32,7 +34,9 @@ const THEMES={
 };
 const LANES=[{n:"lo",need:.34,seed:.28,col:"#38bdf8"},{n:"mid",need:.5,seed:.36,col:"#f472b6"},{n:"hi",need:.66,seed:.44,col:"#fbbf24"}];
 const laneOf=i=>i<=1?0:i<=3?1:2;
-function songToTune(s,band){
+const INSTE={bell:"🔔",harp:"🎼",pad:"🌙",marimba:"🪵",musicbox:"🎁",flute:"🌬️",keys:"🎹",bass:"🐻"};
+const DCOL=["#fb7185","#fbbf24","#a5b4fc","#5eead4"],DEMO=["💥","👏","✨","🥁"],DEQ=[0,2,5,4];
+function legacyToTune(s,band){
   const fr=s.mode==="gen"?SONGGEN:SONGSOL,base={slow:70,med:100,fast:140}[s.tempo]||100;
   const minStep=band==="s"?.5:.34;let bpm=base;
   if(60/bpm/2<minStep)bpm=Math.max(40,Math.floor(60/(2*minStep)));
@@ -42,6 +46,43 @@ function songToTune(s,band){
     if(rows.length)ev.push({step:4+loop*8+c,f:rows.map(r=>fr[r]),idx:5-Math.min(...rows)});
   }
   return {id:"song:"+s.id,e:"🎵",title:s.name,bpm,inst:s.inst||"bell",theme:"song",events:ev,slowed:bpm<base,song:true};
+}
+/* a song from the Music Studio: every part becomes part of the level. Melody and bass notes are the obstacles (thinned so they can always be jumped);
+   harmony, drums and any note that had to be thinned play on their own as the backing band. The level is as long as the song. */
+function songToTune(s,band){
+  const GS=window.GTStudio,T=GS&&GS._t;
+  let song=null;try{song=GS&&GS.toStudio?GS.toStudio(s):null}catch(e){song=null}
+  if(!song||!T||!T.rowFreq||!T.scheduleStep||!T.chainFor||!T.VOICE)return legacyToTune(s,band);
+  const seed=band==="s";
+  song=JSON.parse(JSON.stringify(song));song.swing=0;
+  const bpm0=song.bpm;let bpm=bpm0;if(seed&&bpm>90)bpm=90;song.bpm=bpm;
+  const stepD=60/bpm/2,n=song.bars*8,reps=song.bars>=4?1:Math.ceil(4/song.bars),OFF=4;
+  const gapMin=seed?.8:Math.max(stepD*2,.45);
+  const raw=[];
+  for(let rp=0;rp<reps;rp++)for(let c=0;c<n;c++){
+    const step=OFF+rp*n+c;
+    ["mel","bas","har","drm"].forEach(k=>{
+      const tr=song.tr[k];if(!tr||tr.mute)return;
+      const rows=[];tr.g.forEach((row,r)=>{if(row[c])rows.push(r)});
+      if(!rows.length)return;
+      if(k==="drm")rows.forEach(r=>raw.push({step,c,k,row:r,inst:"drum",idx:DEQ[r]||0,f:[]}));
+      else{
+        const nr=tr.g.length,top=Math.min(...rows);
+        raw.push({step,c,k,rows,inst:tr.inst,idx:k==="bas"?0:Math.round((nr-1-top)*5/Math.max(1,nr-1)),f:rows.map(r=>T.rowFreq(song,k,r))});
+      }
+    });
+  }
+  const prio=e=>e.k==="mel"?0:1;
+  const cands=raw.filter(e=>e.k==="mel"||e.k==="bas").sort((x,y)=>x.step-y.step||prio(x)-prio(y));
+  const req=new Set();let lastT=-9;
+  cands.forEach(e=>{const t=e.step*stepD;if(t-lastT>=gapMin-1e-6){req.add(e);lastT=t}});
+  const events=req.size?raw.map(e=>Object.assign({},e,{req:req.has(e)})).sort((a,b)=>a.step-b.step):[];
+  const backSong=JSON.parse(JSON.stringify(song));backSong.tr.mel.mute=true;backSong.tr.bas.mute=true;
+  const seen={},backSteps=[];
+  events.forEach(e=>{if((e.k==="har"||e.k==="drm")&&!seen[e.step]){seen[e.step]=1;backSteps.push({step:e.step,i:e.c})}});
+  const themes=["meadow","rain","candy","space","song"];
+  return {id:"song:"+s.id,e:"🎵",title:s.name,bpm,inst:song.tr.mel.inst,theme:themes[hash(String(s.id||s.name))%themes.length],events,studio:song,backSong,backSteps,hasDrums:raw.some(e=>e.k==="drm"),
+    slowed:bpm<bpm0,song:true,lastStep:OFF+reps*n};
 }
 function builtToTune(t,band,L){
   let bpm=Math.round(t.bpm*FACTOR[L-1]*(band==="s"?.88:1));
@@ -61,8 +102,9 @@ function dash(root,a,tune,opts){
   /* a jump lasts a whole number of eighth-note steps, so a jump centred on a note starts and lands on the grid */
   const dur=stepD*Math.max(1,Math.min(4,Math.round((seed?.8:.62)/stepD)));
   const th=THEMES[tune.theme]||THEMES.song;
-  const evs=tune.events.map(e=>{const ln=laneOf(e.idx),L=LANES[ln];return {bt:e.step*stepD,f:e.f,idx:e.idx,lane:ln,need:seed?L.seed:L.need,done:false,hit:false,perfect:false,fx:0,missFx:0}});
-  const total=evs.length,lastT=evs[evs.length-1].bt+beat*2;
+  const evs=tune.events.filter(e=>e.req!==false).map(e=>{const ln=e.k==="bas"?0:laneOf(e.idx),L=LANES[ln];return {bt:e.step*stepD,f:e.f,idx:e.idx,lane:ln,k:e.k||"mel",inst:e.inst||tune.inst,need:seed?L.seed:L.need,done:false,hit:false,perfect:false,fx:0,missFx:0}});
+  const back=tune.events.filter(e=>e.req===false).map(e=>({bt:e.step*stepD,k:e.k,inst:e.inst,row:e.row,idx:e.idx,f:e.f,done:false}));
+  const total=evs.length,lastT=Math.max(evs.length?evs[evs.length-1].bt:0,back.length?back[back.length-1].bt:0)+beat*2;
   const offset=(()=>{try{const r=a.D().rhythm;return r&&typeof r.offset==="number"?r.offset:0}catch(e){return 0}})();
   const cues=(()=>{try{const r=a.D().rhythm;return r&&r.cues!=null?!!r.cues:true}catch(e){return true}})();
   const perfY=seed?.8:.88;
@@ -88,10 +130,17 @@ function dash(root,a,tune,opts){
       if(e.hit&&e.bt-now<=.15)lock(e);
     });
   };
+  /* songs from the Music Studio are played with the studio's own instruments (bell, harp, keys, bass, drums and the rest) */
+  const SGt=(tune.studio&&window.GTStudio&&window.GTStudio._t&&window.GTStudio._t.chainFor)?window.GTStudio._t:null;
+  let chain=null;
+  if(SGt&&audioOn){try{chain=SGt.chainFor(ctxA,tune.studio);let vm=1;try{vm=[0,.55,1,1.5][a.S().settings.vol||2]||1}catch(e){}chain.master.gain.value=.55*vm}catch(x){chain=null}}
+  const voiceNote=(k,inst,f,t)=>{const tr=tune.studio.tr[k]||{},V=SGt.VOICE[inst]||SGt.VOICE.bell,Lh=stepD*(tr.hold||1.8),vol=.07*Math.max(.2,Math.min(1,tr.vol||.8));try{V(ctxA,chain.out[k],f,Math.max(t,ctxA.currentTime+.005),Lh,Math.min(.1,vol))}catch(x){}};
+  const autoNotes=back.filter(b=>b.k==="mel"||b.k==="bas");let ani=0,bsi=0;
   function lock(e){
     if(e.sched)return;e.sched=true;
     if(!audioOn)return;
     const t=start+e.bt;
+    if(chain){e.f.forEach(f=>voiceNote(e.k,e.inst,f,t));return}
     e.f.forEach(f=>{try{au.play(tune.inst,f,Math.max(t,ctxA.currentTime+.005),.5,.075)}catch(x){}});
   }
   const halfWin=h=>dur*Math.sqrt(Math.max(0,1-h))/2;
@@ -112,10 +161,17 @@ function dash(root,a,tune,opts){
   const sched=()=>{
     if(!audioOn||over||paused)return;
     const lim=ctxA.currentTime+.25;
+    if(chain){
+      const bs=tune.backSteps||[];
+      while(bsi<bs.length){const tt=start+bs[bsi].step*stepD;if(tt>lim)break;if(tt>=ctxA.currentTime-.02){try{SGt.scheduleStep(chain,tune.backSong,bs[bsi].i,tt)}catch(x){}}bsi++}
+      while(ani<autoNotes.length){const b=autoNotes[ani],tt=start+b.bt;if(tt>lim)break;if(tt>=ctxA.currentTime-.02)b.f.forEach(f=>voiceNote(b.k,b.inst,f,tt));ani++}
+    }
+    if(chain&&tune.hasDrums)return;
     for(;;){const tb=start+(beatIdx-3)*beat;if(tb>lim)break;if(tb>=ctxA.currentTime-.02){try{au.play("bubble",528,tb,.04,.012);if(((beatIdx-3)%4+4)%4===0)au.play("pad",264,tb,beat*3.4,.02)}catch(x){}}beatIdx++}
   };
   const iv=setInterval(()=>{if(!root.isConnected){stop();return}sched()},60);
-  function stop(){over=true;cancelAnimationFrame(raf);clearInterval(iv);document.removeEventListener("keydown",onKey);document.removeEventListener("visibilitychange",onVis)}
+  function stop(){over=true;cancelAnimationFrame(raf);clearInterval(iv);
+    if(chain){const m=chain;chain=null;try{m.master.gain.setTargetAtTime(.0001,ctxA.currentTime+.4,.15)}catch(x){}setTimeout(()=>{try{m.master.disconnect()}catch(x){}},2500)}document.removeEventListener("keydown",onKey);document.removeEventListener("visibilitychange",onVis)}
   const onKey=e=>{if(!$("#rd-cv")){stop();return}if(e.key===" "||e.key==="ArrowUp"||e.key==="w"){e.preventDefault();press()}};
   const onVis=()=>{if(document.hidden&&!paused&&!over)setPause(true)};
   document.addEventListener("keydown",onKey);document.addEventListener("visibilitychange",onVis);
@@ -172,14 +228,16 @@ function dash(root,a,tune,opts){
   const wave=(x,t)=>{let y=0;for(const r of ripples){const age=t-r.t0;if(age<0||age>1.8)continue;y+=r.amp*Math.exp(-age*2.4)*Math.sin(x*r.k-age*9)}return y};
   const spike=(x,w,h,col)=>{cx.beginPath();cx.moveTo(x-w/2,gy);cx.lineTo(x,gy-h);cx.lineTo(x+w/2,gy);cx.closePath();cx.fillStyle=col+"33";cx.fill();cx.lineWidth=2.4;cx.strokeStyle=col;cx.stroke()};
   function obstacle(x,e){
-    const L=LANES[e.lane],h=Math.max(16,e.need*HMAX-7),col=e.done&&!e.hit?"#f87171":L.col;
+    const L=LANES[e.lane],h=Math.max(16,e.need*HMAX-7),col=e.done&&!e.hit?"#f87171":(e.k==="bas"?"#d946ef":L.col);
     cx.save();cx.shadowColor=col;cx.shadowBlur=rm?0:12;
-    if(e.lane===0){spike(x,CUBE*.7,h,col)}
+    if(e.k==="bas"){const bw=CUBE*1.5;cx.fillStyle=col+"33";cx.fillRect(x-bw/2,gy-h,bw,h);cx.lineWidth=2.4;cx.strokeStyle=col;cx.strokeRect(x-bw/2,gy-h,bw,h);cx.shadowBlur=0;cx.beginPath();cx.arc(x,gy-h*.5,Math.min(h,bw)*.3,0,TAU);cx.stroke();cx.beginPath();cx.arc(x,gy-h*.5,Math.min(h,bw)*.1,0,TAU);cx.fillStyle=col;cx.fill()}
+    else if(e.lane===0){spike(x,CUBE*.7,h,col)}
     else if(e.lane===1){const bw=CUBE*.9,bh=h*.62;cx.fillStyle=col+"33";cx.fillRect(x-bw/2,gy-bh,bw,bh);cx.lineWidth=2.4;cx.strokeStyle=col;cx.strokeRect(x-bw/2,gy-bh,bw,bh);
       cx.save();cx.translate(0,-bh);spike(x,bw*.8,h-bh,col);cx.restore()}
     else{const bw=CUBE*.78;cx.fillStyle=col+"2a";cx.fillRect(x-bw/2,gy-h,bw,h);cx.lineWidth=2.4;cx.strokeStyle=col;cx.strokeRect(x-bw/2,gy-h,bw,h);
       cx.lineWidth=1.4;for(let k=1;k<4;k++){const yy=gy-h*k/4;cx.beginPath();cx.moveTo(x-bw/2,yy);cx.lineTo(x,yy-5);cx.lineTo(x+bw/2,yy);cx.stroke()}
       cx.fillStyle=col;cx.beginPath();cx.moveTo(x-bw/2,gy-h);cx.lineTo(x,gy-h-12);cx.lineTo(x+bw/2,gy-h);cx.closePath();cx.fill()}
+    cx.shadowBlur=0;cx.font=Math.round(H*.05)+"px serif";cx.textAlign="center";cx.textBaseline="bottom";cx.fillStyle="#000";cx.fillText(INSTE[e.inst]||"",x,gy-h-(e.lane===2&&e.k!=="bas"?14:4));
     cx.restore();
   }
   const chevron=(x,col,al)=>{cx.save();cx.globalAlpha=al;cx.strokeStyle=col;cx.lineWidth=3;cx.lineCap="round";cx.lineJoin="round";for(let k=0;k<2;k++){const yy=gy-8-k*8;cx.beginPath();cx.moveTo(x-9,yy+5);cx.lineTo(x,yy-3);cx.lineTo(x+9,yy+5);cx.stroke()}cx.restore()};
@@ -198,6 +256,13 @@ function dash(root,a,tune,opts){
         if(!rm){flash=e.perfect?.35:.15;for(let i=0;i<(e.perfect?10:5);i++)parts.push({x:PETX+rand(-6,6),y:gy-yAt(t)-CUBE/2,vx:rand(-60,120),vy:rand(-150,-30),l:.7,m:.7,c:LANES[e.lane].col,s:rand(2,4)})}}
       else{misses++;combo=0;e.missFx=t;bump=t;if(!rm){shake=.5;for(let i=0;i<8;i++)parts.push({x:PETX,y:gy-8,vx:rand(-130,40),vy:rand(-160,-20),l:.6,m:.6,c:"#f87171",s:rand(2,4)})}}
       $("#rd-n").textContent="🎵 "+hits+" / "+total;$("#rd-c").textContent="✨ "+combo;
+    });
+    back.forEach(b=>{
+      if(b.done||t<b.bt)return;
+      b.done=true;
+      addE(b.k==="drm"?(DEQ[b.row]||0):b.k==="har"?2:(b.idx||0),b.k==="drm"?.55:.4);
+      if(b.k==="har")ripples.push({t0:t,amp:H*.03,k:.02});
+      if(b.k==="drm"&&!rm){if(rings.length<6)rings.push({t0:t});if(b.row===0)shake=Math.max(shake,.18)}
     });
     const bn=Math.floor(t/beat);
     if(bn!==lastBeatNo){lastBeatNo=bn;if(t>=-beat*3){for(let b=0;b<5;b++)eq[b]=Math.min(1.1,eq[b]+.5-b*.07);if(!rm)rings.push({t0:t})}}
@@ -231,6 +296,14 @@ function dash(root,a,tune,opts){
     cx.strokeStyle=hsl(hue,80,60,.35);cx.lineWidth=1;
     const bx0=(((-sc)%pxBeat)+pxBeat)%pxBeat;for(let x=bx0;x<W;x+=pxBeat){cx.beginPath();cx.moveTo(x,gy);cx.lineTo(x-GROUND*.5,H);cx.stroke()}
     cx.beginPath();cx.moveTo(0,gy+GROUND*.5);cx.lineTo(W,gy+GROUND*.5);cx.stroke();
+    back.forEach(b=>{
+      const x=PETX+(b.bt-t)*speed;if(x<-30||x>W+30)return;
+      const gl=b.done?.3:1;cx.save();cx.globalAlpha=gl;cx.textAlign="center";cx.textBaseline="middle";
+      if(b.k==="drm"){const col=DCOL[b.row]||"#a5b4fc";cx.fillStyle=col;cx.shadowColor=col;cx.shadowBlur=rm?0:8;cx.fillRect(x-CUBE*.42,gy-4,CUBE*.84,4);cx.shadowBlur=0;cx.font=Math.round(H*.05)+"px serif";cx.fillText(DEMO[b.row]||"🥁",x,gy-H*.045)}
+      else if(b.k==="har"){const y=gy-HMAX*1.2-CUBE*.2,rg=cx.createRadialGradient(x,y,2,x,y,CUBE*.75);rg.addColorStop(0,"rgba(255,255,255,.95)");rg.addColorStop(1,hsl(hue+40,90,70,0));cx.fillStyle=rg;cx.beginPath();cx.arc(x,y,CUBE*.75,0,TAU);cx.fill();cx.font=Math.round(H*.05)+"px serif";cx.fillText(INSTE[b.inst]||"🌙",x,y+1)}
+      else{const y=gy-CUBE*.8,col=b.k==="bas"?"#d946ef":LANES[laneOf(b.idx||0)].col,r=CUBE*.26;cx.globalAlpha=gl*.6;cx.strokeStyle=col;cx.lineWidth=2;cx.beginPath();cx.moveTo(x,y-r);cx.lineTo(x+r,y);cx.lineTo(x,y+r);cx.lineTo(x-r,y);cx.closePath();cx.stroke();cx.font=Math.round(H*.04)+"px serif";cx.fillText(INSTE[b.inst]||"🎵",x,y+1)}
+      cx.restore();
+    });
     evs.forEach(e=>{
       const x=PETX+(e.bt-t)*speed;
       if(cues&&!e.done&&!assist){const cxp=PETX+(e.bt-dur/2-t)*speed;if(cxp>PETX-4&&cxp<W+10){const nr=Math.max(0,1-Math.abs(e.bt-dur/2-t)/.5);chevron(cxp,LANES[e.lane].col,.25+.6*nr)}}
@@ -278,7 +351,15 @@ function menu(root,a){
   const assist=r.assist==null?seed:!!r.assist,cues=r.cues==null?true:!!r.cues;
   const au=window.GTAudio,on=!!(au&&au.isOn&&au.isOn());
   const best=id=>{const st=r.stars&&r.stars[id]||0;return r.best&&r.best[id]!=null?` <small>· ${"★".repeat(st)}${"☆".repeat(3-st)} best ${r.best[id]}%</small>`:""};
-  root.innerHTML=`<div class="card center rd-menu"><h2>🎵 Rhythm Dash</h2>${petHTML(P)}<p>Dash along the neon track! Every note is an obstacle: jump on the beat to clear it and play the tune.</p>${on?"":`<div class="nudge">🔇 Sounds are off, so you will only see the beat. <button type="button" class="ghost" id="rd-snd">Turn sounds on</button></div>`}<div class="rd-tunes">${TUNES.map(t=>`<button type="button" class="big rd-tune" data-t="${t.id}"><span aria-hidden="true">${t.e}</span> ${esc(t.title)}${best(t.id)}</button>`).join("")}</div>${songs.length?`<h4 style="margin:12px 0 6px">My songs</h4><div class="rd-tunes">${songs.map(s=>`<button type="button" class="big rd-tune" data-s="${esc(s.id)}"><span aria-hidden="true">🎵</span> ${esc(s.name)}${best("song:"+s.id)}</button>`).join("")}</div>`:`<p class="muted">Make a song in the Pet House Music tab, and it will show up here as a level.</p>`}<div class="switch" style="margin-top:12px"><span>Buddy helps with the jumping</span><button type="button" id="rd-assist" class="${assist?"on":""}" aria-pressed="${assist}">${assist?"On":"Off"}</button></div><div class="switch" style="margin-top:8px"><span>Show where to jump</span><button type="button" id="rd-cues" class="${cues?"on":""}" aria-pressed="${cues}">${cues?"On":"Off"}</button></div><button type="button" class="ghost" id="rd-cal" style="margin-top:8px">🎧 Check my sound delay</button><button type="button" class="ghost" id="rd-back" style="margin-top:8px">Back to Play</button></div>`;
+  const TRE={mel:"🎵",har:"🌙",bas:"🐻",drm:"🥁"};
+  const songBtn=s=>{
+    let info="";
+    try{const tn=songToTune(s,band),G=window.GTStudio,ns=G&&G.toStudio?G.toStudio(s):null;
+      const secs=Math.round(((tn.lastStep||36)+2)*60/tn.bpm/2),icons=ns?["mel","har","bas","drm"].filter(k=>ns.tr[k]&&!ns.tr[k].mute&&ns.tr[k].g.some(r=>r.some(v=>v))).map(k=>k==="mel"?(INSTE[ns.tr.mel.inst]||"🎵"):TRE[k]).join(" "):"";
+      info=` <small>· ${ns?ns.bars+(ns.bars===1?" bar":" bars"):"1 bar"} · about ${secs}s${icons?" · "+icons:""}</small>`}catch(e){}
+    return `<button type="button" class="big rd-tune" data-s="${esc(s.id)}"><span aria-hidden="true">🎵</span> ${esc(s.name)}${info}${best("song:"+s.id)}</button>`;
+  };
+  root.innerHTML=`<div class="card center rd-menu"><h2>🎵 Rhythm Dash</h2>${petHTML(P)}<p>Dash along the neon track! Every note is an obstacle: jump on the beat to clear it and play the tune.</p>${on?"":`<div class="nudge">🔇 Sounds are off, so you will only see the beat. <button type="button" class="ghost" id="rd-snd">Turn sounds on</button></div>`}<h4 style="margin:12px 0 6px">My songs from the Music Studio</h4>${songs.length?`<div class="rd-tunes">${songs.map(songBtn).join("")}</div><p class="muted" style="margin:6px 0 0;font-size:.85rem">Every part of your song is in the level: melody and bass notes are the obstacles, and the harmony and drums play along. A longer song is a longer level.</p>`:`<p class="muted">Make a song in the Music Studio and it will show up here as a level.</p>`}<button type="button" class="ghost" id="rd-mk" style="margin-top:8px">🎹 ${songs.length?"Make another song":"Open the Music Studio"}</button><h4 style="margin:14px 0 6px">Tunes</h4><div class="rd-tunes">${TUNES.map(t=>`<button type="button" class="big rd-tune" data-t="${t.id}"><span aria-hidden="true">${t.e}</span> ${esc(t.title)}${best(t.id)}</button>`).join("")}</div><div class="switch" style="margin-top:12px"><span>Buddy helps with the jumping</span><button type="button" id="rd-assist" class="${assist?"on":""}" aria-pressed="${assist}">${assist?"On":"Off"}</button></div><div class="switch" style="margin-top:8px"><span>Show where to jump</span><button type="button" id="rd-cues" class="${cues?"on":""}" aria-pressed="${cues}">${cues?"On":"Off"}</button></div><button type="button" class="ghost" id="rd-cal" style="margin-top:8px">🎧 Check my sound delay</button><button type="button" class="ghost" id="rd-back" style="margin-top:8px">Back to Play</button></div>`;
   mood("happy");say(a,P,"Pick a tune and let's dash!");
   let as=assist;
   $("#rd-assist").onclick=e=>{as=!as;try{a.D().rhythm.assist=as;a.save()}catch(x){}e.currentTarget.textContent=as?"On":"Off";e.currentTarget.classList.toggle("on",as);e.currentTarget.setAttribute("aria-pressed",String(as))};
@@ -286,11 +367,12 @@ function menu(root,a){
   $$(".rd-tune").forEach(b=>b.onclick=()=>{
     let tune;
     if(b.dataset.t)tune=builtToTune(TUNES.find(t=>t.id===b.dataset.t),band,L);
-    else{const s=songs.find(x=>x.id===b.dataset.s);if(!s)return;tune=songToTune(s,band);if(!tune.events.length){say(a,P,"That song has no notes yet. Add some in the Music tab!");return}}
+    else{const s=songs.find(x=>x.id===b.dataset.s);if(!s)return;tune=songToTune(s,band);if(!tune.events.length){say(a,P,"That song has no melody or bass notes yet. Add some in the Music Studio!");return}}
     dash(root,a,tune,{assist:as});
   });
   const sb=$("#rd-snd");if(sb)sb.onclick=()=>{try{au.setOn(true);au.test()}catch(e){}menu(root,a)};
   $("#rd-cal").onclick=()=>calibrate(root,a);
+  $("#rd-mk").onclick=()=>{stopAll();try{if(window.GTStudio&&window.GTStudio.open)window.GTStudio.open(null,"play");else a.go("play")}catch(e){a.go("play")}};
   $("#rd-back").onclick=()=>{stopAll();a.go("play")};
 }
 function calibrate(root,a){
@@ -326,6 +408,6 @@ function css(){
 const GAME={id:"rhythmdash",emoji:"🎵",title:"Rhythm Dash",skill:"Rhythm and timing",run:menu};
 window.GTGames=window.GTGames||[];
 {const i=window.GTGames.findIndex(x=>x.id===GAME.id);if(i>=0)window.GTGames[i]=GAME;else window.GTGames.push(GAME)}
-window.GTRhythm={_t:{TUNES,THEMES,LANES,laneOf,songToTune,builtToTune},open:menu};
+window.GTRhythm={_t:{TUNES,THEMES,LANES,laneOf,songToTune,legacyToTune,builtToTune},open:menu};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",css);else css();
 })();
