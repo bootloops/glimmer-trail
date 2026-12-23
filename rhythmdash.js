@@ -1,30 +1,37 @@
-/* Glimmer Trail: Rhythm Dash. A side-scrolling dash where every jump plays a note of a tune, with your pet in the lead.
-   - Rocks and stars come along on the beat of a tune. Jump (tap the screen, press the big Jump button, or press the space bar) so your pet is high in the air when each one reaches it. A good jump plays that note, always exactly on the beat, so a perfect run plays the whole tune and "flows" with no misses.
-   - A miss is just a quiet gap in the tune: the pet wobbles, the run goes on. There is no game over, no timer, and the timing window is generous (wider for Seedlings).
-   - Four built-in tunes (original, gentle), plus YOUR OWN Song Studio songs: each note in your song becomes a rock (low notes) or a star (high notes). If a song is too quick to jump along to, Buddy slows it down and says so.
-   - "Buddy helps": the pet jumps by itself in time with the tune, so even the youngest child can hear the tune flow and learn the rhythm. It is on by default for Seedlings and can be turned off.
-   - Sound sync: the beat is kept on the audio clock, so the picture and the notes stay together. A 10-second "tap when you hear the beep" check measures how late your speakers are and adjusts for it (saved on this device). If sounds are off, the game still works by watching the beat, and a button turns sounds on.
-   - Gentle visuals: soft pulses only (none with Reduce motion), no flashing. Pauses by itself if the tab is hidden.
-   - Each finished run gives +1 star and is logged. Uses the shared Buddy kit from gamenight.js and the sound engine in audio.js. Loaded after reflect.js. */
+/* Glimmer Trail: Rhythm Dash, the Geometry Dash style version.
+   You are a little cube-pet dashing along a neon track. Every note of the tune is an obstacle that reaches you exactly on its beat:
+   low notes are small spikes, middle notes are blocks with a spike on top, high notes are tall towers, so the higher the note, the more precisely you must time the jump.
+   Tap (or Space / Up) to jump. Each jump is a front flip and plays the note when you clear its obstacle, so a good run plays the whole tune.
+   Where the jump should start is shown on the track (the glowing take-off chevron). Land on the beat for a synced landing.
+   Background: a music visualiser made from the notes you actually play (an equaliser skyline and wave ribbons), and parallax layers that scroll with you.
+   Calm and private: no deaths and no timers. A missed obstacle is a bump that breaks the streak and silences that note. Everything is drawn on the device (no image files, no network).
+   Respects Reduce motion (no shake, flashes, trails or particles) and the Soft sounds setting. Songs made in the Music tab still become levels. */
 (function(){
 "use strict";
 const kit=window.GTNight&&window.GTNight.kit;
 if(!kit)return;
 const {$,$$,esc,rand,pick,reduced,later,stopAll,tone,who,petHTML,mood,say,finishGame,resultCard}=kit;
 const lv=n=>Math.max(1,Math.min(5,(n|0)||1));
-const SOLP=[396,417,528,639,741,852];            /* pitch index 0 (low) to 5 (high) */
+const SOLP=[396,417,528,639,741,852];
 const SONGSOL=[852,741,639,528,417,396],SONGGEN=[1056,880,792,660,594,528];
 const FACTOR=[.86,.93,1,1.06,1.12];
-/* ---------- the tunes: [step (eighth notes), pitch index] ---------- */
 const mk=(steps,rows)=>steps.map((s,i)=>[s,rows[i]]);
 const gaps=(start,pat,n)=>{const o=[start];for(let i=0;i<n-1;i++)o.push(o[i]+pat[i%pat.length]);return o};
 const TUNES=[
- {id:"firefly",e:"✨",title:"Firefly Lullaby",bpm:72,inst:"harp",notes:mk(gaps(4,[3,3,2],24),[2,4,3,2,3,5,4,3,2,1,2,4,3,2,1,0,1,3,2,4,3,2,1,0])},
- {id:"rain",e:"🌧️",title:"Rainy Day Hop",bpm:84,inst:"bell",notes:mk(gaps(4,[2],24),[0,2,1,3,2,4,3,5,4,2,3,1,2,0,1,3,2,4,5,3,4,2,3,0])},
- {id:"bunny",e:"🐰",title:"Bunny Parade",bpm:92,inst:"harp",notes:mk(gaps(4,[2,2,1,3],26),[1,3,3,4,2,4,4,5,3,4,2,3,3,4,5,4,3,2,1,2,2,3,4,3,2,0])},
- {id:"star",e:"🌟",title:"Starlight Run",bpm:100,inst:"bell",notes:mk(gaps(4,[2,2,2,3],28),[0,1,2,3,4,5,4,3,2,3,4,5,5,4,3,2,1,2,3,4,3,2,1,0,2,4,5,5])}
+ {id:"firefly",e:"✨",title:"Firefly Lullaby",bpm:72,inst:"harp",theme:"meadow",notes:mk(gaps(4,[3,3,2],24),[2,4,3,2,3,5,4,3,2,1,2,4,3,2,1,0,1,3,2,4,3,2,1,0])},
+ {id:"rain",e:"🌧️",title:"Rainy Day Hop",bpm:84,inst:"bell",theme:"rain",notes:mk(gaps(4,[2],24),[0,2,1,3,2,4,3,5,4,2,3,1,2,0,1,3,2,4,5,3,4,2,3,0])},
+ {id:"bunny",e:"🐰",title:"Bunny Parade",bpm:92,inst:"harp",theme:"candy",notes:mk(gaps(4,[2,2,1,3],26),[1,3,3,4,2,4,4,5,3,4,2,3,3,4,5,4,3,2,1,2,2,3,4,3,2,0])},
+ {id:"star",e:"🌟",title:"Starlight Run",bpm:100,inst:"bell",theme:"space",notes:mk(gaps(4,[2,2,2,3],28),[0,1,2,3,4,5,4,3,2,3,4,5,5,4,3,2,1,2,3,4,3,2,1,0,2,4,5,5])}
 ];
-/* ---------- turning a Song Studio song into a tune ---------- */
+const THEMES={
+ meadow:{sky:["#0b1030","#2a1a5e","#7a4fb8"],hue:268,acc:"#c4b5fd",deco:["🌲","🍄","✨","🌳"],sun:"#fde68a"},
+ rain:{sky:["#06122a","#0f3057","#2a7fb8"],hue:205,acc:"#7dd3fc",deco:["🏙️","🏢","⚡","☔"],sun:"#bae6fd"},
+ candy:{sky:["#2b0f3a","#8a2f86","#f472b6"],hue:322,acc:"#f9a8d4",deco:["🌷","🥕","🌈","🍭"],sun:"#fde68a"},
+ space:{sky:["#03030f","#15104d","#5b21b6"],hue:258,acc:"#a5b4fc",deco:["🪐","⭐","🚀","🌙"],sun:"#e0e7ff"},
+ song:{sky:["#0a0a2a","#2b1470","#7c3aed"],hue:262,acc:"#c4b5fd",deco:["🎵","🎶","✨","🎧"],sun:"#fde68a"}
+};
+const LANES=[{n:"lo",need:.34,seed:.28,col:"#38bdf8"},{n:"mid",need:.5,seed:.36,col:"#f472b6"},{n:"hi",need:.66,seed:.44,col:"#fbbf24"}];
+const laneOf=i=>i<=1?0:i<=3?1:2;
 function songToTune(s,band){
   const fr=s.mode==="gen"?SONGGEN:SONGSOL,base={slow:70,med:100,fast:140}[s.tempo]||100;
   const minStep=band==="s"?.5:.34;let bpm=base;
@@ -34,57 +41,64 @@ function songToTune(s,band){
     const rows=[];for(let r=0;r<6;r++)if(s.grid&&s.grid[r]&&s.grid[r][c])rows.push(r);
     if(rows.length)ev.push({step:4+loop*8+c,f:rows.map(r=>fr[r]),idx:5-Math.min(...rows)});
   }
-  return {id:"song:"+s.id,e:"🎵",title:s.name,bpm,inst:s.inst||"bell",events:ev,slowed:bpm<base,song:true};
+  return {id:"song:"+s.id,e:"🎵",title:s.name,bpm,inst:s.inst||"bell",theme:"song",events:ev,slowed:bpm<base,song:true};
 }
 function builtToTune(t,band,L){
   let bpm=Math.round(t.bpm*FACTOR[L-1]*(band==="s"?.88:1));
-  return {id:t.id,e:t.e,title:t.title,bpm,inst:t.inst,events:t.notes.map(([s,p])=>({step:s,f:[SOLP[p]],idx:p})),slowed:false};
+  return {id:t.id,e:t.e,title:t.title,bpm,inst:t.inst,theme:t.theme||"song",events:t.notes.map(([s,p])=>({step:s,f:[SOLP[p]],idx:p})),slowed:false};
 }
-/* ---------- the dash ---------- */
-const PETX=90,GROUND=52,HMAX=92;
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const prng=seed=>{let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s>>>=0;s^=s<<5;s>>>=0;return s/4294967296}};
+const mkLayer=(W,H,dpr,draw)=>{const c=document.createElement("canvas");c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);const g=c.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);draw(g);return c};
+const TAU=Math.PI*2;
 function dash(root,a,tune,opts){
   stopAll();
   const P=who(a),band=a.band(),seed=band==="s",rm=(()=>{try{return reduced()}catch(e){return false}})();
   const au=window.GTAudio,audioOn=!!(au&&au.isOn&&au.isOn()&&au.ctx&&au.ctx());
   const ctxA=audioOn?au.ctx():null;
   const clock=()=>ctxA?ctxA.currentTime:performance.now()/1000;
-  const beat=60/tune.bpm,stepD=beat/2,pxBeat=108,speed=pxBeat/beat;
-  const dur=seed?.8:.62,need=seed?.36:.5,perfectNeed=.74;
-  const evs=tune.events.map(e=>({bt:e.step*stepD,f:e.f,idx:e.idx,done:false,hit:false,perfect:false,fx:0,missFx:0}));
+  const beat=60/tune.bpm,stepD=beat/2,pxBeat=118,speed=pxBeat/beat;
+  /* a jump lasts a whole number of eighth-note steps, so a jump centred on a note starts and lands on the grid */
+  const dur=stepD*Math.max(1,Math.min(4,Math.round((seed?.8:.62)/stepD)));
+  const th=THEMES[tune.theme]||THEMES.song;
+  const evs=tune.events.map(e=>{const ln=laneOf(e.idx),L=LANES[ln];return {bt:e.step*stepD,f:e.f,idx:e.idx,lane:ln,need:seed?L.seed:L.need,done:false,hit:false,perfect:false,fx:0,missFx:0}});
   const total=evs.length,lastT=evs[evs.length-1].bt+beat*2;
   const offset=(()=>{try{const r=a.D().rhythm;return r&&typeof r.offset==="number"?r.offset:0}catch(e){return 0}})();
-  let assist=!!opts.assist,start=clock()+beat*3,paused=false,pausedAt=0,over=false,raf=0,hits=0,perfects=0,combo=0,best=0,misses=0,beatIdx=0,wob=0,landFx=0,pops=[];
-  root.innerHTML=`<div class="card center rd-card"><div class="rd-top"><b>${tune.e} ${esc(tune.title)}</b><button type="button" class="ghost" id="rd-pause" aria-label="Pause">⏸</button></div><canvas id="rd-cv" class="rd-cv" aria-label="Rhythm Dash play area" role="img"></canvas><div class="rd-hud" aria-live="polite"><span id="rd-n">🎵 0 / ${total}</span><span id="rd-c">✨ 0</span></div><button type="button" class="big rd-jump" id="rd-jump">⬆ Jump</button><p class="muted rd-hint" id="rd-hint">${assist?"Buddy helps: watch the pet jump on the beat!":"Jump so the pet is up high when each one reaches the ring."}</p></div>`;
+  const cues=(()=>{try{const r=a.D().rhythm;return r&&r.cues!=null?!!r.cues:true}catch(e){return true}})();
+  const perfY=seed?.8:.88;
+  let assist=!!opts.assist,start=clock()+beat*3,paused=false,pausedAt=0,over=false,raf=0,hits=0,perfects=0,combo=0,best=0,misses=0,beatIdx=0,syncs=0,pops=[],parts=[],rings=[],ripples=[],shake=0,flash=0,bump=-9,lastBeatNo=-9,fr=0;
+  root.innerHTML=`<div class="card center rd-card"><div class="rd-top"><b>${tune.e} ${esc(tune.title)}</b><button type="button" class="ghost" id="rd-pause" aria-label="Pause">⏸</button></div><canvas id="rd-cv" class="rd-cv" aria-label="Rhythm Dash play area: obstacles arrive on the beat, jump over them" role="img"></canvas><div class="rd-hud" aria-live="polite"><span id="rd-n">🎵 0 / ${total}</span><span id="rd-c">✨ 0</span><span id="rd-s">🎯 0</span></div><button type="button" class="big rd-jump" id="rd-jump">⬆ Jump</button><p class="muted rd-hint" id="rd-hint">${assist?"Buddy helps: watch the pet jump on the beat!":"Tap to jump when the glowing arrow reaches you. Higher notes make taller obstacles."}</p></div>`;
   const cv=$("#rd-cv"),cx=cv.getContext("2d");
-  const W=Math.min(520,Math.max(260,(root.clientWidth||360)-24)),H=Math.round(W*.5);
-  const dpr=window.devicePixelRatio||1;cv.style.width=W+"px";cv.style.height=H+"px";cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cx.setTransform(dpr,0,0,dpr,0,0);
-  const gy=H-GROUND;
+  const W=Math.min(640,Math.max(280,(root.clientWidth||360)-24)),H=Math.round(W*((window.innerHeight>window.innerWidth*1.1)?.68:.5));
+  const dpr=Math.min(2,window.devicePixelRatio||1);cv.style.width=W+"px";cv.style.height=H+"px";cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cx.setTransform(dpr,0,0,dpr,0,0);
+  const GROUND=Math.round(H*.17),gy=H-GROUND,PETX=Math.round(W*.2),HMAX=Math.round(H*.34),CUBE=Math.round(H*(seed?.13:.115));
   const songT=()=>clock()-start;
-  /* jumps are arcs; the pet is as high as the highest arc at that moment, so quick follow-up jumps blend smoothly */
   let arcsJ=[],arcsV=[];
   const yArc=(t,s)=>{const u=(t-s)/dur;return u>=0&&u<=1?4*u*(1-u):0};
   const yJ=t=>{let m=0;for(const s of arcsJ)m=Math.max(m,yArc(t,s));return m};
   const yAt=t=>{let m=0;for(const s of arcsV)m=Math.max(m,yArc(t,s));return m*HMAX};
   const lastJ=()=>arcsJ.length?arcsJ[arcsJ.length-1]:-9;
-  const jumpAt=(t,vis)=>{ /* a jump starting at song time t: work out which notes it reaches */
+  const jumpAt=(t,vis)=>{
     arcsJ.push(t);arcsV.push(vis==null?t:vis);if(arcsJ.length>3){arcsJ.shift();arcsV.shift()}
     const now=songT();
     evs.forEach(e=>{
       if(e.done||e.sched||e.bt<t-.0001)return;
       const y=yJ(e.bt);
-      e.hit=y>=need;e.perfect=y>=perfectNeed;
+      e.hit=y>=e.need;e.perfect=y>=perfY;
       if(e.hit&&e.bt-now<=.15)lock(e);
     });
   };
-  function lock(e){ /* the note is certain now: ring it exactly on its beat */
+  function lock(e){
     if(e.sched)return;e.sched=true;
     if(!audioOn)return;
     const t=start+e.bt;
     e.f.forEach(f=>{try{au.play(tune.inst,f,Math.max(t,ctxA.currentTime+.005),.5,.075)}catch(x){}});
   }
-  /* Buddy helps: plan one jump per little group of notes, centred so every note in the group is reached */
-  const plan=(()=>{const out=[],hw=dur*(.5-(1-Math.sqrt(1-need))/2)*.9;let i=0;
-    while(i<evs.length){let j=i;while(j+1<evs.length&&evs[j+1].bt-evs[i].bt<=hw*2)j++;out.push((evs[i].bt+evs[j].bt)/2-dur/2);i=j+1}
+  const halfWin=h=>dur*Math.sqrt(Math.max(0,1-h))/2;
+  const plan=(()=>{const out=[];let i=0;
+    while(i<evs.length){let j=i,mn=halfWin(evs[i].need);
+      while(j+1<evs.length){const m2=Math.min(mn,halfWin(evs[j+1].need));if(evs[j+1].bt-evs[i].bt<=m2*2*.9){mn=m2;j++}else break}
+      out.push((evs[i].bt+evs[j].bt)/2-dur/2);i=j+1}
     return out})();
   let planI=0;
   const canJump=t=>t>=lastJ()+dur*.4;
@@ -95,7 +109,6 @@ function dash(root,a,tune,opts){
     if(assist)return;
     if(canJump(t))jumpAt(t,songT());
   }
-  /* beats on the audio clock: a soft tick and, every bar, a low pad */
   const sched=()=>{
     if(!audioOn||over||paused)return;
     const lim=ctxA.currentTime+.25;
@@ -108,76 +121,168 @@ function dash(root,a,tune,opts){
   document.addEventListener("keydown",onKey);document.addEventListener("visibilitychange",onVis);
   cv.onpointerdown=e=>{e.preventDefault();press()};
   $("#rd-jump").onpointerdown=e=>{e.preventDefault();press()};
+  let rot=0,lastC=clock(),wasAir=false;
   function setPause(p){
     if(over)return;
     if(p&&!paused){paused=true;pausedAt=clock();$("#rd-pause").textContent="▶";$("#rd-pause").setAttribute("aria-label","Resume");$("#rd-hint").textContent="Paused. Tap ▶ to carry on."}
-    else if(!p&&paused){start+=clock()-pausedAt;paused=false;$("#rd-pause").textContent="⏸";$("#rd-pause").setAttribute("aria-label","Pause");$("#rd-hint").textContent=assist?"Buddy helps: watch the pet jump on the beat!":"Jump so the pet is up high when each one reaches the ring.";raf=requestAnimationFrame(frame)}
+    else if(!p&&paused){start+=clock()-pausedAt;lastC=clock();paused=false;$("#rd-pause").textContent="⏸";$("#rd-pause").setAttribute("aria-label","Pause");$("#rd-hint").textContent=assist?"Buddy helps: watch the pet jump on the beat!":"Tap to jump when the glowing arrow reaches you. Higher notes make taller obstacles.";raf=requestAnimationFrame(frame)}
   }
   $("#rd-pause").onclick=()=>setPause(!paused);
-  const star=(x,y,r)=>{cx.fillStyle="#fde68a";cx.beginPath();for(let i=0;i<10;i++){const rr=i%2?r*.45:r,an=-Math.PI/2+i*Math.PI/5;cx.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}cx.closePath();cx.fill()};
+  /* ----- the art: parallax layers drawn once, then scrolled ----- */
+  const rnd=prng(hash(tune.id)),hue=th.hue;
+  const hsl=(h,s,l,al)=>"hsla("+h+","+s+"%,"+l+"%,"+(al==null?1:al)+")";
+  const sky=mkLayer(W,H,dpr,g=>{
+    const gr=g.createLinearGradient(0,0,0,gy);gr.addColorStop(0,th.sky[0]);gr.addColorStop(.6,th.sky[1]);gr.addColorStop(1,th.sky[2]);g.fillStyle=gr;g.fillRect(0,0,W,H);
+    for(let i=0;i<46;i++){g.globalAlpha=.25+rnd()*.6;g.fillStyle="#fff";const r=rnd()*1.6+.4;g.fillRect(rnd()*W,rnd()*gy*.7,r,r)}g.globalAlpha=1;
+    const sx=W*.74,sy=gy*.5,sr=H*.2;
+    const sg=g.createRadialGradient(sx,sy,sr*.4,sx,sy,sr*2.2);sg.addColorStop(0,"rgba(255,255,255,.35)");sg.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=sg;g.fillRect(sx-sr*2.2,sy-sr*2.2,sr*4.4,sr*4.4);
+    g.save();g.beginPath();g.arc(sx,sy,sr,0,TAU);g.clip();const sg2=g.createLinearGradient(0,sy-sr,0,sy+sr);sg2.addColorStop(0,th.sun);sg2.addColorStop(1,th.acc);g.fillStyle=sg2;g.fillRect(sx-sr,sy-sr,sr*2,sr*2);
+    g.fillStyle=th.sky[1];for(let k=0;k<5;k++){const yy=sy+sr*(.1+k*.17);g.fillRect(sx-sr,yy,sr*2,2+k*1.6)}g.restore();
+  });
+  const neb=mkLayer(W,H,dpr,g=>{
+    for(let i=0;i<7;i++){const x=rnd()*W,y=rnd()*gy*.6+10,r=H*(.25+rnd()*.3);for(const o of [-W,0,W]){const rg=g.createRadialGradient(x+o,y,0,x+o,y,r);rg.addColorStop(0,hsl(hue+rnd()*50-25,70,55,.22));rg.addColorStop(1,hsl(hue,70,55,0));g.fillStyle=rg;g.fillRect(x+o-r,y-r,r*2,r*2)}}
+  });
+  const periodic=(k1,k2,k3,p1,p2,p3)=>x=>Math.sin(TAU*k1*x/W+p1)*.5+Math.sin(TAU*k2*x/W+p2)*.3+Math.sin(TAU*k3*x/W+p3)*.2;
+  const mount=mkLayer(W,H,dpr,g=>{
+    const f=periodic(2,5,9,rnd()*6,rnd()*6,rnd()*6),base=gy-H*.2,amp=H*.16;
+    g.beginPath();g.moveTo(0,gy);for(let x=0;x<=W;x+=4)g.lineTo(x,base-f(x)*amp);g.lineTo(W,gy);g.closePath();
+    const gr=g.createLinearGradient(0,base-amp,0,gy);gr.addColorStop(0,hsl(hue,45,26,.95));gr.addColorStop(1,hsl(hue,50,14,.95));g.fillStyle=gr;g.fill();
+    g.strokeStyle=hsl(hue,80,70,.55);g.lineWidth=1.5;g.beginPath();for(let x=0;x<=W;x+=4){const y=base-f(x)*amp;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+  });
+  const city=mkLayer(W,H,dpr,g=>{
+    let x=4;const rows=[];
+    while(x<W-30){const bw=18+rnd()*26,bh=H*(.1+rnd()*.2);rows.push([x,bw,bh]);x+=bw+4+rnd()*14}
+    rows.forEach(([bx,bw,bh])=>{
+      const gr=g.createLinearGradient(0,gy-bh,0,gy);gr.addColorStop(0,hsl(hue,40,20,1));gr.addColorStop(1,hsl(hue,45,11,1));g.fillStyle=gr;g.fillRect(bx,gy-bh,bw,bh);
+      g.fillStyle=hsl(hue+30,90,75,.75);for(let wy=gy-bh+5;wy<gy-8;wy+=9)for(let wx=bx+4;wx<bx+bw-5;wx+=7)if(rnd()<.33)g.fillRect(wx,wy,3,4);
+      g.fillStyle=hsl(hue,90,70,.6);g.fillRect(bx,gy-bh,bw,1.5);
+    });
+    g.textAlign="center";g.textBaseline="bottom";g.font=Math.round(H*.1)+"px serif";
+    th.deco.forEach((d,i)=>{const dx=(i+.5)*W/th.deco.length+rnd()*10-5;g.globalAlpha=.9;g.fillText(d,dx,gy-2-rnd()*H*.03)});g.globalAlpha=1;
+  });
+  const near=mkLayer(W,H,dpr,g=>{
+    const n=4;for(let i=0;i<n;i++){const x=(i+.5)*W/n+rnd()*30-15,h=H*(.22+rnd()*.2),w=6+rnd()*6;
+      const gr=g.createLinearGradient(0,gy-h,0,gy);gr.addColorStop(0,hsl(hue,50,16,0));gr.addColorStop(.3,hsl(hue,50,12,.92));gr.addColorStop(1,hsl(hue,50,8,1));g.fillStyle=gr;
+      g.beginPath();g.moveTo(x-w,gy);g.lineTo(x-w*.4,gy-h);g.lineTo(x+w*.4,gy-h);g.lineTo(x+w,gy);g.closePath();g.fill();
+      g.fillStyle=hsl(hue+20,95,72,.8);g.beginPath();g.arc(x,gy-h,2.2,0,TAU);g.fill()}
+  });
+  /* ----- the visualiser, driven by the notes that really play ----- */
+  const NB=26,eq=new Array(NB).fill(0);
+  const addE=(idx,amt)=>{const c=Math.round((idx/5)*(NB-5))+2;for(let k=-3;k<=3;k++){const b=c+k;if(b>=0&&b<NB)eq[b]=Math.min(1.15,eq[b]+amt*Math.exp(-k*k/3.2))}};
+  const wave=(x,t)=>{let y=0;for(const r of ripples){const age=t-r.t0;if(age<0||age>1.8)continue;y+=r.amp*Math.exp(-age*2.4)*Math.sin(x*r.k-age*9)}return y};
+  const spike=(x,w,h,col)=>{cx.beginPath();cx.moveTo(x-w/2,gy);cx.lineTo(x,gy-h);cx.lineTo(x+w/2,gy);cx.closePath();cx.fillStyle=col+"33";cx.fill();cx.lineWidth=2.4;cx.strokeStyle=col;cx.stroke()};
+  function obstacle(x,e){
+    const L=LANES[e.lane],h=Math.max(16,e.need*HMAX-7),col=e.done&&!e.hit?"#f87171":L.col;
+    cx.save();cx.shadowColor=col;cx.shadowBlur=rm?0:12;
+    if(e.lane===0){spike(x,CUBE*.7,h,col)}
+    else if(e.lane===1){const bw=CUBE*.9,bh=h*.62;cx.fillStyle=col+"33";cx.fillRect(x-bw/2,gy-bh,bw,bh);cx.lineWidth=2.4;cx.strokeStyle=col;cx.strokeRect(x-bw/2,gy-bh,bw,bh);
+      cx.save();cx.translate(0,-bh);spike(x,bw*.8,h-bh,col);cx.restore()}
+    else{const bw=CUBE*.78;cx.fillStyle=col+"2a";cx.fillRect(x-bw/2,gy-h,bw,h);cx.lineWidth=2.4;cx.strokeStyle=col;cx.strokeRect(x-bw/2,gy-h,bw,h);
+      cx.lineWidth=1.4;for(let k=1;k<4;k++){const yy=gy-h*k/4;cx.beginPath();cx.moveTo(x-bw/2,yy);cx.lineTo(x,yy-5);cx.lineTo(x+bw/2,yy);cx.stroke()}
+      cx.fillStyle=col;cx.beginPath();cx.moveTo(x-bw/2,gy-h);cx.lineTo(x,gy-h-12);cx.lineTo(x+bw/2,gy-h);cx.closePath();cx.fill()}
+    cx.restore();
+  }
+  const chevron=(x,col,al)=>{cx.save();cx.globalAlpha=al;cx.strokeStyle=col;cx.lineWidth=3;cx.lineCap="round";cx.lineJoin="round";for(let k=0;k<2;k++){const yy=gy-8-k*8;cx.beginPath();cx.moveTo(x-9,yy+5);cx.lineTo(x,yy-3);cx.lineTo(x+9,yy+5);cx.stroke()}cx.restore()};
+  const star=(x,y,r,col)=>{cx.fillStyle=col;cx.beginPath();for(let i=0;i<10;i++){const rr=i%2?r*.45:r,an=-Math.PI/2+i*Math.PI/5;cx.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}cx.closePath();cx.fill()};
   function frame(){
     if(over||paused)return;
-    const t=songT()-0; /* picture follows the audio clock; taps are corrected by the calibration */
-    /* auto jumps */
+    const nowC=clock(),dt=Math.min(.05,Math.max(0,nowC-lastC));lastC=nowC;
+    const t=songT();
     if(assist)while(planI<plan.length&&t>=plan[planI]){jumpAt(plan[planI]);planI++}
     evs.forEach(e=>{if(e.hit&&!e.sched&&!e.done&&t>=e.bt-.15)lock(e)});
-    /* notes reaching the ring */
     evs.forEach(e=>{
       if(e.done||t<e.bt)return;
       e.done=true;
-      if(e.hit){hits++;if(e.perfect)perfects++;combo++;best=Math.max(best,combo);e.fx=t;pops.push({x:PETX,y:gy-(e.idx>=3?70:12),t,perfect:e.perfect})}
-      else{misses++;combo=0;e.missFx=t;wob=t}
+      if(e.hit){hits++;if(e.perfect)perfects++;combo++;best=Math.max(best,combo);e.fx=t;addE(e.idx,e.perfect?1:.8);ripples.push({t0:t,amp:H*(e.perfect?.07:.05),k:.03+e.idx*.012});if(ripples.length>6)ripples.shift();
+        pops.push({x:PETX,y:gy-HMAX*e.need-CUBE*.4,t,perfect:e.perfect,col:LANES[e.lane].col});
+        if(!rm){flash=e.perfect?.35:.15;for(let i=0;i<(e.perfect?10:5);i++)parts.push({x:PETX+rand(-6,6),y:gy-yAt(t)-CUBE/2,vx:rand(-60,120),vy:rand(-150,-30),l:.7,m:.7,c:LANES[e.lane].col,s:rand(2,4)})}}
+      else{misses++;combo=0;e.missFx=t;bump=t;if(!rm){shake=.5;for(let i=0;i<8;i++)parts.push({x:PETX,y:gy-8,vx:rand(-130,40),vy:rand(-160,-20),l:.6,m:.6,c:"#f87171",s:rand(2,4)})}}
       $("#rd-n").textContent="🎵 "+hits+" / "+total;$("#rd-c").textContent="✨ "+combo;
     });
-    /* draw */
-    const hue=250+(evs.filter(e=>e.done&&e.hit).length%6)*6;
-    const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"hsl("+hue+",55%,18%)");g.addColorStop(1,"hsl("+(hue+20)+",50%,34%)");cx.fillStyle=g;cx.fillRect(0,0,W,H);
-    cx.fillStyle="rgba(255,255,255,.55)";
-    for(let i=0;i<18;i++){const sx=((i*97-(rm?0:t*speed*.12))%W+W)%W,sy=(i*53)%(gy-30)+8;cx.fillRect(sx,sy,2,2)}
-    if(!rm){const pulse=Math.max(0,1-((t%beat)/beat)*3);if(pulse>0){cx.fillStyle="rgba(255,255,255,"+(.05*pulse)+")";cx.fillRect(0,0,W,H)}}
-    cx.fillStyle="#312e81";cx.fillRect(0,gy,W,GROUND);cx.fillStyle="#a78bfa";cx.fillRect(0,gy,W,3);
-    cx.strokeStyle="rgba(253,230,138,.9)";cx.lineWidth=3;cx.beginPath();cx.ellipse(PETX,gy-6,24,10,0,0,Math.PI*2);cx.stroke();
+    const bn=Math.floor(t/beat);
+    if(bn!==lastBeatNo){lastBeatNo=bn;if(t>=-beat*3){for(let b=0;b<5;b++)eq[b]=Math.min(1.1,eq[b]+.5-b*.07);if(!rm)rings.push({t0:t})}}
+    for(let i=0;i<NB;i++)eq[i]=Math.max(0,eq[i]-dt*1.9);
+    const y=yAt(t),air=y>1.2;
+    if(air)rot+=(TAU/dur)*dt;else{const tg=Math.round(rot/TAU)*TAU;rot+=(tg-rot)*Math.min(1,dt*16)}
+    if(wasAir&&!air){const r=t/(stepD/2),d=Math.abs(r-Math.round(r))*(stepD/2);if(d<=.065&&t>0){syncs++;$("#rd-s").textContent="🎯 "+syncs;rings.push({t0:t,sync:true});if(!rm)for(let i=0;i<8;i++)parts.push({x:PETX,y:gy-3,vx:rand(-120,120),vy:rand(-90,-10),l:.5,m:.5,c:"#fde68a",s:rand(2,3.5)})}
+      else if(!rm)for(let i=0;i<3;i++)parts.push({x:PETX,y:gy-3,vx:rand(-70,70),vy:rand(-50,-5),l:.35,m:.35,c:"#ffffff88",s:2})}
+    wasAir=air;
+    if(!rm&&t>0&&(fr++%2===0))parts.push({x:PETX-CUBE*.4,y:gy-y-CUBE/2+rand(-4,4),vx:-speed*.5,vy:rand(-12,12),l:.45,m:.45,c:air?"#fff":th.acc,s:CUBE*.18,sq:true});
+    parts.forEach(p=>{p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.sq?0:420)*dt});parts=parts.filter(p=>p.l>0);if(parts.length>120)parts.splice(0,parts.length-120);
+    rings=rings.filter(r=>t-r.t0<.8);pops=pops.filter(p=>t-p.t<.6);
+    shake=Math.max(0,shake-dt*2.2);flash=Math.max(0,flash-dt*1.8);
+    /* ---------- draw ---------- */
+    cx.save();
+    if(shake>0)cx.translate((Math.random()-.5)*7*shake,(Math.random()-.5)*7*shake);
+    cx.drawImage(sky,0,0,W,H);
+    const sc=Math.max(0,t)*speed;
+    const drawLayer=(img,f)=>{const off=rm?0:(sc*f)%W;cx.drawImage(img,-off,0,W,H);cx.drawImage(img,W-off,0,W,H)};
+    drawLayer(neb,.03);
+    const bw=W/NB;
+    for(let i=0;i<NB;i++){const h=Math.max(2,eq[i]*H*.5+(rm?0:Math.sin(t*2+i)*1.5)),x=i*bw;const g=cx.createLinearGradient(0,gy-h,0,gy);g.addColorStop(0,hsl(hue+i*4,90,70,.55));g.addColorStop(1,hsl(hue+i*4,90,55,.08));cx.fillStyle=g;cx.fillRect(x+1.5,gy-h,bw-3,h)}
+    cx.save();cx.lineWidth=2.4;cx.shadowColor=th.acc;cx.shadowBlur=rm?0:10;
+    for(let w=0;w<2;w++){cx.strokeStyle=w?hsl(hue+60,90,72,.55):hsl(hue,95,78,.8);cx.beginPath();for(let x=0;x<=W;x+=5){const base=gy*(.42+w*.1)+Math.sin(x*.012+t*(1.2+w*.5)+w)*H*.012;const yy=base+wave(x,t)*(w?-.7:1);x?cx.lineTo(x,yy):cx.moveTo(x,yy)}cx.stroke()}
+    cx.restore();
+    drawLayer(mount,.1);drawLayer(city,.22);drawLayer(near,.55);
+    rings.forEach(r=>{const k=(t-r.t0)/.8;cx.globalAlpha=(1-k)*(r.sync?.9:.35);cx.strokeStyle=r.sync?"#fde68a":th.acc;cx.lineWidth=r.sync?3:2;cx.beginPath();cx.ellipse(r.sync?PETX:W*.5,gy,(r.sync?20:W*.12)+k*(r.sync?60:W*.45),(r.sync?5:8)+k*(r.sync?10:26),0,0,TAU);cx.stroke()});cx.globalAlpha=1;
+    const gg=cx.createLinearGradient(0,gy,0,H);gg.addColorStop(0,hsl(hue,50,20,1));gg.addColorStop(1,hsl(hue,55,9,1));cx.fillStyle=gg;cx.fillRect(0,gy,W,GROUND);
+    const pulse=Math.max(0,1-((((t%beat)+beat)%beat)/beat)*3);
+    cx.fillStyle=hsl(hue+10,95,72,.75+.25*pulse);cx.fillRect(0,gy,W,3);
+    cx.strokeStyle=hsl(hue,80,60,.35);cx.lineWidth=1;
+    const bx0=(((-sc)%pxBeat)+pxBeat)%pxBeat;for(let x=bx0;x<W;x+=pxBeat){cx.beginPath();cx.moveTo(x,gy);cx.lineTo(x-GROUND*.5,H);cx.stroke()}
+    cx.beginPath();cx.moveTo(0,gy+GROUND*.5);cx.lineTo(W,gy+GROUND*.5);cx.stroke();
     evs.forEach(e=>{
-      const x=PETX+(e.bt-t)*speed;if(x<-40||x>W+40)return;
-      const air=e.idx>=3,ey=air?gy-70:gy-14,dim=e.done&&!e.hit;
-      if(e.done&&e.hit)return;
-      cx.globalAlpha=dim?.35:1;
-      if(air)star(x,ey,17);else{cx.fillStyle="#4c1d95";cx.beginPath();cx.roundRect?cx.roundRect(x-16,gy-30,32,30,6):cx.rect(x-16,gy-30,32,30);cx.fill();cx.fillStyle="#c4b5fd";cx.fillRect(x-10,gy-26,12,4)}
-      cx.globalAlpha=1;
+      const x=PETX+(e.bt-t)*speed;
+      if(cues&&!e.done&&!assist){const cxp=PETX+(e.bt-dur/2-t)*speed;if(cxp>PETX-4&&cxp<W+10){const nr=Math.max(0,1-Math.abs(e.bt-dur/2-t)/.5);chevron(cxp,LANES[e.lane].col,.25+.6*nr)}}
+      if(x<-50||x>W+50)return;
+      obstacle(x,e);
+      if(e.done&&e.hit){const k=t-e.fx;if(k<.5){cx.globalAlpha=1-k/.5;star(x,gy-HMAX*e.need-14-k*30,10,"#fde68a");cx.globalAlpha=1}}
     });
-    pops=pops.filter(p=>t-p.t<.6);
-    pops.forEach(p=>{const k=(t-p.t)/.6;cx.globalAlpha=1-k;cx.fillStyle=p.perfect?"#fde68a":"#bbf7d0";if(!rm){for(let i=0;i<6;i++){const an=i*Math.PI/3;cx.beginPath();cx.arc(p.x+Math.cos(an)*k*34,p.y+Math.sin(an)*k*34,3,0,6.3);cx.fill()}}cx.font="bold 14px system-ui";cx.textAlign="center";cx.fillText(p.perfect?"Perfect!":"Good!",p.x,p.y-24-k*14);cx.globalAlpha=1});
-    const y=yAt(t),wk=t-wob<.45?Math.sin((t-wob)*40)*.18*(1-(t-wob)/.45):0;
-    cx.save();cx.translate(PETX,gy-y);cx.rotate(wk);cx.font=(seed?46:40)+"px serif";cx.textAlign="center";cx.textBaseline="bottom";cx.fillText(P.av,0,0);cx.restore();
-    if(t<0){cx.fillStyle="#fff";cx.font="bold 40px system-ui";cx.textAlign="center";cx.fillText(String(Math.ceil(-t/beat)),W/2,H/2)}
+    parts.forEach(p=>{cx.globalAlpha=Math.max(0,p.l/p.m);cx.fillStyle=p.c;if(p.sq)cx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s);else{cx.beginPath();cx.arc(p.x,p.y,p.s,0,TAU);cx.fill()}});cx.globalAlpha=1;
+    const kb=t-bump<.35?-12*(1-(t-bump)/.35):0;
+    cx.save();cx.translate(PETX+kb,gy-y-CUBE/2);cx.rotate(rot);
+    cx.shadowColor=th.acc;cx.shadowBlur=rm?0:14;
+    const cg=cx.createLinearGradient(-CUBE/2,-CUBE/2,CUBE/2,CUBE/2);cg.addColorStop(0,"#ede9fe");cg.addColorStop(1,th.acc);
+    cx.fillStyle=cg;cx.beginPath();cx.roundRect?cx.roundRect(-CUBE/2,-CUBE/2,CUBE,CUBE,CUBE*.2):cx.rect(-CUBE/2,-CUBE/2,CUBE,CUBE);cx.fill();
+    cx.shadowBlur=0;cx.lineWidth=2.4;cx.strokeStyle="#fff";cx.stroke();
+    cx.font=Math.round(CUBE*.68)+"px serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillStyle="#000";cx.fillText(P.av,0,CUBE*.04);
+    cx.restore();
+    pops.forEach(p=>{const k=(t-p.t)/.6;cx.globalAlpha=1-k;cx.fillStyle=p.perfect?"#fde68a":"#bbf7d0";cx.font="bold "+Math.round(H*.05)+"px system-ui";cx.textAlign="center";cx.fillText(p.perfect?"Perfect!":"Good!",PETX+30,p.y-k*16);cx.globalAlpha=1});
+    if(flash>0){cx.fillStyle="rgba(255,255,255,"+flash*.25+")";cx.fillRect(0,0,W,H)}
+    cx.restore();
+    const pr=Math.max(0,Math.min(1,t/lastT));
+    cx.fillStyle="rgba(255,255,255,.18)";cx.fillRect(W*.1,6,W*.8,5);cx.fillStyle=th.acc;cx.fillRect(W*.1,6,W*.8*pr,5);
+    evs.forEach(e=>{const nx=W*.1+W*.8*(e.bt/lastT);cx.fillStyle=e.done?(e.hit?"#fde68a":"#f87171"):"rgba(255,255,255,.5)";cx.fillRect(nx-1,4,2,9)});
+    if(t<0){cx.fillStyle="#fff";cx.font="bold "+Math.round(H*.16)+"px system-ui";cx.textAlign="center";cx.fillText(String(Math.ceil(-t/beat)),W/2,H*.42)}
     if(t>=lastT){finish();return}
     raf=requestAnimationFrame(frame);
   }
   function finish(){
     stop();
     const acc=total?hits/total:0,perfect=misses===0&&!assist&&perfects>=total*.6;
+    const stars=acc>=.95&&perfects>=total*.5?3:acc>=.8?2:acc>=.5?1:0,starTxt="★".repeat(stars)+"☆".repeat(3-stars);
     const result=acc>=.8?"win":"draw";
     finishGame(a,{id:"rhythmdash",result,perf:assist?.6:acc});
-    try{const d=a.D();d.rhythm=d.rhythm||{};d.rhythm.best=d.rhythm.best||{};d.rhythm.best[tune.id]=Math.max(d.rhythm.best[tune.id]||0,Math.round(acc*100));a.save()}catch(e){}
-    resultCard(root,a,P,{result,title:perfect?"Perfect flow!":assist?"What a lovely tune!":misses===0?"Every note played!":acc>=.8?"Great rhythm!":"Nice dashing!",detail:`Notes played: ${hits} of ${total}. Right on the beat: ${perfects}. Longest streak: ${best}.${assist?" Buddy helped with the jumping.":""}${tune.slowed?" Your song was slowed down so you can jump along.":""}`,line:perfect?`Perfect flow, ${esc(P.name)}! Every note rang out.`:`Great dashing, ${esc(P.name)}! Every try makes the tune flow more.`,again:()=>dash(root,a,tune,opts)});
+    try{const d=a.D();d.rhythm=d.rhythm||{};d.rhythm.best=d.rhythm.best||{};d.rhythm.best[tune.id]=Math.max(d.rhythm.best[tune.id]||0,Math.round(acc*100));d.rhythm.stars=d.rhythm.stars||{};d.rhythm.stars[tune.id]=Math.max(d.rhythm.stars[tune.id]||0,assist?Math.min(stars,2):stars);a.save()}catch(e){}
+    resultCard(root,a,P,{result,title:perfect?"Perfect flow!":assist?"What a lovely tune!":misses===0?"Level clear, every note played!":acc>=.8?"Level clear!":"Nice dashing!",detail:`${starTxt}  Notes played: ${hits} of ${total}. Right on the beat: ${perfects}. Synced landings: ${syncs}. Longest streak: ${best}.${assist?" Buddy helped with the jumping.":""}${tune.slowed?" Your song was slowed down so you can jump along.":""}`,line:perfect?`Perfect flow, ${esc(P.name)}! Every note rang out.`:`Great dashing, ${esc(P.name)}! Every try makes the tune flow more.`,again:()=>dash(root,a,tune,opts)});
   }
   mood("happy");
   raf=requestAnimationFrame(frame);
-  window.GTRhythm._run=()=>({evs,arcs:()=>arcsJ.slice(),get hits(){return hits},get misses(){return misses},get over(){return over},get paused(){return paused},total,start,dur,beat,songT,jumpAt:t=>jumpAt(t),press});
+  window.GTRhythm._run=()=>({evs,arcs:()=>arcsJ.slice(),get hits(){return hits},get misses(){return misses},get over(){return over},get paused(){return paused},get syncs(){return syncs},get rot(){return rot},eq:()=>eq.slice(),total,start,dur,beat,stepD,songT,jumpAt:t=>jumpAt(t),press,W,H});
 }
-/* ---------- tune menu, calibration ---------- */
 function menu(root,a){
   stopAll();
   const P=who(a),band=a.band(),L=lv(a.SK("rhythmdash").lvl),seed=band==="s";
   let songs=[];try{songs=(a.D().songs||[]).filter(s=>s&&s.grid)}catch(e){}
   let r={};try{const d=a.D();d.rhythm=d.rhythm||{};r=d.rhythm}catch(e){}
-  const assist=r.assist==null?seed:!!r.assist;
+  const assist=r.assist==null?seed:!!r.assist,cues=r.cues==null?true:!!r.cues;
   const au=window.GTAudio,on=!!(au&&au.isOn&&au.isOn());
-  const best=id=>r.best&&r.best[id]!=null?` <small>· best ${r.best[id]}%</small>`:"";
-  root.innerHTML=`<div class="card center rd-menu"><h2>🎵 Rhythm Dash</h2>${petHTML(P)}<p>Jump on the beat and every jump plays a note of the tune!</p>${on?"":`<div class="nudge">🔇 Sounds are off, so you will only see the beat. <button type="button" class="ghost" id="rd-snd">Turn sounds on</button></div>`}<div class="rd-tunes">${TUNES.map(t=>`<button type="button" class="big rd-tune" data-t="${t.id}"><span aria-hidden="true">${t.e}</span> ${esc(t.title)}${best(t.id)}</button>`).join("")}</div>${songs.length?`<h4 style="margin:12px 0 6px">My songs</h4><div class="rd-tunes">${songs.map(s=>`<button type="button" class="big rd-tune" data-s="${esc(s.id)}"><span aria-hidden="true">🎵</span> ${esc(s.name)}${best("song:"+s.id)}</button>`).join("")}</div>`:`<p class="muted">Make a song in the Pet House Music tab, and it will show up here as a level.</p>`}<div class="switch" style="margin-top:12px"><span>Buddy helps with the jumping</span><button type="button" id="rd-assist" class="${assist?"on":""}" aria-pressed="${assist}">${assist?"On":"Off"}</button></div><button type="button" class="ghost" id="rd-cal" style="margin-top:8px">🎧 Check my sound delay</button><button type="button" class="ghost" id="rd-back" style="margin-top:8px">Back to Play</button></div>`;
+  const best=id=>{const st=r.stars&&r.stars[id]||0;return r.best&&r.best[id]!=null?` <small>· ${"★".repeat(st)}${"☆".repeat(3-st)} best ${r.best[id]}%</small>`:""};
+  root.innerHTML=`<div class="card center rd-menu"><h2>🎵 Rhythm Dash</h2>${petHTML(P)}<p>Dash along the neon track! Every note is an obstacle: jump on the beat to clear it and play the tune.</p>${on?"":`<div class="nudge">🔇 Sounds are off, so you will only see the beat. <button type="button" class="ghost" id="rd-snd">Turn sounds on</button></div>`}<div class="rd-tunes">${TUNES.map(t=>`<button type="button" class="big rd-tune" data-t="${t.id}"><span aria-hidden="true">${t.e}</span> ${esc(t.title)}${best(t.id)}</button>`).join("")}</div>${songs.length?`<h4 style="margin:12px 0 6px">My songs</h4><div class="rd-tunes">${songs.map(s=>`<button type="button" class="big rd-tune" data-s="${esc(s.id)}"><span aria-hidden="true">🎵</span> ${esc(s.name)}${best("song:"+s.id)}</button>`).join("")}</div>`:`<p class="muted">Make a song in the Pet House Music tab, and it will show up here as a level.</p>`}<div class="switch" style="margin-top:12px"><span>Buddy helps with the jumping</span><button type="button" id="rd-assist" class="${assist?"on":""}" aria-pressed="${assist}">${assist?"On":"Off"}</button></div><div class="switch" style="margin-top:8px"><span>Show where to jump</span><button type="button" id="rd-cues" class="${cues?"on":""}" aria-pressed="${cues}">${cues?"On":"Off"}</button></div><button type="button" class="ghost" id="rd-cal" style="margin-top:8px">🎧 Check my sound delay</button><button type="button" class="ghost" id="rd-back" style="margin-top:8px">Back to Play</button></div>`;
   mood("happy");say(a,P,"Pick a tune and let's dash!");
   let as=assist;
   $("#rd-assist").onclick=e=>{as=!as;try{a.D().rhythm.assist=as;a.save()}catch(x){}e.currentTarget.textContent=as?"On":"Off";e.currentTarget.classList.toggle("on",as);e.currentTarget.setAttribute("aria-pressed",String(as))};
+  $("#rd-cues").onclick=e=>{const v=!(r.cues==null?true:r.cues);try{a.D().rhythm.cues=v;r.cues=v;a.save()}catch(x){}e.currentTarget.textContent=v?"On":"Off";e.currentTarget.classList.toggle("on",v);e.currentTarget.setAttribute("aria-pressed",String(v))};
   $$(".rd-tune").forEach(b=>b.onclick=()=>{
     let tune;
     if(b.dataset.t)tune=builtToTune(TUNES.find(t=>t.id===b.dataset.t),band,L);
@@ -215,12 +320,12 @@ function calibrate(root,a){
 function css(){
   if($("#rd-css"))return;
   const s=document.createElement("style");s.id="rd-css";
-  s.textContent=".rd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.rd-cv{display:block;margin:0 auto;border-radius:16px;touch-action:none;background:#1e1b4b;max-width:100%}.rd-hud{display:flex;justify-content:space-between;font-weight:800;margin:6px 4px}.rd-jump{width:100%;margin-top:6px;padding:16px;font-size:1.4rem}.rd-hint{margin:6px 0 0}.rd-tunes{display:flex;flex-direction:column;gap:8px}.rd-tune{text-align:left}.rd-tune small{font-weight:600;opacity:.8}.rd-tune:focus-visible,.rd-jump:focus-visible{outline:3px solid #fde68a}";
+  s.textContent=".rd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.rd-cv{display:block;margin:0 auto;border-radius:16px;touch-action:none;background:#1e1b4b;max-width:100%;box-shadow:0 6px 22px rgba(60,40,160,.35)}.rd-hud{display:flex;justify-content:space-between;font-weight:800;margin:6px 4px}.rd-jump{width:100%;margin-top:6px;padding:16px;font-size:1.4rem;touch-action:manipulation}.rd-hint{margin:6px 0 0}.rd-tunes{display:flex;flex-direction:column;gap:8px}.rd-tune{text-align:left}.rd-tune small{font-weight:600;opacity:.8}.rd-tune:focus-visible,.rd-jump:focus-visible{outline:3px solid #fde68a}";
   document.head.appendChild(s);
 }
 const GAME={id:"rhythmdash",emoji:"🎵",title:"Rhythm Dash",skill:"Rhythm and timing",run:menu};
 window.GTGames=window.GTGames||[];
 {const i=window.GTGames.findIndex(x=>x.id===GAME.id);if(i>=0)window.GTGames[i]=GAME;else window.GTGames.push(GAME)}
-window.GTRhythm={_t:{TUNES,songToTune,builtToTune},open:menu};
+window.GTRhythm={_t:{TUNES,THEMES,LANES,laneOf,songToTune,builtToTune},open:menu};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",css);else css();
 })();
