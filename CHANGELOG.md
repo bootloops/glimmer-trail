@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- Rhythm Dash: Music Studio songs come first and play with every part (melody and bass obstacles, harmony and drums as the backing band); a longer song is a longer level
+
 ### Fixed
 - Desktop: games grew wider than the content column; the game stage now sizes to the column and enlarges at most 2x
 
