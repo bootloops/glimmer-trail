@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+### Fixed
+- Desktop: games grew wider than the content column; the game stage now sizes to the column and enlarges at most 2x
+
 ### Changed
 - Rhythm Dash: Geometry Dash style runner (flipping cube pet, an obstacle for every note by pitch, take-off cues, synced landings, equaliser and wave visualiser, parallax levels, star ratings)
 

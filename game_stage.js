@@ -39,7 +39,9 @@ function layout(){
   document.body.classList.add("gm-on");
   if(!can||box.dataset.nostage||fixedInside(box)){box.style.zoom="";box.style.width="";return}
   const bar=$(".qbar",view),barH=bar?bar.getBoundingClientRect().height+4:0;
-  const availW=Math.max(200,window.innerWidth-16),availH=Math.max(200,window.innerHeight-barH-14);
+  /* never wider than the page's own content column, so on a desktop the game stays inside the content box */
+  const vcs=getComputedStyle(view),colW=view.clientWidth-(parseFloat(vcs.paddingLeft)||0)-(parseFloat(vcs.paddingRight)||0);
+  const availW=Math.max(200,Math.min(window.innerWidth-16,colW>0?colW:window.innerWidth-16)),availH=Math.max(200,window.innerHeight-barH-14);
   box.style.zoom="1";box.style.width="";
   const bl=box.getBoundingClientRect().left;let x0=1e9,x1=0,fill=false,panels=0;
   box.querySelectorAll("*").forEach(e=>{
@@ -50,7 +52,7 @@ function layout(){
   const Wc=(fill||!panels)?availW:Math.max(160,Math.ceil(x1-x0)),H0=Math.max(1,box.offsetHeight);
   let k=Math.min(availW/Wc,availH/H0);
   if(k<.55){box.dataset.gsMode="scroll";document.body.classList.remove("gm-on");box.style.zoom="";box.style.width="";return}
-  k=Math.max(.5,Math.min(k,3));k=Math.round(k*100)/100;
+  k=Math.max(.5,Math.min(k,2));k=Math.round(k*100)/100;
   const sig=[Wc,H0,k,availW,availH].join("|");
   box.style.width=Wc+"px";box.style.zoom=String(k);
   last=sig;
